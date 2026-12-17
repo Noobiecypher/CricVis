@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { onScrollFrame } from './scrolling';
 import { useActiveSection } from './useInView';
 import { ThemeToggle } from './ThemeToggle';
+import { AccountButton } from './AccountButton';
 
 type Link = { id: string; label: string };
 export const HOME_SECTIONS: Link[] = [
@@ -43,9 +44,10 @@ export function SiteNav({ page }: { page: 'home' | 'planner' }) {
         ))}
       </ul>
       <ThemeToggle />
+      <AccountButton />
       {page === 'home' ? (
         <a className="pill pill-solid" href="/planner/">
-          Open planner <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span>
+          <span className="nav-long">Open planner</span><span className="nav-short">Planner</span> <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span>
         </a>
       ) : (
         <a className="pill pill-ghost" href="/">Home</a>

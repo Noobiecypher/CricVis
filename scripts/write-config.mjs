@@ -9,5 +9,7 @@ if (!existsSync('amplify_outputs.json')) {
 const outputs = JSON.parse(readFileSync('amplify_outputs.json', 'utf8'));
 const apiUrl = outputs?.custom?.apiUrl;
 if (!apiUrl) throw new Error('amplify_outputs.json has no custom.apiUrl');
-writeFileSync('public/config.json', JSON.stringify({ apiUrl }, null, 2));
+const a = outputs.auth;
+const auth = a ? { region: a.aws_region, userPoolId: a.user_pool_id, userPoolClientId: a.user_pool_client_id, oauth: a.oauth ?? null } : null;
+writeFileSync('public/config.json', JSON.stringify({ apiUrl, auth }, null, 2));
 console.log(`public/config.json -> ${apiUrl}`);

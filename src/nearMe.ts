@@ -39,9 +39,18 @@ export function useNearMe() {
     try { localStorage.removeItem(KEY); } catch { /* ignore */ }
   }, []);
 
+  // Signing in is the moment to put the closest grounds first: ask for the location then.
+  useEffect(() => {
+    window.addEventListener('cav-signed-in', ask);
+    return () => window.removeEventListener('cav-signed-in', ask);
+  }, [ask]);
+
   useEffect(() => {
     let wanted = false;
-    try { wanted = localStorage.getItem(KEY) === '1'; } catch { /* ignore */ }
+    try {
+      wanted = localStorage.getItem(KEY) === '1'
+        || Object.keys(localStorage).some((k) => k.startsWith('CognitoIdentityServiceProvider.') && k.endsWith('.LastAuthUser'));
+    } catch { /* ignore */ }
     if (!wanted || !navigator.permissions) return;
     navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') ask(); }).catch(() => {});
   }, [ask]);

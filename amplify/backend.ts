@@ -6,6 +6,7 @@ import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Topic } from 'aws-cdk-lib/aws-sns';
 import { api } from './functions/api/resource';
 import { ingest } from './functions/ingest/resource';
+import { auth } from './auth/resource';
 
 /**
  * Architecture
@@ -13,8 +14,15 @@ import { ingest } from './functions/ingest/resource';
  *                                             -> DynamoDB (scores, stations, history)
  *                                             -> SNS topic -> captains' email
  *   Amplify Hosting (React app) -> api Lambda (Function URL) -> DynamoDB / SNS subscribe
+ *                               -> Cognito user pool (player sign-in)
  */
-const backend = defineBackend({ ingest, api });
+const backend = defineBackend({ auth, ingest, api });
+
+// Passwords: at least 8 characters with a letter and a number (no forced symbols or capitals).
+const { cfnUserPool } = backend.auth.resources.cfnResources;
+cfnUserPool.policies = {
+  passwordPolicy: { minimumLength: 8, requireLowercase: true, requireNumbers: true, requireSymbols: false, requireUppercase: false, temporaryPasswordValidityDays: 7 },
+};
 
 const ingestFn = backend.ingest.resources.lambda;
 const apiFn = backend.api.resources.lambda;

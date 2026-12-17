@@ -15,6 +15,9 @@ import { ArrowIcon, ProgressRail, SiteNav } from '../site/SiteNav';
 import { useCountUp } from '../site/useCountUp';
 import { useInView } from '../site/useInView';
 import { useStatus } from '../site/useStatus';
+import { usePlayer } from '../site/auth';
+import { kmText, useNearMe, type NearStatus } from '../nearMe';
+import { haversineKm } from '../../shared/geo';
 
 const isPractice = (iso: string) => { const h = localHour(iso); return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end; };
 const plannerLink = (id: string) => `/planner/?ground=${encodeURIComponent(id)}`;
@@ -24,6 +27,15 @@ export function Landing() {
   const { state, error } = useStatus();
   const data = state?.data ?? null;
   const ranked = useMemo(() => (data ? [...data.grounds].sort((a, b) => a.rank - b.rank) : []), [data]);
+  // Signed in (or Near me on): the carousel opens on the grounds closest to the player.
+  const { player } = usePlayer();
+  const near = useNearMe();
+  const distances = useMemo(() => {
+    const here = near.here;
+    if (!here) return null;
+    return new Map(ranked.map((g) => { const [lat, lon] = fieldOf(g); return [g.id, haversineKm(here.lat, here.lon, lat, lon)]; }));
+  }, [near.here, ranked]);
+  const byDistance = useMemo(() => (distances ? [...ranked].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!) : ranked), [ranked, distances]);
 
   return (
     <>
@@ -35,7 +47,8 @@ export function Landing() {
         <HowItWorks />
         {data && ranked.length > 0 && (
           <>
-            <GroundCarousel grounds={ranked} />
+            <GroundCarousel key={distances ? 'near' : 'rank'} grounds={byDistance} distances={distances}
+              signedIn={!!player} nearStatus={near.status} onNear={near.ask} onNearOff={near.off} />
             <Scoreline ranked={ranked} data={data} />
           </>
         )}
@@ -438,7 +451,14 @@ function HowItWorks() {
 
 /* Grounds carousel: a native horizontal scroller with snap points, so touch swipes get the
    platform's own momentum. With a mouse you can drag it too; a flick carries on by its speed. */
-function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
+function GroundCarousel({ grounds, distances, signedIn, nearStatus, onNear, onNearOff }: {
+  grounds: GroundStatus[];
+  distances: Map<string, number> | null;
+  signedIn: boolean;
+  nearStatus: NearStatus;
+  onNear: () => void;
+  onNearOff: () => void;
+}) {
   const [i, setI] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const track = useRef<HTMLOListElement>(null);
@@ -510,8 +530,26 @@ function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
         <span className="showcase-watermark" aria-hidden="true">clear air</span>
         <div className="showcase-head wrap">
           <div>
-            <span className="tag tag-dark">Today across Delhi NCR</span>
-            <h2 id="grounds-title">Every ground, ranked by the air on it.</h2>
+            {distances ? (
+              <>
+                <span className="tag tag-dark">📍 Closest to you first</span>
+                <h2 id="grounds-title">The grounds nearest you, and the air on them.</h2>
+                <p className="showcase-near">Your location stays on this device. <button type="button" onClick={onNearOff}>Rank by air instead</button></p>
+              </>
+            ) : (
+              <>
+                <span className="tag tag-dark">Today across Delhi NCR</span>
+                <h2 id="grounds-title">Every ground, ranked by the air on it.</h2>
+                {signedIn && (
+                  <p className="showcase-near">
+                    {nearStatus === 'denied' ? 'Location is blocked for this site; allow it in your browser to see your closest grounds first.'
+                      : nearStatus === 'unavailable' ? "Couldn't get your location. "
+                      : 'Want the grounds closest to you first? '}
+                    {nearStatus !== 'denied' && <button type="button" onClick={onNear} disabled={nearStatus === 'asking'}>{nearStatus === 'asking' ? 'Finding you…' : '📍 Use my location'}</button>}
+                  </p>
+                )}
+              </>
+            )}
           </div>
           <div className="showcase-nav">
             <button type="button" className="round-btn" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous ground">‹</button>
@@ -534,7 +572,7 @@ function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
                   <span className="gcard-band" style={{ ['--band' as string]: band.color }}>{band.category}</span>
                 </div>
                 <h3>{g.name}</h3>
-                <p className="gcard-campus">{g.campus}</p>
+                <p className="gcard-campus">{g.campus}{distances?.has(g.id) && <b className="gcard-km"> · 📍 {kmText(distances.get(g.id)!)} away</b>}</p>
                 <p className="gcard-pm"><b>{fmt(g.estimate.pm25)}</b> µg/m³ now
                   <span>likely {fmt(g.estimate.low)}–{fmt(g.estimate.high)}, {g.estimate.confidenceLabel} confidence</span>
                 </p>

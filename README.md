@@ -1,8 +1,9 @@
 # Clear Air Window
 
 Helps a campus cricket captain in Delhi pick **when** and **where** to practise during winter smog.
-It compares live PM2.5 readings around six university grounds, shows when every station last
-reported, and emails the captain when a ground clears.
+It compares live PM2.5 readings around 16 university and club grounds, shows when every station
+last reported, and emails the captain when a ground clears. Each ground links to an official
+contact number or website for booking.
 
 Built for AWS WinterHacks with EventBridge, Lambda, DynamoDB, SNS and Amplify.
 
@@ -36,6 +37,8 @@ nudge fades over about 6 hours). The best practice window is the cleanest 2-hour
 All of this lives in [`shared/`](shared) as plain TypeScript with tests in [`tests/`](tests).
 
 ## Architecture
+
+![Architecture](docs/architecture.svg)
 
 ```
 EventBridge Scheduler (every 15 min)
@@ -95,4 +98,8 @@ amplify/            backend (Amplify Gen 2): Lambdas, DynamoDB, SNS, schedule
 shared/             scoring logic shared by Lambdas and the web app
 src/                React dashboard
 tests/              unit tests
+docs/               architecture diagram and demo video script
 ```
+
+To add a ground, append it to `GROUNDS` in [`shared/grounds.ts`](shared/grounds.ts) with its
+coordinates. Coordinates there are approximate ground centres.

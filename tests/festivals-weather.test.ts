@@ -69,3 +69,13 @@ describe('weather in the best window', () => {
     expect(w.weatherIgnored).toBe(true);
   });
 });
+
+describe('festival notice window', () => {
+  it("shows New Year's Eve only from 3 days before", () => {
+    expect(upcomingFestivals(new Date('2026-12-17T09:00:00Z'), 3)).toHaveLength(0);
+    expect(upcomingFestivals(new Date('2026-12-28T09:00:00Z'), 3)).toHaveLength(0); // 3 days 6 h before
+    expect(upcomingFestivals(new Date('2026-12-28T18:00:00Z'), 3)[0].festival.name).toBe("New Year's Eve");
+    expect(upcomingFestivals(new Date('2026-12-31T20:00:00Z'), 3)[0].festival.name).toBe("New Year's Eve"); // under way
+    expect(upcomingFestivals(new Date('2027-01-01T00:00:00Z'), 3)).toHaveLength(0); // over
+  });
+});

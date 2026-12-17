@@ -15,6 +15,7 @@ const isPractice = (iso: string) => {
   return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end;
 };
 const HOUR = 3.6e6;
+const FESTIVAL_NOTICE_DAYS = 3;
 
 /** Average over `hours` consecutive forecast hours starting at index i, or null if they run out or skip an hour. */
 function blockAt(f: ForecastPoint[], i: number, hours: number) {
@@ -76,7 +77,8 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   const rowTops = useRef(new Map<string, number>());
 
   const now = Date.now();
-  const festivalsAhead = useMemo(() => upcomingFestivals(new Date(), 21), []);
+  // Festival notes appear only from 3 days before the festival, when it is inside the 72-hour forecast.
+  const festivalsAhead = useMemo(() => upcomingFestivals(new Date(), FESTIVAL_NOTICE_DAYS), []);
   const allTimes = grounds.find((g) => g.forecast.length)?.forecast.map((p) => p.time) ?? [];
   const times = allTimes.filter((t) => !practiceOnly || isPractice(t));
   const timeKey = allTimes.join();

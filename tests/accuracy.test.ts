@@ -17,7 +17,7 @@ describe('accuracy record', () => {
     const st = (id: string, lat: number, pm25: number, minsAgo: number): StationReading =>
       ({ stationId: id, name: id, provider: 'x', lat, lon: 77.2, pm25, observedAt: new Date(now.getTime() - minsAgo * 60000).toISOString() });
     expect(actualsAt([g], [st('far', 28.7, 80, 5)], now)).toEqual([]); // 11 km
-    expect(actualsAt([g], [st('old', 28.601, 80, 200)], now)).toEqual([]);
+    expect(actualsAt([g], [st('old', 28.601, 80, 400)], now)).toEqual([]);
     expect(actualsAt([g], [st('zero', 28.601, 0, 5)], now)).toEqual([]);
     const [a] = actualsAt([g], [st('near', 28.61, 70, 30), st('nearer', 28.601, 90, 10)], now);
     expect(a.stationId).toBe('nearer');

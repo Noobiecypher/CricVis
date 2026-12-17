@@ -21,6 +21,8 @@ export type BucketId = (typeof BUCKETS)[number]['id'];
 
 /** A monitor further than this from a ground does not stand in for it. */
 export const ACTUAL_MAX_KM = 3;
+/** Readings older than this are not filed (the monitor has probably stopped reporting). */
+export const ACTUAL_MAX_AGE_H = 6;
 /** "Close" means within this many µg/m³. */
 export const CLOSE_UGM3 = 20;
 /** Days of pairs the score covers. */
@@ -48,14 +50,15 @@ export function predictionsAt(statuses: GroundStatus[], now: Date): Prediction[]
 }
 
 /**
- * The reading to score against: the nearest monitor within 3 km, reported in the last 90 minutes,
- * with a plausible value. Filed under the hour it was measured in.
+ * The reading to score against: the nearest monitor within 3 km with a plausible value, filed under the hour it was
+ * measured in. Monitors publish an hour or two late, so a reading up to 6 hours old still counts: it fills its own
+ * hour, not the current one.
  */
 export function actualsAt(grounds: Ground[], stations: StationReading[], now: Date): Actual[] {
   const out: Actual[] = [];
   for (const g of grounds) {
     const near = stations
-      .filter((s) => s.pm25 > 0 && s.pm25 < 1000 && now.getTime() - Date.parse(s.observedAt) < 90 * 60 * 1000)
+      .filter((s) => s.pm25 > 0 && s.pm25 < 1000 && now.getTime() - Date.parse(s.observedAt) < ACTUAL_MAX_AGE_H * 3.6e6)
       .map((s) => ({ s, km: haversineKm(g.lat, g.lon, s.lat, s.lon) }))
       .filter((x) => x.km <= ACTUAL_MAX_KM)
       .sort((a, b) => a.km - b.km)[0];

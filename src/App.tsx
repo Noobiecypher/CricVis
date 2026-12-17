@@ -69,7 +69,7 @@ export default function App() {
         {error && <p className="notice notice-error">Couldn't refresh: {error}</p>}
       </section>
 
-      <HazeTimeline grounds={ranked} window={rec.window} groundId={rec.groundId} onSelect={setSelected} />
+      <HazeTimeline grounds={ranked} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected} />
 
       <Scorecard grounds={ranked} selected={selected} onSelect={setSelected} />
 

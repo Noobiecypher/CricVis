@@ -1,69 +1,318 @@
-import { bandFor } from '../../shared/aqi';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { bandFor, PM25_BANDS } from '../../shared/aqi';
 import { PRACTICE_HOURS } from '../../shared/grounds';
-import type { GroundStatus, PracticeWindow } from '../../shared/types';
+import type { ForecastPoint, GroundStatus, PracticeWindow } from '../../shared/types';
 import { dayIST, hourIST } from '../format';
 
+const TZ = 'Asia/Kolkata';
 const localHour = (iso: string) =>
-  Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date(iso))) % 24;
+  Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: TZ }).format(new Date(iso))) % 24;
+const isPractice = (iso: string) => {
+  const h = localHour(iso);
+  return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end;
+};
+const longDay = (iso: string) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'long' }).format(new Date(iso));
+const spokenHour = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hour12: true }).format(new Date(iso));
+const shortDay = (iso: string) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'short' }).format(new Date(iso));
+const HOUR = 3.6e6;
 
-/** Grounds × next 36 hours, each cell tinted by the corrected forecast. */
-export function HazeTimeline({ grounds, window, groundId, onSelect }: {
+/** Average over `hours` consecutive forecast hours starting at index i, or null if they run out or skip an hour. */
+function blockAt(f: ForecastPoint[], i: number, hours: number) {
+  const slice = f.slice(i, i + hours);
+  if (slice.length < hours) return null;
+  if (!slice.every((p, k) => k === 0 || Date.parse(p.time) - Date.parse(slice[k - 1].time) === HOUR)) return null;
+  return { start: slice[0].time, end: new Date(Date.parse(slice[hours - 1].time) + HOUR).toISOString(), avg: slice.reduce((s, p) => s + p.pm25, 0) / hours, practice: slice.every((p) => isPractice(p.time)) };
+}
+
+/** Cleanest block of `hours` inside practice hours, from the current hour on (same rule as the backend's bestWindow). */
+function bestBlock(f: ForecastPoint[], hours: number, now: number) {
+  let best: ReturnType<typeof blockAt> = null;
+  f.forEach((p, i) => {
+    if (Date.parse(p.time) < now - 30 * 60 * 1000) return;
+    const b = blockAt(f, i, hours);
+    if (b && b.practice && (!best || b.avg < best.avg)) best = b;
+  });
+  return best as ReturnType<typeof blockAt>;
+}
+
+type SortKey = 'rank' | 'window' | { hour: string };
+type Probe = { row: number; col: number } | null;
+
+/**
+ * Grounds × next 36 hours, each cell tinted by the corrected forecast.
+ * Point at, tap or arrow-key through a cell to read it; click it to plan a session there.
+ */
+export function HazeTimeline({ grounds, groundId, selected, onSelect }: {
   grounds: GroundStatus[];
   window: PracticeWindow | null;
   groundId: string | null;
+  selected: string | null;
   onSelect: (id: string) => void;
 }) {
-  const hours = grounds.find((g) => g.forecast.length)?.forecast.map((p) => p.time) ?? [];
-  if (!hours.length) return null;
-  const inWindow = (gid: string, t: string) =>
-    window && gid === groundId && t >= window.start && t < window.end;
+  const [hours, setHours] = useState(2);
+  const [practiceOnly, setPracticeOnly] = useState(false);
+  const [sort, setSort] = useState<SortKey>('rank');
+  const [probe, setProbe] = useState<Probe>(null);
+  const [cardAt, setCardAt] = useState<{ x: number; y: number } | null>(null);
+  const [focus, setFocus] = useState({ row: 0, col: 0 });
+  const [plan, setPlan] = useState<{ groundId: string; time: string } | null>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  const rowTops = useRef(new Map<string, number>());
+
+  const now = Date.now();
+  const allTimes = grounds.find((g) => g.forecast.length)?.forecast.map((p) => p.time) ?? [];
+  const times = allTimes.filter((t) => !practiceOnly || isPractice(t));
+
+  // Each ground's own best block for the chosen length, and the overall pick among grounds we trust.
+  const windows = useMemo(() => new Map(grounds.map((g) => [g.id, bestBlock(g.forecast, hours, now)])), [grounds, hours]); // eslint-disable-line react-hooks/exhaustive-deps
+  const overall = useMemo(() => {
+    const trusted = grounds.filter((g) => g.estimate.confidenceLabel === 'high' || g.estimate.confidenceLabel === 'medium');
+    const pool = trusted.some((g) => windows.get(g.id)) ? trusted : grounds;
+    let best: { id: string; avg: number } | null = null;
+    for (const g of pool) {
+      const w = windows.get(g.id);
+      if (w && (!best || w.avg < best.avg)) best = { id: g.id, avg: w.avg };
+    }
+    return best?.id ?? groundId;
+  }, [grounds, windows, groundId]);
+
+  const pmAt = (g: GroundStatus, t: string) => g.forecast.find((p) => p.time === t) ?? null;
+  const rows = useMemo(() => {
+    const list = [...grounds];
+    if (sort === 'window') list.sort((a, b) => (windows.get(a.id)?.avg ?? Infinity) - (windows.get(b.id)?.avg ?? Infinity));
+    else if (typeof sort === 'object') list.sort((a, b) => (pmAt(a, sort.hour)?.pm25 ?? Infinity) - (pmAt(b, sort.hour)?.pm25 ?? Infinity));
+    return list;
+  }, [grounds, sort, windows]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Slide rows to their new places when the order changes (skipped when reduced motion is asked for).
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    table.querySelectorAll<HTMLTableRowElement>('tbody tr[data-id]').forEach((tr) => {
+      const id = tr.dataset.id!;
+      const before = rowTops.current.get(id);
+      const after = tr.offsetTop;
+      rowTops.current.set(id, after);
+      if (reduce || before == null || before === after) return;
+      tr.animate([{ transform: `translateY(${before - after}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+  }, [rows]);
+
+  // Place the detail card after layout, so it follows the square even when the plan bar or row order changes.
+  useLayoutEffect(() => {
+    const el = probe && tableRef.current?.querySelector<HTMLElement>(`[data-cell="${probe.row}-${probe.col}"]`);
+    if (!el) { setCardAt(null); return; }
+    const r = el.getBoundingClientRect();
+    setCardAt({ x: r.left + r.width / 2, y: r.top });
+  }, [probe, plan, rows, practiceOnly, hours]);
+
+  // A fixed card would drift away from its square when the page scrolls, so hide it instead.
+  useEffect(() => {
+    if (!probe) return;
+    const hide = () => setProbe(null);
+    addEventListener('scroll', hide, { passive: true });
+    addEventListener('resize', hide);
+    return () => { removeEventListener('scroll', hide); removeEventListener('resize', hide); };
+  }, [probe]);
+
+  if (!allTimes.length) return null;
+
+  const show = (row: number, col: number) => setProbe({ row, col });
+
+  const move = (e: KeyboardEvent, row: number, col: number) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      choose(rows[row], times[col]);
+      return;
+    }
+    const d: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    let next: { row: number; col: number } | null = null;
+    if (d[e.key]) next = { row: Math.max(0, Math.min(rows.length - 1, row + d[e.key][0])), col: Math.max(0, Math.min(times.length - 1, col + d[e.key][1])) };
+    else if (e.key === 'Home') next = { row, col: 0 };
+    else if (e.key === 'End') next = { row, col: times.length - 1 };
+    else if (e.key === 'Escape') { setProbe(null); return; }
+    if (!next) return;
+    e.preventDefault();
+    setFocus(next);
+    tableRef.current?.querySelector<HTMLElement>(`[data-cell="${next.row}-${next.col}"]`)?.focus();
+  };
+
+  const choose = (g: GroundStatus, t: string) => {
+    setPlan({ groundId: g.id, time: t });
+    onSelect(g.id);
+  };
+
+  const planned = (() => {
+    if (!plan) return null;
+    const g = grounds.find((x) => x.id === plan.groundId);
+    const i = g?.forecast.findIndex((p) => p.time === plan.time) ?? -1;
+    if (!g || i < 0) return null;
+    const b = blockAt(g.forecast, i, hours) ?? blockAt(g.forecast, i, 1);
+    return b && { g, ...b, band: bandFor(Math.round(b.avg)) };
+  })();
+  const inPlan = (g: GroundStatus, t: string) => planned && planned.g.id === g.id && t >= planned.start && t < planned.end;
+
+  const card = (() => {
+    if (!probe || !cardAt) return null;
+    const g = rows[probe.row];
+    const p = g && pmAt(g, times[probe.col]);
+    if (!p) return null;
+    const band = bandFor(Math.round(p.pm25));
+    const W = 280;
+    const left = Math.max(8, Math.min(cardAt.x - W / 2, window.innerWidth - W - 8));
+    const above = cardAt.y > 220;
+    return (
+      <div className="haze-card" role="tooltip" style={{ left, width: W, ...(above ? { bottom: window.innerHeight - cardAt.y + 10 } : { top: cardAt.y + 42 }) }}>
+        <strong className="haze-card-title">{g.name}</strong>
+        <span className="haze-card-time">{dayIST(p.time)}, {hourIST(p.time)} IST</span>
+        <span className="haze-card-value">
+          <span className="haze-swatch" style={{ background: band.color }} aria-hidden="true" />
+          <b>{Math.round(p.pm25)}</b> µg/m³ <span className="haze-card-cat">{band.category}</span>
+        </span>
+        <span className="haze-card-model">Model said {Math.round(p.modelPm25)}; corrected against live readings.</span>
+        <span className="haze-card-advice">{band.advice}</span>
+      </div>
+    );
+  })();
+
+  const sortValue = typeof sort === 'object' ? 'hour' : sort;
+  const legend = PM25_BANDS.map((b, i) => ({ ...b, from: i ? PM25_BANDS[i - 1].max + 1 : 0 }));
 
   return (
     <section className="haze" aria-labelledby="haze-title">
       <div className="section-head">
         <h2 id="haze-title">The next 36 hours</h2>
-        <p>Each square is one hour of expected PM2.5. Practice hours ({PRACTICE_HOURS.start} am to {PRACTICE_HOURS.end - 12} pm) are full height; the outlined block is the pick.</p>
+        <p>
+          Each square is one hour of expected PM2.5. Outlines mark each ground's cleanest {hours}-hour session in practice hours
+          ({PRACTICE_HOURS.start} am to {PRACTICE_HOURS.end - 12} pm); the heavy one is the best of them. Point at or tap a square to read it,
+          click it to plan a session there, or click an hour to rank grounds by it.
+        </p>
       </div>
-      <div className="haze-scroll">
-        <table className="haze-grid">
+
+      <div className="haze-controls">
+        <div className="seg" role="group" aria-label="Session length">
+          <span className="seg-label">Session</span>
+          {[1, 2, 3].map((h) => (
+            <button key={h} type="button" aria-pressed={hours === h} onClick={() => setHours(h)}>{h} h</button>
+          ))}
+        </div>
+        <div className="seg" role="group" aria-label="Hours to show">
+          <button type="button" aria-pressed={!practiceOnly} onClick={() => setPracticeOnly(false)}>All hours</button>
+          <button type="button" aria-pressed={practiceOnly} onClick={() => setPracticeOnly(true)}>Practice hours only</button>
+        </div>
+        <label className="seg seg-select">
+          <span className="seg-label">Sort by</span>
+          <select
+            value={sortValue}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === 'hour') setSort({ hour: typeof sort === 'object' ? sort.hour : (planned?.start ?? times[0]) });
+              else setSort(v as SortKey);
+            }}
+          >
+            <option value="rank">Rank right now</option>
+            <option value="window">Best {hours}-hour session</option>
+            <option value="hour">{typeof sort === 'object' ? `Air at ${shortDay(sort.hour)} ${hourIST(sort.hour)}` : 'Air at a chosen hour'}</option>
+          </select>
+        </label>
+      </div>
+
+      {planned ? (
+        <div className="haze-plan" role="status">
+          <span className="haze-swatch" style={{ background: planned.band.color }} aria-hidden="true" />
+          <span>
+            Planned: <strong>{planned.g.name}, {shortDay(planned.start)} {hourIST(planned.start)} to {hourIST(planned.end)}</strong>, about{' '}
+            {Math.round(planned.avg)} µg/m³ ({planned.band.category}).{!planned.practice && ' Part of this is outside practice hours.'}
+          </span>
+          <button type="button" className="haze-plan-clear" onClick={() => setPlan(null)}>Clear</button>
+        </div>
+      ) : (
+        <div className="haze-plan haze-plan-empty" role="status">
+          Click or tap a square to plan a {hours}-hour session starting at that hour.
+        </div>
+      )}
+
+      <div className="haze-scroll" onMouseLeave={() => setProbe(null)} onScroll={() => setProbe(null)}>
+        <table ref={tableRef} className={`haze-grid${probe ? ' is-probing' : ''}`}>
+          <caption className="sr-only">
+            Expected PM2.5 by ground and hour. Arrow keys move between squares, Enter plans a session there, Escape hides the details.
+          </caption>
           <thead>
             <tr>
               <th scope="col" className="haze-ground-col"><span className="sr-only">Ground</span></th>
-              {hours.map((t, i) => {
+              {times.map((t, c) => {
                 const h = localHour(t);
+                const newDay = c === 0 || dayIST(times[c - 1]) !== dayIST(t);
+                const sorted = typeof sort === 'object' && sort.hour === t;
                 return (
-                  <th key={t} scope="col" className={h === 0 || i === 0 ? 'haze-hour haze-day' : 'haze-hour'}>
-                    {h === 0 || i === 0 ? <span className="haze-daylabel">{dayIST(t)}</span> : null}
-                    {h % 3 === 0 ? hourIST(t) : ''}
+                  <th key={t} scope="col" aria-sort={sorted ? 'ascending' : undefined}
+                    className={`haze-hour${newDay ? ' haze-day' : ''}${probe?.col === c ? ' is-col' : ''}${sorted ? ' is-sorted' : ''}`}>
+                    {newDay ? <span className="haze-daylabel">{dayIST(t)}</span> : null}
+                    <button type="button" className="haze-hour-btn" onClick={() => setSort({ hour: t })}
+                      aria-label={`Rank grounds by air at ${longDay(t)} ${spokenHour(t)}`}>
+                      {h % 3 === 0 || sorted ? hourIST(t) : ''}
+                    </button>
                   </th>
                 );
               })}
             </tr>
           </thead>
           <tbody>
-            {grounds.map((g) => (
-              <tr key={g.id}>
-                <th scope="row" className="haze-ground-col">
-                  <button type="button" className="link-button" onClick={() => onSelect(g.id)}>{g.name}</button>
-                </th>
-                {g.forecast.map((p) => {
-                  const h = localHour(p.time);
-                  const practice = h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end;
-                  const band = bandFor(p.pm25);
-                  return (
-                    <td
-                      key={p.time}
-                      className={`haze-cell${practice ? '' : ' haze-off'}${inWindow(g.id, p.time) ? ' haze-pick' : ''}`}
-                      style={{ ['--cell' as string]: band.color }}
-                      title={`${g.name}, ${hourIST(p.time)}: about ${Math.round(p.pm25)} µg/m³ (${band.category})`}
-                    />
-                  );
-                })}
-              </tr>
-            ))}
+            {rows.map((g, r) => {
+              const w = windows.get(g.id);
+              return (
+                <tr key={g.id} data-id={g.id} className={`${probe?.row === r ? 'is-row' : ''}${selected === g.id ? ' is-selected' : ''}`}>
+                  <th scope="row" className="haze-ground-col">
+                    <button type="button" className="link-button" aria-pressed={selected === g.id} onClick={() => onSelect(g.id)}>{g.name}</button>
+                  </th>
+                  {times.map((t, c) => {
+                    const p = pmAt(g, t);
+                    if (!p) return <td key={t} />;
+                    const band = bandFor(Math.round(p.pm25));
+                    const lit = probe && (probe.row === r || probe.col === c);
+                    const win = w && t >= w.start && t < w.end;
+                    const edge = win ? `${t === w!.start ? ' win-start' : ''}${Date.parse(t) + HOUR === Date.parse(w!.end) ? ' win-end' : ''}` : '';
+                    return (
+                      <td
+                        key={t}
+                        data-cell={`${r}-${c}`}
+                        tabIndex={focus.row === r && focus.col === c ? 0 : -1}
+                        className={[
+                          'haze-cell',
+                          isPractice(t) ? '' : 'haze-off',
+                          win ? (g.id === overall ? 'win win-best' : 'win') : '',
+                          edge,
+                          inPlan(g, t) ? 'is-plan' : '',
+                          lit ? 'is-lit' : '',
+                          probe?.row === r && probe?.col === c ? 'is-probe' : '',
+                        ].join(' ').replace(/\s+/g, ' ').trim()}
+                        style={{ ['--cell' as string]: band.color }}
+                        aria-label={`${g.name}, ${longDay(t)} ${spokenHour(t)}, ${Math.round(p.pm25)} micrograms, ${band.category}`}
+                        onMouseEnter={(e) => show(r, c)}
+                        onFocus={(e) => { setFocus({ row: r, col: c }); show(r, c); }}
+                        onBlur={() => setProbe(null)}
+                        onKeyDown={(e) => move(e, r, c)}
+                        onClick={(e) => { show(r, c); choose(g, t); }}
+                      />
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
+
+      <ul className="haze-legend" aria-label="PM2.5 bands, India National AQI">
+        {legend.map((b) => (
+          <li key={b.category}>
+            <span className="haze-swatch" style={{ background: b.color }} aria-hidden="true" />
+            {b.category} <span className="haze-legend-range">{Number.isFinite(b.max) ? `${b.from}–${b.max}` : `${b.from}+`}</span>
+          </li>
+        ))}
+      </ul>
+      {card}
     </section>
   );
 }

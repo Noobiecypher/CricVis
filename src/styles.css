@@ -88,15 +88,70 @@ h2 { font-size: 1.85rem; line-height: 1.05; letter-spacing: 0.01em; }
 section, .map-wrap, .stations, .alerts, .explainer { margin-top: 3rem; }
 
 /* Haze timeline */
+.haze-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-bottom: 0.75rem; }
+.seg { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--chalk); overflow: hidden; }
+.seg-label { padding: 0 0.7rem; font-size: 0.85rem; color: var(--muted); }
+.seg button { all: unset; cursor: pointer; padding: 0.4rem 0.8rem; font-size: 0.9rem; border-left: 1px solid var(--line); }
+.seg button[aria-pressed='true'] { background: var(--board); color: var(--paint); font-weight: 700; }
+.seg button:hover:not([aria-pressed='true']) { background: #e6ece4; }
+.seg button:focus-visible { outline: 3px solid var(--turf); outline-offset: -3px; }
+.seg-select select { font: inherit; font-size: 0.9rem; border: 0; border-left: 1px solid var(--line); background: transparent; padding: 0.4rem 0.6rem; color: var(--ink); }
+
+.haze-plan { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; padding: 0.6rem 0.8rem; background: var(--board); color: var(--paint); border-radius: 4px; }
+.haze-plan strong { color: #fff; }
+.haze-plan-clear { all: unset; cursor: pointer; margin-left: auto; padding: 0.25rem 0.7rem; border: 1px solid var(--board-line); border-radius: 3px; font-size: 0.88rem; }
+.haze-plan-clear:hover { background: var(--board-line); }
+.haze-plan-clear:focus-visible { outline: 3px solid var(--turf-light); }
+
 .haze-scroll { overflow-x: auto; background: var(--chalk); border: 1px solid var(--line); border-radius: 4px; padding: 0.75rem 0.75rem 0.5rem; }
 .haze-grid { border-collapse: separate; border-spacing: 2px; min-width: 100%; }
-.haze-ground-col { text-align: left; white-space: nowrap; padding-right: 0.75rem; font-weight: 400; font-size: 0.9rem; position: sticky; left: 0; background: var(--chalk); z-index: 1; }
-.haze-hour { font: 400 0.75rem/1 var(--body); color: var(--muted); text-align: left; height: 2.4rem; vertical-align: bottom; white-space: nowrap; width: 1.4rem; min-width: 1.4rem; max-width: 1.4rem; position: relative; overflow: visible; }
+.haze-grid tbody tr { position: relative; }
+.haze-ground-col { text-align: left; white-space: nowrap; padding-right: 0.75rem; font-weight: 400; font-size: 0.9rem; position: sticky; left: 0; background: var(--chalk); z-index: 2; }
+tr.is-row .haze-ground-col, tr.is-selected .haze-ground-col { font-weight: 700; }
+tr.is-selected .haze-ground-col { box-shadow: inset 4px 0 0 var(--turf); padding-left: 0.6rem; }
+.haze-hour { font: 400 0.75rem/1 var(--body); color: var(--muted); text-align: left; height: 2.4rem; vertical-align: bottom; white-space: nowrap; width: 1.4rem; min-width: 1.4rem; max-width: 1.4rem; position: relative; overflow: visible; padding: 0; }
+.haze-hour-btn { all: unset; cursor: pointer; display: block; width: 100%; min-height: 1.1rem; padding-bottom: 2px; border-bottom: 3px solid transparent; }
+.haze-hour-btn:hover { border-bottom-color: var(--line); }
+.haze-hour-btn:focus-visible { outline: 2px solid var(--turf); }
+.haze-hour.is-col { color: var(--ink); }
+.haze-hour.is-sorted { color: var(--ink); font-weight: 700; }
+.haze-hour.is-sorted .haze-hour-btn { border-bottom-color: var(--board); }
 .haze-day { border-left: 2px solid var(--board); padding-left: 3px; }
-.haze-daylabel { position: absolute; top: 0; left: 4px; color: var(--ink); font-weight: 700; }
-.haze-cell { height: 2rem; min-width: 1.4rem; background: var(--cell); border-radius: 2px; position: relative; }
+.haze-daylabel { position: absolute; top: 0; left: 4px; color: var(--ink); font-weight: 700; pointer-events: none; }
+.haze-cell { height: 2rem; min-width: 1.4rem; background: var(--cell); border-radius: 2px; position: relative; cursor: pointer; transition: opacity 120ms; }
 .haze-off { background: linear-gradient(to bottom, transparent 55%, var(--cell) 55%); opacity: 0.5; }
-.haze-pick { box-shadow: inset 0 0 0 3px var(--board), inset 0 0 0 5px var(--chalk); }
+.haze-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 1; }
+/* Crosshair: while reading a square, everything outside its row and hour steps back. */
+.haze-grid.is-probing .haze-cell:not(.is-lit) { opacity: 0.32; }
+.haze-grid.is-probing .haze-off.is-lit { opacity: 0.6; }
+.haze-cell.is-probe { box-shadow: 0 0 0 2px var(--chalk), 0 0 0 4px var(--ink); z-index: 1; }
+/* Each ground's best session: a light bracket; the overall best: the heavy scoreboard outline. */
+.haze-cell.win { box-shadow: inset 0 2px 0 var(--board), inset 0 -2px 0 var(--board); }
+.haze-cell.win.win-start { box-shadow: inset 2px 2px 0 var(--board), inset 0 -2px 0 var(--board); }
+.haze-cell.win.win-end { box-shadow: inset -2px 2px 0 var(--board), inset 0 -2px 0 var(--board); }
+.haze-cell.win.win-start.win-end { box-shadow: inset 0 0 0 2px var(--board); }
+.haze-cell.win-best { box-shadow: inset 0 0 0 3px var(--board), inset 0 0 0 5px var(--chalk) !important; }
+.haze-cell.is-plan { background: repeating-linear-gradient(135deg, var(--cell) 0 5px, rgba(255, 255, 255, 0.55) 5px 7px); }
+.haze-cell.is-plan.is-probe, .haze-cell.win-best.is-probe { box-shadow: 0 0 0 2px var(--chalk), 0 0 0 4px var(--ink) !important; }
+
+.haze-card {
+  position: fixed; z-index: 1000; pointer-events: none;
+  display: flex; flex-direction: column; gap: 0.15rem;
+  padding: 0.65rem 0.8rem; background: var(--board); color: var(--paint);
+  border-radius: 4px; box-shadow: 0 6px 18px rgba(12, 26, 21, 0.35); font-size: 0.88rem; line-height: 1.35;
+}
+.haze-card-title { font: 700 1.2rem/1.1 var(--display); color: #fff; }
+.haze-card-time { color: var(--turf-light); }
+.haze-card-value { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; }
+.haze-card-value b { font: 800 1.9rem/1 var(--display); color: #fff; }
+.haze-card-cat { font-weight: 700; }
+.haze-card-model { color: #b9c6bd; font-size: 0.82rem; }
+.haze-card-advice { margin-top: 0.25rem; }
+
+.haze-swatch { display: inline-block; flex: none; width: 0.85rem; height: 0.85rem; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.haze-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin: 0.6rem 0 0; padding: 0; font-size: 0.84rem; }
+.haze-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.haze-legend-range { color: var(--muted); }
 
 /* Scorecard */
 .score-list { list-style: none; margin: 0; padding: 0; background: var(--chalk); border: 1px solid var(--line); border-radius: 4px; }
@@ -199,3 +254,15 @@ table { border-collapse: collapse; }
   .plate-value { font-size: 3.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.haze-plan { min-height: 2.9rem; }
+.haze-plan-empty { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+@media (max-width: 600px) {
+  .haze-controls { gap: 0.5rem; }
+  .haze-plan { align-items: flex-start; font-size: 0.92rem; }
+}
+/* Keep scrolled squares from showing in the gutter left of the sticky ground names. */
+.haze-scroll { padding-left: 0; }
+.haze-grid { border-spacing: 0 2px; }
+.haze-cell, .haze-hour { border-right: 2px solid var(--chalk); background-clip: padding-box; }
+.haze-ground-col { padding-left: 0.75rem; }
+tr.is-selected .haze-ground-col { padding-left: 0.75rem; }

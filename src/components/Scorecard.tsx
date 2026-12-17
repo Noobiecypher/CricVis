@@ -43,6 +43,14 @@ export function Scorecard({ grounds, selected, onSelect }: {
               {selected === g.id && (
                 <div className="score-detail">
                   <p>{e.confidenceReason} {g.advice}</p>
+                  {g.contact && (
+                    <p className="contact">
+                      {g.contact.phone
+                        ? <>Book or check the ground: <a href={`tel:${g.contact.phone.replace(/[^+\d]/g, '')}`}>{g.contact.phone}</a>, {g.contact.label}. </>
+                        : <>{g.contact.label}. </>}
+                      <a href={g.contact.source} target="_blank" rel="noreferrer">{g.contact.phone ? 'Source' : 'Website'}</a>
+                    </p>
+                  )}
                   {e.contributions.length > 0 && (
                     <table className="contrib">
                       <caption className="sr-only">Stations used for {g.name}</caption>

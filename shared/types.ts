@@ -6,6 +6,17 @@ export interface Ground {
   campus: string;
   lat: number;
   lon: number;
+  /** Who to call to book or check the ground. Numbers come from official sites; verify before relying on them. */
+  contact?: GroundContact;
+}
+
+export interface GroundContact {
+  /** Display phone number, if an official one was found. */
+  phone?: string;
+  /** Which office the number or link reaches. */
+  label: string;
+  /** Page the details came from. */
+  source: string;
 }
 
 /** One live PM2.5 reading from a monitoring station (OpenAQ). */

@@ -180,6 +180,8 @@
 .gcard-pm b { font: 900 3.6rem/1 var(--display); color: #fff; margin-right: 0.3rem; }
 .gcard-pm span { display: block; font-size: 0.85rem; }
 .gcard-win { margin: 0.75rem 0 0; padding: 0.55rem 0.8rem; border-radius: var(--r-sm); background: rgba(215, 168, 74, 0.14); color: #f1d9a3; font-size: 0.9rem; }
+.carousel-progress { max-width: 22rem; height: 4px; margin: 1.5rem auto 0; border-radius: 4px; background: var(--night-line); overflow: hidden; }
+.carousel-progress i { display: block; height: 100%; background: var(--cream); border-radius: inherit; transition: width 250ms ease; }
 .gcard-metro { display: flex; gap: 0.5rem; align-items: baseline; margin: 0.6rem 0 0; font-size: 0.86rem; color: var(--cream-dim); }
 .gcard-metro b { color: var(--cream); }
 .gcard-metro a { color: var(--cream); }

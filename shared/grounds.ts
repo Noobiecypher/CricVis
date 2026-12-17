@@ -1,7 +1,7 @@
 import type { Ground } from './types.js';
 
 /**
- * Campus cricket grounds in Delhi. Coordinates are approximate centres of each
+ * Cricket grounds in Delhi NCR: campuses, clubs and public stadiums. Coordinates are approximate centres of each
  * ground; edit this list to add your own. A spread of locations is deliberate:
  * some sit next to a CPCB/DPCC monitor, others (NIT Narela on the city's edge)
  * are far from one, which is exactly the "hard part" of the challenge.
@@ -41,10 +41,43 @@ export const GROUNDS: Ground[] = [
     contact: { label: 'Northern Railway sports (no public number found)', source: 'https://nr.indianrailways.gov.in/' } },
   { id: 'roshanara', name: 'Roshanara Club Ground', campus: 'Roshanara Club, near North Campus', lat: 28.6790, lon: 77.2005,
     contact: { label: 'Roshanara Club is run by DDA (no public number found)', source: 'https://dda.gov.in/' } },
+  // More grounds across Delhi NCR, from OpenStreetMap (© OpenStreetMap contributors, ODbL; checked 17 Dec 2026).
+  { id: 'talkatora', name: 'Talkatora Cricket Stadium', campus: 'Talkatora Garden, New Delhi', lat: 28.6231, lon: 77.1962,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/1279278454' } },
+  { id: 'harbaksh', name: 'Harbaksh Stadium', campus: 'Delhi Cantonment', lat: 28.5918, lon: 77.1339,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/14051250809' } },
+  { id: 'vasant-kunj', name: 'Vasant Kunj Sports Complex', campus: 'Vasant Kunj, south Delhi', lat: 28.5271, lon: 77.1594,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/297693821' } },
+  { id: 'rajokari', name: 'Rajokari Cricket Field', campus: 'Rajokari, south Delhi', lat: 28.5052, lon: 77.1081,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/1257188604' } },
+  { id: 'ar7', name: 'AR7 Cricket Ground', campus: 'Near Rajokari, south Delhi', lat: 28.5074, lon: 77.1153,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/1257188602' } },
+  { id: 'tyca', name: 'TYCA Cricket Academy', campus: 'Shahdara, east Delhi', lat: 28.6672, lon: 77.2907,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/12596616605' } },
+  { id: 'barwala', name: 'Barwala Cricket Stadium', campus: 'Barwala, outer north Delhi', lat: 28.7697, lon: 77.0616,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/1427895889' } },
+  { id: 'khera-kalan', name: 'Khera Kalan Cricket Ground', campus: 'Khera Kalan, outer north Delhi', lat: 28.7685, lon: 77.1256,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/741157317' } },
+  { id: 'noida-stadium', name: 'Noida Cricket Stadium', campus: 'Noida Stadium, Sector 21A, Noida', lat: 28.5900, lon: 77.3391,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/11697212877' } },
+  { id: 'noida-sec79', name: 'Sector 79 Cricket Field', campus: 'Sector 79, Noida', lat: 28.5591, lon: 77.3963,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/11697416732' } },
+  { id: 'hare-krishna', name: 'Hare Krishna Ground', campus: 'Greater Noida West', lat: 28.5789, lon: 77.4239,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/10542670146' } },
+  { id: 'jns-ghaziabad', name: 'Jawaharlal Nehru Stadium, Ghaziabad', campus: 'Ghaziabad', lat: 28.6593, lon: 77.4396,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/1208801715' } },
+  { id: 'tau-devi-lal', name: 'Tau Devi Lal Cricket Stadium', campus: 'Sector 38, Gurugram', lat: 28.4430, lon: 77.0358,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/6094964171' } },
+  { id: 'nahar-singh', name: 'Nahar Singh Stadium', campus: 'New Industrial Township, Faridabad', lat: 28.3871, lon: 77.2957,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/way/143683338' } },
+  { id: 'surajkund', name: 'Surajkund International Cricket Academy', campus: 'Badarpur–Faridabad border', lat: 28.4942, lon: 77.2965,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/12585471060' } },
+  { id: 'chhotu-ram', name: 'Sir Chhotu Ram Stadium', campus: 'Nangal Kalan, Sonipat', lat: 28.9075, lon: 77.1226,
+    contact: { label: 'Mapped on OpenStreetMap (no public number found)', source: 'https://www.openstreetmap.org/node/13809984166' } },
 ];
 
-/** Bounding box used to pull stations: minLon, minLat, maxLon, maxLat. */
-export const DELHI_BBOX: [number, number, number, number] = [76.84, 28.4, 77.35, 28.88];
+/** Bounding box used to pull stations: minLon, minLat, maxLon, maxLat. Covers Delhi NCR: Gurugram, Faridabad, Noida, Greater Noida, Ghaziabad and Sonipat's edge. */
+export const DELHI_BBOX: [number, number, number, number] = [76.84, 28.3, 77.55, 28.96];
 
 /** Practice hours in local (IST) time, start inclusive, end exclusive. */
 export const PRACTICE_HOURS = { start: 6, end: 18 };

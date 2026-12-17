@@ -198,7 +198,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
         <div className="hero-copy">
           <h1>Find the clean-air window for practice.</h1>
           <p>
-            Live PM2.5 at {ranked.length || 'Delhi’s'} college and club grounds, corrected against the nearest monitors, and the
+            Live PM2.5 at {ranked.length || 'the'} cricket grounds across Delhi NCR, corrected against the nearest monitors, and the
             cleanest two hours to train in the next day and a half.
           </p>
           <div className="hero-ctas">
@@ -475,7 +475,7 @@ function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
         <span className="showcase-watermark" aria-hidden="true">clear air</span>
         <div className="showcase-head wrap">
           <div>
-            <span className="tag tag-dark">Today across Delhi</span>
+            <span className="tag tag-dark">Today across Delhi NCR</span>
             <h2 id="grounds-title">Every ground, ranked by the air on it.</h2>
           </div>
           <div className="showcase-nav">
@@ -531,11 +531,16 @@ function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
           })}
         </ol>
         </div>
-        <div className="carousel-dots" role="group" aria-label="Choose a ground">
-          {grounds.map((g, k) => (
-            <button key={g.id} type="button" aria-label={`${g.rank}. ${g.name}`} aria-current={k === i} onClick={() => go(k)} />
-          ))}
-        </div>
+        {grounds.length <= 16 ? (
+          <div className="carousel-dots" role="group" aria-label="Choose a ground">
+            {grounds.map((g, k) => (
+              <button key={g.id} type="button" aria-label={`${g.rank}. ${g.name}`} aria-current={k === i} onClick={() => go(k)} />
+            ))}
+          </div>
+        ) : (
+          /* Too many grounds for a row of dots: a thin bar shows how far along the list you are. */
+          <div className="carousel-progress" aria-hidden="true"><i style={{ width: `${((i + 1) / grounds.length) * 100}%` }} /></div>
+        )}
       </div>
     </section>
   );

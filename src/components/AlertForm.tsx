@@ -38,7 +38,7 @@ export function AlertForm({ grounds }: { grounds: GroundStatus[] }) {
       </div>
       <fieldset>
         <legend>Grounds</legend>
-        <div className="chips">
+        <div className="chips chips-scroll">
           {grounds.map((g) => (
             <label key={g.id} className="chip">
               <input type="checkbox" checked={picked.includes(g.id)} onChange={() => toggle(g.id)} />

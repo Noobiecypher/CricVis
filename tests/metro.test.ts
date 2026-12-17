@@ -3,7 +3,7 @@ import { GROUNDS } from '../shared/grounds';
 import { NEAREST_METRO, lastLeg } from '../src/metro';
 
 // Grounds known to be far from any metro line; the site tells players to take an auto or cab.
-const FAR_FROM_METRO = new Set(['nit-delhi']);
+const FAR_FROM_METRO = new Set(['nit-delhi', 'barwala', 'chhotu-ram']);
 
 describe('nearest metro', () => {
   it('lists a metro station for every ground, within 5 km unless flagged as far', () => {

@@ -351,3 +351,6 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
 .plate { transition: transform 140ms ease-out; }
 .plate:hover { transform: translateY(-3px) rotate(-1deg); }
 
+
+/* With 30+ grounds the alert picker scrolls inside its own box. */
+.chips-scroll { max-height: 13.5rem; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 2px 2px; }

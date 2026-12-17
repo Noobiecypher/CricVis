@@ -1,0 +1,93 @@
+/*
+ * Dark mode, switched by the toggle in the nav (html[data-theme="dark"]). The palette keeps the same mood:
+ * a ground at night. Air-quality colours are unchanged, because they mean the same thing in either theme.
+ */
+:root[data-theme='dark'] {
+  --bg: #0b1311;
+  --surface: #131f1b;
+  --ink: #e4eae3;
+  --muted: #9aaba3;
+  --line: #2a3b35;
+  --night: #07100d;
+  --night-2: #12251f;
+  --night-line: #2b463e;
+  --pitch: #3f9a65;
+  --sky: #5b9ad6;
+  --sky-deep: #8bbbe8;
+  --hover: #1d2c27;
+  color-scheme: dark;
+}
+:root[data-theme='dark'] body { background: var(--bg); color: var(--ink); }
+
+/* Nav */
+:root[data-theme='dark'] .site-nav { background: rgba(19, 31, 27, 0.97); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+:root[data-theme='dark'] .site-logo { color: var(--ink); }
+:root[data-theme='dark'] .site-links a:hover,
+:root[data-theme='dark'] .pill-ghost:hover,
+:root[data-theme='dark'] .step-try:hover,
+:root[data-theme='dark'] .seg button:hover:not([aria-pressed='true']),
+:root[data-theme='dark'] .leaflet-control-zoom a:hover { background: var(--hover) !important; }
+:root[data-theme='dark'] .site-links a[aria-current] { background: var(--ink); color: var(--bg); }
+:root[data-theme='dark'] .pill-solid { background: var(--ink); color: var(--bg); }
+:root[data-theme='dark'] .pill-solid:hover { background: var(--pitch-light); }
+:root[data-theme='dark'] .rail { background: rgba(19, 31, 27, 0.85); }
+:root[data-theme='dark'] .rail a::after { background: #4b5f57; }
+:root[data-theme='dark'] .rail a:hover::after { background: var(--ink); }
+
+/* Dark panels sit on a dark page: give them an edge. */
+:root[data-theme='dark'] .bento-dark, :root[data-theme='dark'] .gcard,
+:root[data-theme='dark'] .haze-plan:not(.haze-plan-empty), :root[data-theme='dark'] .selbar { box-shadow: inset 0 0 0 1px var(--night-line); }
+
+/* Planner */
+:root[data-theme='dark'] .score-row.is-hover { background: #17262c; }
+:root[data-theme='dark'] .score-row.is-selected { background: #172a22; }
+:root[data-theme='dark'] .travel, :root[data-theme='dark'] .field input, :root[data-theme='dark'] .field select { background: var(--surface); color: var(--ink); }
+:root[data-theme='dark'] .field input, :root[data-theme='dark'] .field select { border-color: #3d5049; }
+:root[data-theme='dark'] .haze-festival { background: #2a2012; border-color: #6b4d1d; color: #f3d9a8; }
+:root[data-theme='dark'] .haze-cell.is-probe { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+:root[data-theme='dark'] .haze-cell.win { box-shadow: inset 0 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
+:root[data-theme='dark'] .haze-cell.win.win-start { box-shadow: inset 2px 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
+:root[data-theme='dark'] .haze-cell.win.win-end { box-shadow: inset -2px 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
+:root[data-theme='dark'] .haze-cell.win.win-start.win-end { box-shadow: inset 0 0 0 2px var(--ink); }
+:root[data-theme='dark'] .haze-day { border-color: var(--ink); }
+:root[data-theme='dark'] .city-badge { background: #1f3a30; }
+:root[data-theme='dark'] .seg-cityselect.is-set { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+:root[data-theme='dark'] .seg button[aria-pressed='true'], :root[data-theme='dark'] .chip-btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+:root[data-theme='dark'] .score-rank { background: var(--ink); color: var(--bg); }
+
+/* Map: the same OpenStreetMap tiles, inverted into a night map. Pins, stations and the smog wash keep their colours. */
+:root[data-theme='dark'] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6); }
+:root[data-theme='dark'] .map, :root[data-theme='dark'] .map-placeholder { background: #1a2420; }
+:root[data-theme='dark'] .leaflet-control-zoom a { background: var(--surface) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+:root[data-theme='dark'] .leaflet-control-attribution { background: rgba(19, 31, 27, 0.85) !important; color: var(--muted); }
+:root[data-theme='dark'] .leaflet-control-attribution a { color: var(--sky-deep); }
+:root[data-theme='dark'] .map-legend, :root[data-theme='dark'] .map-tool { background: rgba(19, 31, 27, 0.95); color: var(--ink); }
+:root[data-theme='dark'] .leaflet-popup-content-wrapper, :root[data-theme='dark'] .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
+
+/* Theme switch in the nav */
+.theme-toggle { all: unset; cursor: pointer; flex: none; position: relative; display: inline-flex; align-items: center; width: 3.1rem; height: 1.7rem; border-radius: 999px; background: #dfe6e0; transition: background 200ms; }
+.theme-toggle:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.theme-toggle-knob { position: absolute; left: 0.2rem; top: 0.2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #c58a12; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 200ms, color 200ms; }
+.theme-toggle[aria-checked='true'] { background: #2b3d37; }
+.theme-toggle[aria-checked='true'] .theme-toggle-knob { transform: translateX(1.4rem); background: #0b1311; color: #e9e2b8; }
+@media (prefers-reduced-motion: reduce) { .theme-toggle-knob { transition: none; } }
+
+/* Things that stay light in dark mode (white scoreboard plates, the live chip on the hero, air-quality bands)
+   keep their dark text. */
+:root[data-theme='dark'] .plate, :root[data-theme='dark'] .plate-aqi, :root[data-theme='dark'] .hero-chip,
+:root[data-theme='dark'] .hero-band, :root[data-theme='dark'] .gcard-band { color: #12201b; }
+:root[data-theme='dark'] .plate-label { color: #55635d; }
+/* Phones: make room for the switch beside the logo and the main button. */
+@media (max-width: 480px) {
+  .site-nav { gap: 0.5rem; }
+  .site-nav .theme-toggle { margin-left: auto; width: 2.7rem; }
+  .theme-toggle[aria-checked='true'] .theme-toggle-knob { transform: translateX(1rem); }
+  .site-nav .pill-solid .pill-icon { display: none; }
+  .site-nav .pill-solid { padding: 0.5rem 0.9rem; }
+  .site-logo { font-size: 1.25rem; }
+}
+@media (max-width: 380px) {
+  .site-logo { font-size: 1.08rem; }
+  .site-nav { padding-left: 0.8rem; }
+  .site-nav .pill-solid { padding: 0.45rem 0.75rem; font-size: 0.85rem; }
+}

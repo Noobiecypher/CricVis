@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Dark mode: apply the saved choice before the page paints, so it never flashes light first. -->
+    <script>try { if (localStorage.getItem('cav-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Live air quality at cricket grounds across Delhi NCR, and the cleanest hours to practise in winter smog." />
     <title>Clear Air Window</title>

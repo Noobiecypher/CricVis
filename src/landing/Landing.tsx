@@ -5,6 +5,8 @@ import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { GroundStatus, StatusResponse } from '../../shared/types';
 import { AlertForm } from '../components/AlertForm';
 import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour, longDayIST, spokenIST } from '../format';
+import { NEAREST_METRO, fieldOf, lastLeg, mapsLinks } from '../metro';
+import { LineDots } from '../components/GroundTravel';
 import { HazeScene, hazeLevel } from '../site/HazeScene';
 import { SiteFooter } from '../site/SiteFooter';
 import { onScrollFrame, prefersReducedMotion } from '../site/scrolling';
@@ -502,6 +504,10 @@ function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
                   <span>likely {fmt(g.estimate.low)}–{fmt(g.estimate.high)}, {g.estimate.confidenceLabel} confidence</span>
                 </p>
                 <p className="gcard-win">{win ? `Best window: ${dayIST(win.start)}, ${hourIST(win.start)}–${hourIST(win.end)}, about ${Math.round(win.avgPm25)}` : 'No clean window in the next 36 hours'}</p>
+                {NEAREST_METRO[g.id]?.[0] && (() => { const m = NEAREST_METRO[g.id][0]; return (
+                  <p className="gcard-metro"><LineDots stop={m} /> <span>Metro: <b>{m.name}</b>, {m.km.toFixed(1)} km, {lastLeg(m.km).replace(/, or .*$/, '').replace(/^too far.*$/, 'then an auto or cab')}
+                    {' · '}<a href={mapsLinks(g.name, g.campus, ...fieldOf(g)).photos} target="_blank" rel="noreferrer" tabIndex={active ? 0 : -1}>Photos</a></span></p>
+                ); })()}
                 <div className="gcard-actions">
                   <button type="button" className="pill pill-outline-light" tabIndex={active ? 0 : -1}
                     aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? null : g.id)}>

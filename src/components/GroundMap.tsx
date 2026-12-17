@@ -5,6 +5,8 @@ import { CircleMarker, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap }
 import { bandFor, PM25_BANDS } from '../../shared/aqi';
 import type { GroundStatus, StationReading } from '../../shared/types';
 import { ago, fmt, freshness } from '../format';
+import { LineDots, metroText } from './GroundTravel';
+import { NEAREST_METRO, fieldOf, mapsLinks } from '../metro';
 import { isScrolling, prefersReducedMotion } from '../site/scrolling';
 import { SmogLayer } from './smogLayer';
 
@@ -76,8 +78,10 @@ function Controller({ grounds, stations, selected, smog }: { grounds: GroundStat
     const g = selected && grounds.find((x) => x.id === selected);
     if (!g) return;
     const zoom = Math.max(map.getZoom(), 12);
-    if (prefersReducedMotion()) map.setView([g.lat, g.lon], zoom);
-    else map.flyTo([g.lat, g.lon], zoom, { duration: 0.8 });
+    // Sit the pin below the middle, so its card has room to open above it.
+    const centre = map.unproject(map.project([g.lat, g.lon], zoom).subtract([0, Math.min(150, map.getSize().y * 0.28)]), zoom);
+    if (prefersReducedMotion()) map.setView(centre, zoom);
+    else map.flyTo(centre, zoom, { duration: 0.8 });
   }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
@@ -121,7 +125,7 @@ export const GroundMap = memo(function GroundMap({ grounds, stations, selected, 
             return (
               <CircleMarker key={s.stationId} center={[s.lat, s.lon]} radius={4.5}
                 pathOptions={{ color: '#ffffff', weight: 1.2, fillColor: colourOf(s.pm25), fillOpacity: OPACITY[f], opacity: OPACITY[f] }}>
-                <Popup className="map-popup">
+                <Popup className="map-popup" autoPanPaddingTopLeft={[16, 110]}>
                   <span className="mp-kicker">Monitoring station</span>
                   <strong className="mp-title">{s.name}</strong>
                   <span className="mp-value"><i style={{ background: colourOf(s.pm25) }} /> <b>{fmt(s.pm25)}</b> µg/m³ PM2.5</span>
@@ -140,14 +144,21 @@ export const GroundMap = memo(function GroundMap({ grounds, stations, selected, 
               <Marker key={g.id} position={[g.lat, g.lon]} icon={pin(g.rank, colourOf(e.pm25), hot, faded)} zIndexOffset={hot ? 1000 : -g.rank}
                 eventHandlers={{ click: () => onSelect(g.id), mouseover: () => { if (!isScrolling()) onHover?.(g.id); }, mouseout: () => onHover?.(null) }}>
                 {hot && <Tooltip permanent direction="top" className="map-label">{g.name}</Tooltip>}
-                <Popup className="map-popup">
+                <Popup className="map-popup" autoPanPaddingTopLeft={[16, 110]}>
                   <span className="mp-kicker">Ground #{g.rank}</span>
                   <strong className="mp-title">{g.name}</strong>
                   <span className="mp-meta">{g.campus}</span>
                   <span className="mp-value"><i style={{ background: colourOf(e.pm25) }} /> <b>{fmt(e.pm25)}</b> µg/m³ <em>{bandFor(e.pm25 == null ? null : Math.round(e.pm25)).category}</em></span>
                   <span className="mp-meta">Likely {fmt(e.low)}–{fmt(e.high)} · {CONF[e.confidenceLabel]} confidence</span>
                   {near && <span className="mp-meta">Nearest: {near.name.replace(/, (New )?Delhi.*$/, '')}, {near.distanceKm.toFixed(1)} km{st ? `, reported ${ago(st.observedAt)}` : ''}</span>}
-                  <button type="button" className="pill pill-solid mp-btn" onClick={() => planHere(g.id)}>Plan here</button>
+                  {NEAREST_METRO[g.id]?.[0] && (
+                    <span className="mp-metro"><LineDots stop={NEAREST_METRO[g.id][0]} /> <span><b>Metro:</b> {metroText(NEAREST_METRO[g.id][0])}</span></span>
+                  )}
+                  <span className="mp-actions">
+                    <button type="button" className="pill pill-solid mp-btn" onClick={() => planHere(g.id)}>Plan here</button>
+                    <a className="mp-link" href={mapsLinks(g.name, g.campus, ...fieldOf(g)).directions} target="_blank" rel="noreferrer">Directions</a>
+                    <a className="mp-link" href={mapsLinks(g.name, g.campus, ...fieldOf(g)).photos} target="_blank" rel="noreferrer">Photos</a>
+                  </span>
                 </Popup>
               </Marker>
             );

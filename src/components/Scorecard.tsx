@@ -4,6 +4,7 @@ import { isScrolling } from '../site/scrolling';
 import type { GroundStatus } from '../../shared/types';
 import { ago, fmt } from '../format';
 import { RangeBar } from './RangeBar';
+import { GroundTravel } from './GroundTravel';
 
 const CONF_TEXT = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'None' } as const;
 
@@ -56,6 +57,7 @@ export const Scorecard = memo(function Scorecard({ grounds, selected, onSelect, 
                       <a href={g.contact.source} target="_blank" rel="noreferrer">{g.contact.phone ? 'Source' : 'Website'}</a>
                     </p>
                   )}
+                  <GroundTravel g={g} />
                   {e.contributions.length > 0 && (
                     <table className="contrib">
                       <caption className="sr-only">Stations used for {g.name}</caption>

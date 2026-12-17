@@ -179,6 +179,30 @@ tr.is-selected .haze-ground-col { box-shadow: inset 4px 0 0 var(--turf); padding
 .score-detail { padding: 0 0.9rem 1.25rem 4.5rem; }
 .score-detail p { margin: 0 0 0.75rem; max-width: 48rem; }
 .score-detail .contact { color: var(--muted); font-size: 0.92rem; }
+/* Getting there: nearest metro, directions, photos, aerial view */
+.metro-dots { display: inline-flex; gap: 2px; flex: none; }
+.metro-dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; }
+.travel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.25rem; align-items: start; margin: 0.25rem 0 1.25rem; padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); max-width: 60rem; }
+.travel h4 { margin: 0 0 0.5rem; font: 700 0.8rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.metro-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.4rem; font-size: 0.95rem; }
+.metro-list li { display: flex; gap: 0.55rem; align-items: baseline; }
+.travel-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem !important; }
+.travel-links .pill { font-size: 0.88rem; padding: 0.5rem 0.95rem; }
+.travel-note { font-size: 0.8rem; color: var(--muted); margin: 0 !important; }
+.aerial { margin: 0; }
+.aerial-view { position: relative; width: 320px; height: 180px; overflow: hidden; border-radius: var(--r-sm, 10px); background: #cfd6cc; }
+.aerial-view img { position: absolute; max-width: none; }
+.aerial-mark { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2.5px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,0.35); }
+.aerial-none { margin: 0 !important; padding: 1rem; font-size: 0.85rem; color: var(--muted); background: var(--chalk); border-radius: var(--r-sm, 10px); }
+.aerial figcaption { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+.mp-metro { display: flex; gap: 0.45rem; align-items: baseline; margin-top: 0.2rem; }
+.mp-actions { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.45rem; }
+.mp-actions .mp-btn { margin-top: 0; }
+.mp-link { font-weight: 600; color: var(--ink); }
+@media (max-width: 760px) {
+  .travel { grid-template-columns: 1fr; }
+  .aerial-view { width: 100%; }
+}
 
 .rangebar { position: relative; height: 1.4rem; }
 .rangebar-track { position: absolute; inset: 0.55rem 0; border-radius: 3px; overflow: hidden; opacity: 0.35; }

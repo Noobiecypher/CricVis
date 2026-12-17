@@ -180,6 +180,9 @@
 .gcard-pm b { font: 900 3.6rem/1 var(--display); color: #fff; margin-right: 0.3rem; }
 .gcard-pm span { display: block; font-size: 0.85rem; }
 .gcard-win { margin: 0.75rem 0 0; padding: 0.55rem 0.8rem; border-radius: var(--r-sm); background: rgba(215, 168, 74, 0.14); color: #f1d9a3; font-size: 0.9rem; }
+.gcard-metro { display: flex; gap: 0.5rem; align-items: baseline; margin: 0.6rem 0 0; font-size: 0.86rem; color: var(--cream-dim); }
+.gcard-metro b { color: var(--cream); }
+.gcard-metro a { color: var(--cream); }
 .gcard-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .gcard-actions .pill { font-size: 0.88rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
 .gcard-actions .pill-outline-light { padding: 0.55rem 0.95rem; }

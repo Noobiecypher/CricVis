@@ -59,7 +59,7 @@ tr.is-hover .haze-ground-col { font-weight: 700; color: var(--sky-deep); }
 
 /* Sticky bar for the selected ground */
 .selbar {
-  position: fixed; left: 50%; bottom: 1rem; z-index: 60; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: 1rem; z-index: 1100; transform: translateX(-50%);
   display: flex; align-items: center; gap: 0.75rem; width: min(720px, calc(100vw - 1.5rem));
   padding: 0.55rem 0.55rem 0.55rem 1.1rem; border-radius: 999px;
   background: var(--night); color: var(--cream); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
@@ -196,8 +196,15 @@ table { border-collapse: collapse; }
 .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
 .split-even { grid-template-columns: 1fr 1fr; }
 .split > * { margin-top: 0; }
+/* Map and station list: headings share one row, so the two cards start and end level. */
+@media (min-width: 901px) {
+  .split:not(.split-even) { grid-template-rows: auto auto; align-items: stretch; }
+  .split:not(.split-even) > *, .split:not(.split-even) .map-wrap { display: grid; grid-row: span 2; grid-template-rows: subgrid; margin-top: 0; }
+  .split:not(.split-even) .section-head { align-self: start; }
+  .split:not(.split-even) .map-placeholder { grid-row: 2; }
+}
 /* Map: a quiet, green-grey street map so the coloured readings carry the colour. */
-.map-frame { position: relative; }
+.map-frame { position: relative; z-index: 0; isolation: isolate; } /* keeps Leaflet's z-indexes (400–1000) inside the map */
 .map, .map-placeholder { height: 520px; border-radius: var(--r-lg); border: 1px solid var(--line); background: #e4e9e3; }
 .map { font: inherit; }
 .map-placeholder { margin-top: 1rem; }
@@ -256,7 +263,7 @@ table { border-collapse: collapse; }
 .map-tool:active { transform: scale(0.96); }
 .map-tool:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 .map-hint { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--muted); }
-.stations-scroll { max-height: 460px; overflow-y: auto; background: var(--chalk); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.stations-scroll { height: 520px; overflow-y: auto; background: var(--chalk); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .station-table thead th { position: sticky; top: 0; background: var(--chalk); }
 .provider { display: block; color: var(--muted); font-size: 0.78rem; }
 .age { white-space: nowrap; }

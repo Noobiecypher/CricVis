@@ -86,11 +86,32 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
     return values[lo] + (values[hi] - values[lo]) * (k - lo);
   }, [values, last]);
 
+  // The smog eases toward its target (about a quarter of a second), so it never snaps.
+  const fog = useRef({ now: 0.3, target: 0.3, raf: 0 });
+  const setFog = useCallback((target: number) => {
+    const f = fog.current;
+    if (!Number.isFinite(target)) return;
+    f.target = target;
+    const el = frame.current;
+    if (!el) return;
+    if (prefersReducedMotion()) { f.now = target; el.style.setProperty('--h', target.toFixed(3)); return; }
+    if (f.raf) return;
+    let last = performance.now();
+    const step = (t: number) => {
+      const k = 1 - Math.exp(-(t - last) / 80); // ~250 ms to settle
+      last = t;
+      f.now += (f.target - f.now) * k;
+      if (Math.abs(f.target - f.now) < 0.002) f.now = f.target;
+      el.style.setProperty('--h', f.now.toFixed(3));
+      f.raf = f.now === f.target ? 0 : requestAnimationFrame(step);
+    };
+    f.raf = requestAnimationFrame(step);
+  }, []);
+
   // The one place the scrubber touches the DOM.
   const paint = useCallback((x: number, shown = pmAt(x)) => {
     pos.current = x;
-    const el = frame.current;
-    if (el) el.style.setProperty('--h', String(hazeLevel(shown)));
+    setFog(hazeLevel(shown));
     if (numEl.current) numEl.current.textContent = shown == null ? '–' : String(Math.round(shown));
     if (input.current) {
       input.current.style.setProperty('--pct', `${last ? (x / last) * 100 : 0}%`);
@@ -98,7 +119,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
     }
     const h = Math.round(x);
     setHour((prev) => (prev === h ? prev : h));
-  }, [pmAt, last]);
+  }, [pmAt, last, setFog]);
 
   const glideTo = useCallback((target: number, ms = 400) => {
     cancelAnimationFrame(glide.current);
@@ -337,12 +358,12 @@ function HowItWorks() {
               <p className="demo-note" aria-live="polite">{STEPS[step].demo}</p>
               <label className="demo-slider">
                 <span>Distance from the ground <b>{km.toFixed(1)} km</b></span>
-                <input type="range" min={0} max={15} step={0.5} value={km} onChange={(e) => drag(setKm)(Number(e.target.value))}
+                <input type="range" min={0} max={15} step={0.1} value={km} onChange={(e) => drag(setKm)(Number(e.target.value))}
                   style={{ ['--pct' as string]: `${(km / 15) * 100}%` }} />
               </label>
               <label className="demo-slider">
                 <span>Age of its last reading <b>{ageH < 1 ? `${Math.round(ageH * 60)} min` : `${(Math.round(ageH * 4) / 4).toFixed(2).replace(/\.?0+$/, '')} h`}</b></span>
-                <input type="range" min={0} max={8} step={0.25} value={ageH} onChange={(e) => drag(setAgeH)(Number(e.target.value))}
+                <input type="range" min={0} max={8} step={0.05} value={ageH} onChange={(e) => drag(setAgeH)(Number(e.target.value))}
                   style={{ ['--pct' as string]: `${(ageH / 8) * 100}%` }} />
               </label>
             </div>
@@ -360,7 +381,8 @@ function HowItWorks() {
                   ))}
                 </g>
                 <text x="60" y="34" textAnchor="middle" className="demo-svg-label">Ground</text>
-                <text x={Math.max(x, 110)} y="34" textAnchor="middle" className="demo-svg-label">Station</text>
+                {/* The label rides with the station; close to the ground it drops below so the two never collide. */}
+                <text x={x} y={x < 140 ? 124 : 34} textAnchor="middle" className="demo-svg-label">Station</text>
               </svg>
               <dl className="demo-read">
                 <div><dt>Distance factor</dt><dd>{df.toFixed(2)}</dd></div>

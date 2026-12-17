@@ -12,6 +12,7 @@ const OPACITY = { fresh: 0.95, ageing: 0.6, stale: 0.3 } as const;
 const CONF = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'No' } as const;
 // On touch screens one finger keeps scrolling the page; two fingers move and zoom the map.
 const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const groundBounds = (grounds: GroundStatus[]) => L.latLngBounds(grounds.map((g) => [g.lat, g.lon] as [number, number]));
 const colourOf = (pm: number | null | undefined) => bandFor(pm == null ? null : Math.round(pm)).color;
 
 /** Numbered pin for a ground, coloured by its air now. */
@@ -55,6 +56,19 @@ function Controller({ grounds, stations, selected, smog }: { grounds: GroundStat
     return () => { el.removeEventListener('wheel', onWheel); map.off('click', on); el.removeEventListener('mouseleave', off); };
   }, [map]);
 
+  // Open on the grounds themselves, fitted once the map is actually on screen at its real size.
+  useEffect(() => {
+    const el = map.getContainer();
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      map.invalidateSize();
+      map.fitBounds(groundBounds(grounds), { padding: [36, 36] });
+      io.disconnect();
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Glide to a ground picked anywhere on the page.
   const first = useRef(true);
   useEffect(() => {
@@ -80,7 +94,7 @@ export const GroundMap = memo(function GroundMap({ grounds, stations, selected, 
 }) {
   const [smog, setSmog] = useState(true);
   const [map, setMap] = useState<L.Map | null>(null);
-  const bounds = useMemo(() => L.latLngBounds([...grounds.map((g) => [g.lat, g.lon] as [number, number]), ...stations.map((s) => [s.lat, s.lon] as [number, number])]).pad(0.04), [grounds, stations]);
+  const bounds = useMemo(() => groundBounds(grounds), [grounds]);
   const byId = useMemo(() => new Map(stations.map((s) => [s.stationId, s])), [stations]);
   const planHere = (id: string) => {
     onSelect(id);
@@ -92,10 +106,10 @@ export const GroundMap = memo(function GroundMap({ grounds, stations, selected, 
     <div className="map-wrap">
       <div className="section-head">
         <h2>Where the readings come from</h2>
-        <p>Numbered pins are the grounds, small dots the monitoring stations (fainter when their last report is older). The wash of colour is the air between them, weighed the same way as the ground estimates. Click anything for details.</p>
+        <p>Numbered pins are the grounds, small dots the monitoring stations (fainter when their last report is older). The wash of colour is the air between them, weighed the same way as the ground estimates. Click anything for details. {coarse ? 'Use two fingers to move and zoom the map.' : 'To zoom with the scroll wheel, click the map first or hold Ctrl/⌘.'}</p>
       </div>
       <div className="map-frame">
-        <MapContainer bounds={bounds} scrollWheelZoom={false} dragging={!coarse} zoomSnap={0.25} className="map" ref={setMap} attributionControl>
+        <MapContainer bounds={bounds} boundsOptions={{ padding: [36, 36] }} scrollWheelZoom={false} dragging={!coarse} zoomSnap={0.25} className="map" ref={setMap} attributionControl>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -152,9 +166,8 @@ export const GroundMap = memo(function GroundMap({ grounds, stations, selected, 
           </label>
         </div>
         <div className="map-tools">
-          <button type="button" className="map-tool" onClick={() => map?.flyToBounds(bounds, { duration: prefersReducedMotion() ? 0 : 0.8 })}>Show all</button>
+          <button type="button" className="map-tool" onClick={() => map?.flyToBounds(bounds, { padding: [36, 36], duration: prefersReducedMotion() ? 0 : 0.8 })}>Show all</button>
         </div>
-        <p className="map-hint">{coarse ? 'Use two fingers to move and zoom the map' : 'Click the map, or hold Ctrl/⌘, to zoom with the scroll wheel'}</p>
       </div>
     </div>
   );

@@ -13,10 +13,9 @@
 }
 /* The scene: static SVG layers plus HTML layers that only ever change transform or opacity.
    --sp (0–1) comes from scrolling: the smog clears and the city sinks back as the hero leaves. */
-.hero-frame { --sp: 0; }
+.hero-frame { --sp: 0; --h: 0.3; }
 .haze-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .hs-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-.haze-scene { --h: 0.45; }
 .hs-glow { opacity: calc(0.25 + var(--h) * 0.7); transform: scale(calc(1 + var(--h) * 1.33)); transform-box: fill-box; transform-origin: center; }
 .hs-back { transform: translateY(calc(var(--sp) * 48px)) scale(1.08); will-change: transform; }
 .hs-clear { opacity: calc(1 - var(--sp) * 0.9); will-change: opacity; }
@@ -128,7 +127,6 @@
 .demo-svg-label { font: 600 14px var(--body); fill: var(--ink); }
 .demo-axis line { stroke: #9aa8a1; stroke-width: 1.5; }
 .demo-axis text { font: 500 13px var(--body); fill: var(--muted); }
-.demo-visual svg line, .demo-visual svg circle { transition: all 180ms ease; }
 .demo-read { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 0.75rem 0 0; }
 .demo-read div { padding: 0.6rem 0.8rem; border-radius: var(--r-md); background: var(--bg); }
 .demo-read dt { font-size: 0.8rem; color: var(--muted); }

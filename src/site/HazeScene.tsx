@@ -14,8 +14,12 @@ import { memo } from 'react';
  */
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-/** Smog thickness 0–0.9 for a PM2.5 value. The parent writes it to the scene as --h. */
-export const hazeLevel = (pm25: number | null) => (pm25 == null ? 0.45 : clamp((pm25 - 15) / 220, 0, 0.9));
+/**
+ * Smog thickness 0–0.95 for a PM2.5 value; the parent writes it to the hero as --h.
+ * Continuous and rising: clear and crisp up to ~25, light haze around 60–90, heavy from ~150,
+ * close to a whiteout by 250.
+ */
+export const hazeLevel = (pm25: number | null) => (pm25 == null ? 0.3 : Math.min(0.95, Math.max(0, (pm25 - 25) / 225) ** 0.85));
 
 /**
  * Everything that depends on the reading is a CSS calc on --h, so the parent can move the smog every
@@ -33,8 +37,8 @@ export const HazeScene = memo(function HazeScene() {
           </linearGradient>
         </defs>
         <rect width="1200" height="700" fill="url(#hs-sky)" />
-        <circle cx="840" cy="150" r="46" fill="#fff6d2" style={{ opacity: 'calc(1 - var(--h) * 0.5)' }} />
-        <circle cx="840" cy="150" r="46" fill="#e8874a" style={{ opacity: 'calc(var(--h) * 0.85)' }} />
+        <circle cx="720" cy="130" r="46" fill="#fff6d2" style={{ opacity: 'calc(1 - var(--h) * 0.5)' }} />
+        <circle cx="720" cy="130" r="46" fill="#e8874a" style={{ opacity: 'calc(var(--h) * 0.85)' }} />
         {/* Skyline: far layer disappears first */}
         <g fill="#9bb0bc" style={{ opacity: 'calc(1 - var(--h) * 0.95)' }}>
           <path d="M0 350 L0 300 L40 300 L40 270 L75 270 L75 310 L120 310 L120 250 L150 250 L150 230 L165 230 L165 250 L190 250 L190 320 L240 320 L240 285 L300 285 L300 330 L360 330 L360 260 L390 260 L390 300 L450 300 L450 340 L520 340 L520 290 L560 290 L560 255 L590 255 L590 300 L650 300 L650 325 L720 325 L720 270 L760 270 L760 310 L820 310 L820 280 L880 280 L880 330 L940 330 L940 245 L965 245 L965 230 L985 230 L985 300 L1040 300 L1040 320 L1100 320 L1100 275 L1150 275 L1150 315 L1200 315 L1200 350 Z" />
@@ -60,7 +64,7 @@ export const HazeScene = memo(function HazeScene() {
         <path d="M-40 432 Q600 344 1240 432" stroke="#3c5a51" strokeWidth="3" fill="none" />
         <path d="M-40 446 Q600 358 1240 446" stroke="#3c5a51" strokeWidth="3" fill="none" />
         {/* Floodlight towers: lights burn brighter in thick smog */}
-        {[150, 1050].map((x) => (
+        {[920, 1110].map((x) => (
           <g key={x}>
             <path d={`M${x - 6} 440 L${x - 3} 170 L${x + 3} 170 L${x + 6} 440 Z`} fill="#33463f" />
             <rect x={x - 46} y="122" width="92" height="56" rx="5" fill="#2a3a35" />

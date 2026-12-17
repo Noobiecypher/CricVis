@@ -102,3 +102,18 @@ export async function loadAlertState(): Promise<Map<string, AlertState>> {
 export async function saveAlertState(states: AlertState[]) {
   await batchPut(states.map((s) => ({ pk: 'ALERT', sk: s.groundId, data: s })));
 }
+
+/** A signed-in player's saved settings: their starred grounds (synced across their devices). */
+export interface Profile { favourites: string[]; updatedAt: string | null }
+
+export async function loadProfile(sub: string): Promise<Profile> {
+  const res = await doc.send(new GetCommand({ TableName: table(), Key: { pk: `USER#${sub}`, sk: 'PROFILE' } }));
+  const item = res.Item as { favourites?: string[]; updatedAt?: string } | undefined;
+  return { favourites: item?.favourites ?? [], updatedAt: item?.updatedAt ?? null };
+}
+
+export async function saveFavourites(sub: string, favourites: string[]): Promise<Profile> {
+  const updatedAt = new Date().toISOString();
+  await doc.send(new PutCommand({ TableName: table(), Item: { pk: `USER#${sub}`, sk: 'PROFILE', favourites, updatedAt } }));
+  return { favourites, updatedAt };
+}

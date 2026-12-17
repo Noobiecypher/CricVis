@@ -201,7 +201,7 @@
 }
 .gcard:not(.is-active):hover { opacity: 0.7; }
 .gcard.is-active { transform: none; opacity: 1; cursor: inherit; background: linear-gradient(160deg, #1d3b33, #16302a); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
-.gcard-top { display: flex; justify-content: space-between; align-items: center; }
+.gcard-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .gcard-rank { display: grid; place-items: center; width: 2.6rem; height: 2.9rem; border-radius: 6px; background: var(--cream); color: var(--night); font: 900 1.6rem/1 var(--display); }
 .gcard-band { padding: 0.2rem 0.7rem; border-radius: 999px; background: var(--band); color: var(--ink); font-size: 0.8rem; font-weight: 600; }
 .gcard h3 { margin-top: 1rem; font-size: 2rem; color: #fff; }

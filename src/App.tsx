@@ -11,6 +11,7 @@ import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
 import { AccuracyPanel } from './components/AccuracyPanel';
 import { kmText, useNearMe } from './nearMe';
+import { pinFavourites, useFavourites } from './site/account';
 import { haversineKm } from '../shared/geo';
 import { fieldOf } from './metro';
 import { Scorecard } from './components/Scorecard';
@@ -60,6 +61,7 @@ export default function App() {
   const [solidOnly, setSolidOnly] = useState(false);
   const [city, setCity] = useState<City | null>(initialCity);
   const near = useNearMe();
+  const favs = useFavourites();
 
   const data = state?.data;
   const allRanked = useMemo(() => (data ? [...data.grounds].sort((a, b) => a.rank - b.rank) : []), [data]);
@@ -81,7 +83,8 @@ export default function App() {
     if (!here) return null;
     return new Map(allRanked.map((g) => { const [lat, lon] = fieldOf(g); return [g.id, haversineKm(here.lat, here.lon, lat, lon)]; }));
   }, [near.here, allRanked]);
-  const shown = useMemo(() => (distances ? [...visible].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!) : visible), [visible, distances]);
+  // Starred grounds stay pinned to the top, whichever order the rest are in.
+  const shown = useMemo(() => pinFavourites(distances ? [...visible].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!) : visible, favs), [visible, distances, favs]);
   const nearest = distances ? Math.min(...distances.values()) : null;
 
   // Arriving from the landing page with ?ground=…: bring that ground's row into view once.

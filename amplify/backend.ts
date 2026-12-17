@@ -4,7 +4,7 @@ import { AttributeType, BillingMode, Table } from 'aws-cdk-lib/aws-dynamodb';
 import { FunctionUrlAuthType, HttpMethod } from 'aws-cdk-lib/aws-lambda';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Topic } from 'aws-cdk-lib/aws-sns';
-import { UserPoolDomain } from 'aws-cdk-lib/aws-cognito';
+import type { UserPoolDomain } from 'aws-cdk-lib/aws-cognito';
 import { api } from './functions/api/resource';
 import { ingest } from './functions/ingest/resource';
 import { auth } from './auth/resource';
@@ -40,18 +40,29 @@ const table = new Table(stack, 'ClearAirTable', {
 const topic = new Topic(stack, 'ClearAirAlerts', { displayName: 'Clear Air Window' });
 
 table.grantReadWriteData(ingestFn);
+// The api reads everything and writes only players' saved settings (USER#… items).
 table.grantReadData(apiFn);
+apiFn.addToRolePolicy(new PolicyStatement({
+  actions: ['dynamodb:PutItem'],
+  resources: [table.tableArn],
+  conditions: { 'ForAllValues:StringLike': { 'dynamodb:LeadingKeys': ['USER#*'] } },
+}));
 topic.grantPublish(ingestFn);
 apiFn.addToRolePolicy(new PolicyStatement({
-  actions: ['sns:Subscribe'],
+  actions: ['sns:Subscribe', 'sns:ListSubscriptionsByTopic'],
   resources: [topic.topicArn],
+}));
+// Signed-in players manage their own alert emails (the handler checks each subscription is theirs).
+apiFn.addToRolePolicy(new PolicyStatement({
+  actions: ['sns:GetSubscriptionAttributes', 'sns:SetSubscriptionAttributes', 'sns:Unsubscribe'],
+  resources: [`${topic.topicArn}:*`],
 }));
 
 backend.api.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
 backend.api.addEnvironment('USER_POOL_CLIENT_ID', backend.auth.resources.userPoolClient.userPoolClientId);
 // The hosted sign-in domain that "Continue with Google" goes through (only there once Google is configured).
-const domain = backend.auth.resources.userPool.node.tryFindChild('amplifyAuthUserPoolDomain');
-if (domain instanceof UserPoolDomain) {
+const domain = backend.auth.resources.userPool.node.children.find((c) => c.node.id.endsWith('UserPoolDomain')) as UserPoolDomain | undefined;
+if (domain?.domainName) {
   backend.api.addEnvironment('OAUTH_DOMAIN', `${domain.domainName}.auth.${stack.region}.amazoncognito.com`);
 }
 
@@ -64,8 +75,8 @@ const url = apiFn.addFunctionUrl({
   authType: FunctionUrlAuthType.NONE,
   cors: {
     allowedOrigins: ['*'],
-    allowedMethods: [HttpMethod.GET, HttpMethod.POST],
-    allowedHeaders: ['content-type'],
+    allowedMethods: [HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE],
+    allowedHeaders: ['content-type', 'authorization'],
     maxAge: Duration.hours(1),
   },
 });

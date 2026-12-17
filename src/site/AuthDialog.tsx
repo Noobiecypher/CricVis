@@ -14,7 +14,7 @@ const announce = () => window.dispatchEvent(new Event('cav-signed-in'));
  * Sign in, create an account, confirm the email with a code, and reset a forgotten password with a code.
  * A native <dialog>: focus stays inside, Escape closes it, and it works the same with a keyboard or a screen reader.
  */
-export function AuthDialog({ open, onClose, start = 'signin' }: { open: boolean; onClose: () => void; start?: Mode }) {
+export function AuthDialog({ open, onClose, start = 'signin', reason = null }: { open: boolean; onClose: () => void; start?: Mode; reason?: string | null }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<Mode>(start);
   const [email, setEmail] = useState('');
@@ -31,9 +31,9 @@ export function AuthDialog({ open, onClose, start = 'signin' }: { open: boolean;
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) { setMode(start); setError(redirectError); setNote(null); setCode(''); setPassword(''); setPassword2(''); d.showModal(); }
+    if (open && !d.open) { setMode(start); setError(redirectError); setNote(reason); setCode(''); setPassword(''); setPassword2(''); d.showModal(); }
     if (!open && d.open) d.close();
-  }, [open, start]);
+  }, [open, start, reason]);
 
   const go = (m: Mode) => { setMode(m); setError(null); setNote(null); };
   const run = async (fn: () => Promise<void>) => {

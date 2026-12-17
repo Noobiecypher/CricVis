@@ -55,6 +55,20 @@ const listeners = new Set<() => void>();
 const set = (p: Player | null) => { player = p; checked = true; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
 
+export const currentPlayer = () => player;
+export const onPlayer = subscribe;
+
+/** The ID token for calls to our own API (null when signed out). */
+export async function idToken(): Promise<string | null> {
+  if (!player) return null;
+  const a = await lib();
+  const s = await a.fetchAuthSession();
+  return s.tokens?.idToken?.toString() ?? null;
+}
+
+/** Ask the page to open the sign-in box (from anywhere, e.g. a star tapped while signed out). */
+export const askToSignIn = (why?: string) => window.dispatchEvent(new CustomEvent('cav-open-signin', { detail: why ?? null }));
+
 /** The signed-in player (null if none), and whether we have looked yet. */
 export function usePlayer() {
   const p = useSyncExternalStore(subscribe, () => player);

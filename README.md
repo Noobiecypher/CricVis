@@ -66,7 +66,7 @@ EventBridge Scheduler (every 15 min)
 Amplify Hosting (React + Vite)
         │
         ▼
-  api Lambda (Function URL)  GET /status  ·  POST /subscribe
+  api Lambda (Function URL)  GET /status  ·  POST /subscribe  ·  GET /config  ·  /me (signed in)
         │
   Cognito user pool  (player sign-in: email + password, emailed codes)
 ```
@@ -77,6 +77,7 @@ Everything is defined in code in [`amplify/backend.ts`](amplify/backend.ts) (Amp
 
 - **Sign in** (top right on both pages) uses an Amazon Cognito user pool defined in [`amplify/auth/resource.ts`](amplify/auth/resource.ts): **Continue with Google** (through Cognito's hosted sign-in; the Google OAuth client id and secret are sandbox secrets), or email and password, a 6-digit emailed code to confirm a new account, and **Forgot password?** emails a one-time code, checks it, then lets the player choose a new password. Passwords need 8+ characters with a letter and a number. The sign-in code ([`src/site/auth.ts`](src/site/auth.ts)) loads only when someone opens the box or already has a session, so the pages stay light.
 - **Nearest grounds first.** Right after signing in, the browser asks for the player's location; the landing page's ground carousel then opens on the closest grounds with "2.5 km away" on each, and the planner sorts its list and 72-hour grid by distance, picks the best bet among grounds within 10 km and zooms the map to the player. The **📍 Near me** button on the planner does the same without an account. The location stays in the browser and is never sent to the server.
+- **Signed in, players can also** star grounds (☆ on each ground in the planner list and the landing cards; starred grounds are pinned to the top of the list, the 72-hour grid and the carousel) and manage their alert emails (**Your alert emails**: see each alert, change its grounds or level, or turn it off). Both are stored per account (`USER#<id>` in DynamoDB, and the SNS subscriptions for the account's verified email), so they follow the player to every device. The API checks the Cognito ID token on every `/me` call and only touches subscriptions for that player's own email.
 - Everything still works without an account.
 
 ## Data sources

@@ -4,6 +4,7 @@ import type { LambdaFunctionURLEvent, LambdaFunctionURLResult } from 'aws-lambda
 import { GROUNDS } from '../../../shared/grounds.js';
 import { formatWindowIST, rankStatuses, recommend } from '../../../shared/pipeline.js';
 import type { StatusResponse } from '../../../shared/types.js';
+import { deleteAlert, getProfile, HttpError, listAlerts, playerFrom, policyFor, putFavourites, updateAlert } from './account.js';
 import { loadAccuracy, loadGrounds, loadHistory, loadMeta, loadStations } from '../../lib/store.js';
 
 const sns = new SNSClient({});
@@ -25,8 +26,19 @@ export const handler = async (event: LambdaFunctionURLEvent): Promise<LambdaFunc
       const oauth = domain ? { domain, providers: ['Google'] } : null;
       return json(200, { auth: userPoolId && userPoolClientId ? { region, userPoolId, userPoolClientId, oauth } : null }, 300);
     }
+    // Signed-in player: starred grounds and their own alert emails.
+    if (path === '/me' || path.startsWith('/me/')) {
+      const p = await playerFrom(event);
+      if (method === 'GET' && path === '/me') return json(200, { email: p.email, ...(await getProfile(p)) });
+      if (method === 'PUT' && path === '/me/favourites') return json(200, await putFavourites(p, event));
+      if (method === 'GET' && path === '/me/alerts') return json(200, { alerts: await listAlerts(p) });
+      const m = path.match(/^\/me\/alerts\/(.+)$/);
+      if (m && method === 'PUT') return json(200, await updateAlert(p, decodeURIComponent(m[1]), event));
+      if (m && method === 'DELETE') return json(200, await deleteAlert(p, decodeURIComponent(m[1])));
+    }
     return json(404, { error: 'Not found' });
   } catch (err) {
+    if (err instanceof HttpError) return json(err.status, { error: err.message });
     console.error(err);
     return json(500, { error: 'Internal error' });
   }
@@ -98,7 +110,7 @@ async function subscribe(event: LambdaFunctionURLEvent): Promise<LambdaFunctionU
     ReturnSubscriptionArn: true,
     Attributes: {
       FilterPolicyScope: 'MessageAttributes',
-      FilterPolicy: JSON.stringify({ type: ['clear-now'], groundId: groundIds, pm25: [{ numeric: ['<=', maxPm25] }] }),
+      FilterPolicy: policyFor(groundIds, maxPm25),
     },
   }));
   return json(200, { ok: true, message: `Check ${email} for a confirmation link from AWS.` });

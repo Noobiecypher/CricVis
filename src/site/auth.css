@@ -58,3 +58,38 @@
 .auth-google svg { flex: none; width: 20px; height: 20px; max-width: none; }
 .auth-or { display: flex; align-items: center; gap: 0.75rem; margin: 0; color: var(--muted); font-size: 0.82rem; }
 .auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* Starred grounds */
+.score-row { display: grid; grid-template-columns: 2.6rem 1fr; align-items: start; }
+.score-row > .score-detail { grid-column: 1 / -1; }
+.star-btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; color: #9aa59f; }
+.star-btn:hover { color: #c98a00; background: rgba(201, 138, 0, 0.1); }
+.star-btn.is-on { color: #e0a100; }
+.star-btn:focus-visible { outline: 3px solid var(--turf); outline-offset: -2px; }
+.score-star { margin: 0.95rem 0 0 0.3rem; }
+.score-row .score-hit { padding-left: 0.3rem; }
+.haze-star { color: #e0a100; margin-right: 0.25rem; font-size: 0.9em; }
+:root[data-theme='dark'] .star-btn { color: #7d8b85; }
+:root[data-theme='dark'] .star-btn.is-on { color: #ffc63d; }
+
+/* Your alert emails */
+.my-alerts { margin-bottom: 1.5rem; padding: 1rem 1.1rem; border-radius: var(--r-md, 12px); border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.my-alerts h3 { margin: 0; font-size: 1.1rem; }
+.my-alerts-who, .my-alerts-empty { margin: 0.2rem 0 0; opacity: 0.75; font-size: 0.9rem; overflow-wrap: anywhere; }
+.my-alerts ul { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.my-alerts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding: 0.65rem 0.75rem; border-radius: 10px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.my-alert-text { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.92rem; min-width: 0; }
+.my-alert-text span { opacity: 0.75; }
+.my-alert-actions { display: flex; gap: 0.4rem; }
+.my-alert-actions button { all: unset; cursor: pointer; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); font-size: 0.85rem; font-weight: 600; }
+.my-alert-actions button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.my-alert-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.my-alert-actions .is-primary { background: var(--turf, #2e7d4f); border-color: transparent; color: #fff; }
+.my-alert-actions button:disabled { opacity: 0.55; cursor: progress; }
+.my-alert-pending { font-size: 0.88rem; opacity: 0.85; }
+.my-alert-edit { width: 100%; display: flex; flex-direction: column; gap: 0.75rem; }
+.alerts-account { font-size: 0.88rem; opacity: 0.85; margin: 0.25rem 0 0; }
+.gcard-top .gcard-band { margin-left: auto; }
+.gcard-star { width: 2.1rem; height: 2.1rem; color: rgba(255, 255, 255, 0.6); }
+.gcard-star:hover { color: #ffc63d; background: rgba(255, 255, 255, 0.08); }
+.gcard-star.is-on { color: #ffc63d; }

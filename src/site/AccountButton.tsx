@@ -9,6 +9,13 @@ export function AccountButton() {
   const { player, checked } = usePlayer();
   const [dialog, setDialog] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [reason, setReason] = useState<string | null>(null);
+  // Anything on the page can ask for the box, e.g. a star tapped while signed out.
+  useEffect(() => {
+    const open = (e: Event) => { setReason((e as CustomEvent<string | null>).detail ?? null); setDialog(true); };
+    window.addEventListener('cav-open-signin', open);
+    return () => window.removeEventListener('cav-open-signin', open);
+  }, []);
   const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => { if (!checked) refreshPlayer(); }, [checked]);
@@ -39,14 +46,14 @@ export function AccountButton() {
           )}
         </>
       ) : (
-        <button type="button" className="pill pill-ghost nav-signin" onClick={() => setDialog(true)} onPointerEnter={warmUp} onFocus={warmUp} aria-label="Sign in">
+        <button type="button" className="pill pill-ghost nav-signin" onClick={() => { setReason(null); setDialog(true); }} onPointerEnter={warmUp} onFocus={warmUp} aria-label="Sign in">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="7" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3.5 17.5c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           <span className="nav-signin-text">Sign in</span>
         </button>
       )}
       {dialog && (
         <Suspense fallback={null}>
-          <AuthDialog open={dialog} onClose={() => setDialog(false)} />
+          <AuthDialog open={dialog} reason={reason} onClose={() => { setDialog(false); setReason(null); }} />
         </Suspense>
       )}
     </div>

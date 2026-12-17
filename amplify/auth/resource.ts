@@ -20,7 +20,7 @@ export const auth = defineAuth({
         clientId: secret('GOOGLE_CLIENT_ID'),
         clientSecret: secret('GOOGLE_CLIENT_SECRET'),
         scopes: ['email', 'profile', 'openid'],
-        attributeMapping: { email: 'email', preferredUsername: 'given_name' },
+        attributeMapping: { email: 'email', emailVerified: 'email_verified', preferredUsername: 'given_name' },
       },
       callbackUrls: [
         'http://localhost:4317/', 'http://localhost:5173/',

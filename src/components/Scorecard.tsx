@@ -6,6 +6,7 @@ import { ago, fmt } from '../format';
 import { RangeBar } from './RangeBar';
 import { GroundTravel } from './GroundTravel';
 import { kmText } from '../nearMe';
+import { StarButton } from './StarButton';
 
 const CONF_TEXT = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'None' } as const;
 
@@ -35,6 +36,7 @@ export const Scorecard = memo(function Scorecard({ grounds, distances = null, se
           return (
             <li key={g.id} id={`score-${g.id}`} className={`score-row${selected === g.id ? ' is-selected' : ''}${hovered === g.id ? ' is-hover' : ''}`}
               onMouseEnter={() => { if (!isScrolling()) onHover?.(g.id); }} onMouseLeave={() => onHover?.(null)}>
+              <StarButton id={g.id} name={g.name} className="score-star" />
               <button type="button" className="score-hit" onClick={() => onSelect(selected === g.id ? '' : g.id)} aria-expanded={selected === g.id} aria-pressed={selected === g.id}>
                 <span className="score-rank">{g.rank}</span>
                 <span className="score-name">

@@ -16,6 +16,8 @@ import { useCountUp } from '../site/useCountUp';
 import { useInView } from '../site/useInView';
 import { useStatus } from '../site/useStatus';
 import { usePlayer } from '../site/auth';
+import { pinFavourites, useFavourites } from '../site/account';
+import { StarButton } from '../components/StarButton';
 import { kmText, useNearMe, type NearStatus } from '../nearMe';
 import { haversineKm } from '../../shared/geo';
 
@@ -35,7 +37,9 @@ export function Landing() {
     if (!here) return null;
     return new Map(ranked.map((g) => { const [lat, lon] = fieldOf(g); return [g.id, haversineKm(here.lat, here.lon, lat, lon)]; }));
   }, [near.here, ranked]);
-  const byDistance = useMemo(() => (distances ? [...ranked].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!) : ranked), [ranked, distances]);
+  const favs = useFavourites();
+  // Starred grounds first, then nearest (or best air) first.
+  const byDistance = useMemo(() => pinFavourites(distances ? [...ranked].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!) : ranked, favs), [ranked, distances, favs]);
 
   return (
     <>
@@ -47,7 +51,7 @@ export function Landing() {
         <HowItWorks />
         {data && ranked.length > 0 && (
           <>
-            <GroundCarousel key={distances ? 'near' : 'rank'} grounds={byDistance} distances={distances}
+            <GroundCarousel key={`${distances ? 'near' : 'rank'}-${favs.length}`} grounds={byDistance} distances={distances}
               signedIn={!!player} nearStatus={near.status} onNear={near.ask} onNearOff={near.off} />
             <Scoreline ranked={ranked} data={data} />
           </>
@@ -570,6 +574,7 @@ function GroundCarousel({ grounds, distances, signedIn, nearStatus, onNear, onNe
                 <div className="gcard-top">
                   <span className="gcard-rank">{g.rank}</span>
                   <span className="gcard-band" style={{ ['--band' as string]: band.color }}>{band.category}</span>
+                  <StarButton id={g.id} name={g.name} className="gcard-star" />
                 </div>
                 <h3>{g.name}</h3>
                 <p className="gcard-campus">{g.campus}{distances?.has(g.id) && <b className="gcard-km"> · 📍 {kmText(distances.get(g.id)!)} away</b>}</p>

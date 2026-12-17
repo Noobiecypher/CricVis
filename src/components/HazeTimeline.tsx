@@ -1,3 +1,4 @@
+import { useFavourites } from '../site/account';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { CityBadge, CityPicker, type CityChoice } from './CityPicker';
 import { aqiFromPm25, bandFor, PM25_BANDS } from '../../shared/aqi';
@@ -66,6 +67,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   hovered?: string | null;
   onHover?: (id: string | null) => void;
 }) {
+  const favs = useFavourites();
   const [hours, setHours] = useState(2);
   const [practiceOnly, setPracticeOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>('rank');
@@ -333,6 +335,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                 <tr key={g.id} data-id={g.id} className={`${probe?.row === r ? 'is-row' : ''}${selected === g.id ? ' is-selected' : ''}${hovered === g.id ? ' is-hover' : ''}`}
                   onMouseEnter={() => { if (!isScrolling()) onHover?.(g.id); }} onMouseLeave={() => onHover?.(null)}>
                   <th scope="row" className="haze-ground-col">
+                    {favs.includes(g.id) && <span className="haze-star" title="Starred" aria-label="Starred">★</span>}
                     <button type="button" className="link-button" aria-pressed={selected === g.id} onClick={() => onSelect(g.id)}>{g.name}</button>
                   </th>
                   {times.map((t, c) => {

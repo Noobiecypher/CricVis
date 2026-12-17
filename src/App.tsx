@@ -53,7 +53,8 @@ export default function App() {
   const data = state?.data;
   const allRanked = useMemo(() => (data ? [...data.grounds].sort((a, b) => a.rank - b.rank) : []), [data]);
   // A city narrows everything on the page: the pick, the grid, the scorecard, the map and the alerts.
-  const ranked = useMemo(() => (city ? allRanked.filter((g) => cityOf(g.id) === city) : allRanked), [allRanked, city]);
+  // Within a city the grounds are renumbered 1, 2, 3… so the list, grid and map pins read as that city's ranking.
+  const ranked = useMemo(() => (city ? allRanked.filter((g) => cityOf(g.id) === city).map((g, i) => ({ ...g, rank: i + 1 })) : allRanked), [allRanked, city]);
   const cityCounts = useMemo(() => CITIES.map((c) => ({ c, n: allRanked.filter((g) => cityOf(g.id) === c).length })).filter((x) => x.n), [allRanked]);
   const cityChoice: CityChoice = useMemo(() => ({ city, counts: cityCounts, total: allRanked.length, onCity: setCity }), [city, cityCounts, allRanked.length]);
   const visible = useMemo(() => ranked.filter((g) => {

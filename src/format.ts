@@ -4,8 +4,15 @@ export function timeIST(iso: string): string {
   return new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
 }
 
+/** Clock time in IST, e.g. "2:30pm". Forecast hours are whole hours in UTC, so in IST they land on the half hour. */
 export function hourIST(iso: string): string {
-  return new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', hour12: true }).format(new Date(iso)).replace(' ', '');
+  return new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true })
+    .format(new Date(iso)).replace(/\s/g, '').toLowerCase();
+}
+
+/** Short form for tight axis labels, e.g. "2:30p". */
+export function axisIST(iso: string): string {
+  return hourIST(iso).replace(/m$/, '');
 }
 
 export function dayIST(iso: string): string {

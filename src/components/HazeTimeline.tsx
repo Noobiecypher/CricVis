@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import { bandFor, PM25_BANDS } from '../../shared/aqi';
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { ForecastPoint, GroundStatus, PracticeWindow } from '../../shared/types';
-import { dayIST, hourIST } from '../format';
+import { axisIST, dayIST, hourIST } from '../format';
 
 const TZ = 'Asia/Kolkata';
 const localHour = (iso: string) =>
@@ -12,7 +12,7 @@ const isPractice = (iso: string) => {
   return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end;
 };
 const longDay = (iso: string) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'long' }).format(new Date(iso));
-const spokenHour = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hour12: true }).format(new Date(iso));
+const spokenHour = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
 const shortDay = (iso: string) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'short' }).format(new Date(iso));
 const HOUR = 3.6e6;
 
@@ -253,7 +253,7 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
                     {newDay ? <span className="haze-daylabel">{dayIST(t)}</span> : null}
                     <button type="button" className="haze-hour-btn" onClick={() => setSort({ hour: t })}
                       aria-label={`Rank grounds by air at ${longDay(t)} ${spokenHour(t)}`}>
-                      {h % 3 === 0 || sorted ? hourIST(t) : ''}
+                      {h % 3 === 0 || sorted ? axisIST(t) : ''}
                     </button>
                   </th>
                 );

@@ -115,4 +115,6 @@ export interface StatusResponse {
     window: PracticeWindow | null;
     headline: string;
   };
+  /** How close past forecasts came to the monitors; null until the record has been scored once. */
+  accuracy?: import('./accuracy.js').AccuracySummary | null;
 }

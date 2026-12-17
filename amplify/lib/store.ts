@@ -1,6 +1,7 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { BatchWriteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import type { AlertState } from '../../shared/alerts.js';
+import type { AccuracySummary, Actual, Prediction } from '../../shared/accuracy.js';
 import type { GroundStatus, StationReading } from '../../shared/types.js';
 
 /**
@@ -10,6 +11,9 @@ import type { GroundStatus, StationReading } from '../../shared/types.js';
  *   pk=HIST#<ground> sk=<iso time>        estimate history (expires after 3 days)
  *   pk=ALERT         sk=<groundId>        alert de-duplication state
  *   pk=META          sk=lastRun           run summary
+ *   pk=PRED#<ground> sk=<target>#<lead>   what we forecast for an hour, made <lead> hours before (expires after 9 days)
+ *   pk=ACT#<ground>  sk=<hour>            nearest monitor's reading for that hour (expires after 9 days)
+ *   pk=META          sk=accuracy          latest accuracy score
  */
 const doc = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
 const table = () => {
@@ -66,6 +70,28 @@ export const loadHistory = (groundId: string, since: Date) =>
 export async function loadMeta(): Promise<{ at: string } | null> {
   const res = await doc.send(new GetCommand({ TableName: table(), Key: { pk: 'META', sk: 'lastRun' } }));
   return (res.Item?.data as { at: string }) ?? null;
+}
+
+const ACC_TTL_S = 9 * 24 * 3600;
+
+export async function savePredictions(list: Prediction[], actuals: Actual[]) {
+  const ttl = (iso: string) => Math.floor(Date.parse(iso) / 1000) + ACC_TTL_S;
+  await batchPut([
+    ...list.map((p) => ({ pk: `PRED#${p.groundId}`, sk: `${p.target}#${String(p.lead).padStart(2, '0')}`, ttl: ttl(p.target), data: p })),
+    ...actuals.map((a) => ({ pk: `ACT#${a.groundId}`, sk: a.hour, ttl: ttl(a.hour), data: a })),
+  ]);
+}
+
+export const loadPredictions = (groundId: string, since: Date) => queryAll<Prediction>(`PRED#${groundId}`, since.toISOString());
+export const loadActuals = (groundId: string, since: Date) => queryAll<Actual>(`ACT#${groundId}`, since.toISOString());
+
+export async function saveAccuracy(summary: AccuracySummary) {
+  await doc.send(new PutCommand({ TableName: table(), Item: { pk: 'META', sk: 'accuracy', data: summary } }));
+}
+
+export async function loadAccuracy(): Promise<AccuracySummary | null> {
+  const res = await doc.send(new GetCommand({ TableName: table(), Key: { pk: 'META', sk: 'accuracy' } }));
+  return (res.Item?.data as AccuracySummary) ?? null;
 }
 
 export async function loadAlertState(): Promise<Map<string, AlertState>> {

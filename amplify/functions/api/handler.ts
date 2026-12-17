@@ -4,7 +4,7 @@ import type { LambdaFunctionURLEvent, LambdaFunctionURLResult } from 'aws-lambda
 import { GROUNDS } from '../../../shared/grounds.js';
 import { formatWindowIST, rankStatuses, recommend } from '../../../shared/pipeline.js';
 import type { StatusResponse } from '../../../shared/types.js';
-import { loadGrounds, loadHistory, loadMeta, loadStations } from '../../lib/store.js';
+import { loadAccuracy, loadGrounds, loadHistory, loadMeta, loadStations } from '../../lib/store.js';
 
 const sns = new SNSClient({});
 const json = (statusCode: number, body: unknown, maxAge = 0): LambdaFunctionURLResult => ({
@@ -46,8 +46,8 @@ async function cachedStatus(event: LambdaFunctionURLEvent): Promise<LambdaFuncti
 async function status(): Promise<StatusResponse> {
   const now = new Date();
   const since = new Date(now.getTime() - 24 * 3.6e6);
-  const [grounds, stations, meta, ...hist] = await Promise.all([
-    loadGrounds(), loadStations(), loadMeta(), ...GROUNDS.map((g) => loadHistory(g.id, since)),
+  const [grounds, stations, meta, accuracy, ...hist] = await Promise.all([
+    loadGrounds(), loadStations(), loadMeta(), loadAccuracy().catch(() => null), ...GROUNDS.map((g) => loadHistory(g.id, since)),
   ]);
   const known = new Set(GROUNDS.map((g) => g.id));
   const current = grounds.filter((g) => known.has(g.id));
@@ -60,6 +60,7 @@ async function status(): Promise<StatusResponse> {
     stations: fresh,
     history: Object.fromEntries(GROUNDS.map((g, i) => [g.id, hist[i]])),
     recommendation: recommend(current, (w) => formatWindowIST(w, now)),
+    accuracy,
   };
 }
 

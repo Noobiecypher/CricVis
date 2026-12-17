@@ -1,0 +1,18 @@
+/* Accuracy record */
+.acc { margin: 3rem 0 1rem; }
+.acc-head p { max-width: 62ch; color: var(--muted); }
+.acc-collecting { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; padding: 0.7rem 1rem; border: 1px dashed var(--line); border-radius: var(--r-md); color: var(--muted); }
+.acc-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.acc-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.2rem 1.3rem; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.acc-card.is-empty { opacity: 0.7; }
+.acc-label { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.acc-big { font: 900 3.2rem/1 var(--display); color: var(--ink); }
+.acc-sub { font-size: 0.88rem; color: var(--muted); }
+.acc-bars { display: grid; gap: 0.35rem; margin: 0.5rem 0 0.2rem; }
+.acc-bar { position: relative; display: block; height: 1.35rem; border-radius: 6px; background: color-mix(in srgb, var(--line) 60%, transparent); overflow: hidden; }
+.acc-bar i { position: absolute; inset: 0 auto 0 0; background: var(--pitch); border-radius: 6px; }
+.acc-bar-model i { background: #9aa8a1; }
+.acc-bar em { position: relative; padding-left: 0.55rem; font: 600 0.78rem/1.35rem var(--body); font-style: normal; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.acc-facts { font-size: 0.8rem; color: var(--muted); }
+.acc-foot { margin: 0.75rem 0 0; font-size: 0.82rem; color: var(--muted); max-width: 70ch; }
+@media (max-width: 760px) { .acc-grid { grid-template-columns: 1fr; } }

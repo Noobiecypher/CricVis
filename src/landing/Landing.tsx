@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { AccuracyPanel } from '../components/AccuracyPanel';
 import { bandFor, PM25_BANDS, aqiFromPm25 } from '../../shared/aqi';
 import { distanceFactor, freshnessFactor, labelFor, PARAMS } from '../../shared/estimate';
 import { PRACTICE_HOURS } from '../../shared/grounds';
@@ -663,6 +664,7 @@ function Scoreline({ ranked, data }: { ranked: GroundStatus[]; data: StatusRespo
           </ul>
         </article>
       </div>
+      <AccuracyPanel accuracy={data.accuracy} variant="dark" />
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { aqiFromPm25 } from '../shared/aqi';
 import { AlertForm } from './components/AlertForm';
 import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
+import { AccuracyPanel } from './components/AccuracyPanel';
 import { Scorecard } from './components/Scorecard';
 import { StationList } from './components/StationList';
 import { ago, dayIST, fmt, hourIST, timeIST } from './format';
@@ -177,6 +178,8 @@ export default function App() {
           <Scorecard grounds={visible} selected={selected} onSelect={setSelected} hovered={hovered} onHover={setHovered} />
         </>
       )}
+
+      <AccuracyPanel accuracy={data.accuracy} />
 
       <section className="split">
         <MapSlot cityChoice={cityChoice} grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}

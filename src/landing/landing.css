@@ -321,3 +321,6 @@
 .hero-skel { opacity: 0.5; }
 .hero-aqi { font: 700 0.82rem/1 var(--body); color: var(--cream); opacity: 0.85; white-space: nowrap; }
 .hero-aqi:empty { display: none; }
+/* Accuracy panel on the landing page, under the numbers. */
+.results .acc { margin-top: 2.5rem; }
+.results .acc h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }

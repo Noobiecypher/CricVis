@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { loadStatus, type LoadedStatus } from '../api';
+import { cachedStatus, loadStatus, type LoadedStatus } from '../api';
 
-/** Loads /status, refreshes every 5 minutes, and re-renders once a minute so "N min ago" stays true. */
+/**
+ * Loads /status, refreshes every 5 minutes, and re-renders once a minute so "N min ago" stays true.
+ * Starts from this browser's last answer (under 3 hours old), so the page fills in at once and updates when the fresh one lands.
+ */
 export function useStatus() {
-  const [state, setState] = useState<LoadedStatus | null>(null);
+  const [state, setState] = useState<LoadedStatus | null>(() => cachedStatus());
   const [error, setError] = useState<string | null>(null);
   const [, tick] = useState(0);
 

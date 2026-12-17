@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { SNSClient, SubscribeCommand } from '@aws-sdk/client-sns';
 import type { LambdaFunctionURLEvent, LambdaFunctionURLResult } from 'aws-lambda';
 import { GROUNDS } from '../../../shared/grounds.js';
@@ -16,7 +17,7 @@ export const handler = async (event: LambdaFunctionURLEvent): Promise<LambdaFunc
   const method = event.requestContext.http.method;
   const path = event.rawPath.replace(/\/+$/, '') || '/';
   try {
-    if (method === 'GET' && (path === '/status' || path === '/')) return json(200, await status(), 60);
+    if (method === 'GET' && (path === '/status' || path === '/')) return await cachedStatus(event);
     if (method === 'POST' && path === '/subscribe') return await subscribe(event);
     return json(404, { error: 'Not found' });
   } catch (err) {
@@ -24,6 +25,23 @@ export const handler = async (event: LambdaFunctionURLEvent): Promise<LambdaFunc
     return json(500, { error: 'Internal error' });
   }
 };
+
+/**
+ * The status changes once every 15 minutes, so a warm instance keeps the built answer for a minute
+ * instead of reading every ground's history again, and sends it gzipped (about a seventh of the size).
+ */
+let cache: { at: number; body: string; gz: string } | null = null;
+async function cachedStatus(event: LambdaFunctionURLEvent): Promise<LambdaFunctionURLResult> {
+  if (!cache || Date.now() - cache.at > 60_000) {
+    const body = JSON.stringify(await status());
+    cache = { at: Date.now(), body, gz: gzipSync(body).toString('base64') };
+  }
+  const headers = { 'content-type': 'application/json', 'cache-control': 'public, max-age=60', vary: 'accept-encoding' };
+  const accepts = (event.headers?.['accept-encoding'] ?? '').includes('gzip');
+  return accepts
+    ? { statusCode: 200, headers: { ...headers, 'content-encoding': 'gzip' }, body: cache.gz, isBase64Encoded: true }
+    : { statusCode: 200, headers, body: cache.body };
+}
 
 async function status(): Promise<StatusResponse> {
   const now = new Date();

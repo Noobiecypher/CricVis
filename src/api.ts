@@ -19,12 +19,42 @@ export function apiUrl(): Promise<string | null> {
   return apiUrlPromise;
 }
 
-export async function loadStatus(): Promise<LoadedStatus> {
+const CACHE_KEY = 'cav-status-v1';
+const CACHE_MAX_AGE = 3 * 3.6e6;
+
+/** The last answer this browser saw, if it is under 3 hours old, so a returning visitor sees data at once. */
+export function cachedStatus(): LoadedStatus | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as StatusResponse;
+    if (Date.now() - Date.parse(data.generatedAt) > CACHE_MAX_AGE) return null;
+    return { data, demo: false };
+  } catch {
+    return null;
+  }
+}
+
+let early: Promise<LoadedStatus> | null = null;
+/** Start the request as the page script loads, before React has rendered anything. */
+export function prefetchStatus() {
+  early ??= fetchStatus();
+  early.catch(() => {});
+}
+
+export function loadStatus(): Promise<LoadedStatus> {
+  if (early) { const p = early; early = null; return p; }
+  return fetchStatus();
+}
+
+async function fetchStatus(): Promise<LoadedStatus> {
   const base = await apiUrl();
   if (base) {
     const res = await fetch(`${base}/status`);
     if (!res.ok) throw new Error(`The air-quality service answered ${res.status}. Try again in a minute.`);
-    return { data: await res.json(), demo: false };
+    const text = await res.text();
+    try { localStorage.setItem(CACHE_KEY, text); } catch { /* storage full or blocked: fine */ }
+    return { data: JSON.parse(text), demo: false };
   }
   const res = await fetch('/sample-status.json');
   if (!res.ok) throw new Error('No live service is configured and no sample data was found.');

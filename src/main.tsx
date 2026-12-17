@@ -4,6 +4,8 @@ import './site/theme.css';
 import './styles.css';
 import App from './App';
 import { startSmoothScroll } from './site/smoothScroll';
+import { prefetchStatus } from './api';
 
+prefetchStatus();
 startSmoothScroll();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

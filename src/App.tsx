@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { bandFor, PM25_BANDS } from '../shared/aqi';
+import { formatWindowIST, recommend } from '../shared/pipeline';
+import { CITIES, cityOf, type City } from './cities';
 import { AlertForm } from './components/AlertForm';
 import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
@@ -36,6 +38,7 @@ function MapSlot(props: ComponentProps<typeof GroundMap>) {
 }
 
 const initialGround = () => new URLSearchParams(location.search).get('ground');
+const initialCity = (): City | null => { const c = new URLSearchParams(location.search).get('city'); return (CITIES as readonly string[]).includes(c ?? '') ? (c as City) : null; };
 
 export default function App() {
   const { state, error } = useStatus();
@@ -44,9 +47,13 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [bandFilter, setBandFilter] = useState<string | null>(null);
   const [solidOnly, setSolidOnly] = useState(false);
+  const [city, setCity] = useState<City | null>(initialCity);
 
   const data = state?.data;
-  const ranked = useMemo(() => (data ? [...data.grounds].sort((a, b) => a.rank - b.rank) : []), [data]);
+  const allRanked = useMemo(() => (data ? [...data.grounds].sort((a, b) => a.rank - b.rank) : []), [data]);
+  // A city narrows everything on the page: the pick, the grid, the scorecard, the map and the alerts.
+  const ranked = useMemo(() => (city ? allRanked.filter((g) => cityOf(g.id) === city) : allRanked), [allRanked, city]);
+  const cityCounts = useMemo(() => CITIES.map((c) => ({ c, n: allRanked.filter((g) => cityOf(g.id) === c).length })).filter((x) => x.n), [allRanked]);
   const visible = useMemo(() => ranked.filter((g) => {
     if (query && !`${g.name} ${g.campus}`.toLowerCase().includes(query.trim().toLowerCase())) return false;
     if (bandFilter && bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).category !== bandFilter) return false;
@@ -66,14 +73,21 @@ export default function App() {
   useEffect(() => {
     const url = new URL(location.href);
     if (selected) url.searchParams.set('ground', selected); else url.searchParams.delete('ground');
+    if (city) url.searchParams.set('city', city); else url.searchParams.delete('city');
     history.replaceState(null, '', url);
-  }, [selected]);
+  }, [selected, city]);
+
+  // A selected ground from another city would be invisible: let go of it.
+  useEffect(() => {
+    if (city && selected && cityOf(selected) !== city) setSelected(null);
+  }, [city]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error && !state) return <Shell><p className="notice notice-error">{error}</p></Shell>;
   if (!state || !data) return <Shell><p className="loading">Reading the stations…</p></Shell>;
 
   const { demo } = state;
-  const rec = data.recommendation;
+  // Across the NCR the service's own pick; within a city, the same rule applied to that city's grounds.
+  const rec = city ? recommend(ranked, (w) => formatWindowIST(w)) : data.recommendation;
   const recGround = data.grounds.find((g) => g.id === rec.groundId);
   const sel = ranked.find((g) => g.id === selected) ?? null;
   const bandsNow = PM25_BANDS.map((b) => ({
@@ -85,12 +99,22 @@ export default function App() {
       <p className="planner-status">
         <span className="live-dot" aria-hidden="true" />
         {demo ? `Sample data from ${timeIST(data.generatedAt)}` : `Updated ${data.lastRunAt ? ago(data.lastRunAt) : 'never'}`}{' '}
-        from {data.stations.length} stations across Delhi
+        from {data.stations.length} stations across Delhi NCR
       </p>
+
+      <div className="city-filter" role="group" aria-label="City">
+        <span className="city-label">City</span>
+        <div className="seg seg-city">
+          <button type="button" aria-pressed={!city} onClick={() => setCity(null)}>All NCR <small>{allRanked.length}</small></button>
+          {cityCounts.map(({ c, n }) => (
+            <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(city === c ? null : c)}>{c} <small>{n}</small></button>
+          ))}
+        </div>
+      </div>
 
       <section className="board" id="pick" aria-live="polite" aria-labelledby="board-title">
         <div className="board-main">
-          <p className="board-lead">Best bet for practice</p>
+          <p className="board-lead">Best bet for practice{city ? ` in ${city}` : ''}</p>
           <h1 className="board-ground" id="board-title">{recGround ? recGround.name : 'No clear pick yet'}</h1>
           {rec.window && <p className="board-when">{rec.headline.split(', ')[1]?.split(' (')[0]}</p>}
         </div>
@@ -135,7 +159,7 @@ export default function App() {
           <button type="button" className="chip-btn" aria-pressed={solidOnly} onClick={() => setSolidOnly(!solidOnly)}>Solid data only</button>
         </div>
         <p className="filters-count" aria-live="polite">
-          {visible.length === ranked.length ? `Showing all ${ranked.length} grounds` : `Showing ${visible.length} of ${ranked.length} grounds`}
+          {visible.length === ranked.length ? `Showing all ${ranked.length} grounds` : `Showing ${visible.length} of ${ranked.length} grounds`}{city ? ` in ${city}` : ''}
           {visible.length !== ranked.length && (
             <button type="button" className="text-btn" onClick={() => { setQuery(''); setBandFilter(null); setSolidOnly(false); }}>Show all</button>
           )}

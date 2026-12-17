@@ -7,7 +7,7 @@ import { AlertForm } from '../components/AlertForm';
 import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour, longDayIST, spokenIST } from '../format';
 import { NEAREST_METRO, fieldOf, lastLeg, mapsLinks } from '../metro';
 import { LineDots } from '../components/GroundTravel';
-import { HazeScene, hazeLevel } from '../site/HazeScene';
+import { HazeScene, hazeLevel, skyAt } from '../site/HazeScene';
 import { SiteFooter } from '../site/SiteFooter';
 import { onScrollFrame, prefersReducedMotion } from '../site/scrolling';
 import { ArrowIcon, ProgressRail, SiteNav } from '../site/SiteNav';
@@ -110,10 +110,27 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
     f.raf = requestAnimationFrame(step);
   }, []);
 
+  // Time of day for a slider position, in IST decimal hours: the sun and moon follow it.
+  const istHour = (iso: string) => { const d = new Date(iso); return (d.getUTCHours() + d.getUTCMinutes() / 60 + 5.5) % 24; };
+  const hourAt = useCallback((x: number) => {
+    if (!forecast.length) return istHour(new Date().toISOString());
+    const k = Math.max(0, Math.min(last, x));
+    const lo = Math.floor(k);
+    // Hour 0 is "now", so start from the real clock rather than the top of the forecast hour.
+    const base = lo === 0 ? istHour(new Date().toISOString()) : istHour(forecast[lo].time);
+    return base + (k - lo) * (lo === 0 ? Math.max(0, (Date.parse(forecast[Math.min(1, last)].time) - Date.now()) / 3.6e6) : 1);
+  }, [forecast, last]);
+  const setSky = useCallback((t: number) => {
+    const el = frame.current;
+    if (!el) return;
+    for (const [k, v] of Object.entries(skyAt(t))) el.style.setProperty(k, v.toFixed(3));
+  }, []);
+
   // The one place the scrubber touches the DOM.
   const paint = useCallback((x: number, shown = pmAt(x)) => {
     pos.current = x;
     setFog(hazeLevel(shown));
+    setSky(hourAt(x));
     if (numEl.current) numEl.current.textContent = shown == null ? '–' : String(Math.round(shown));
     if (input.current) {
       input.current.style.setProperty('--pct', `${last ? (x / last) * 100 : 0}%`);
@@ -121,7 +138,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
     }
     const h = Math.round(x);
     setHour((prev) => (prev === h ? prev : h));
-  }, [pmAt, last, setFog]);
+  }, [pmAt, last, setFog, setSky, hourAt]);
 
   const glideTo = useCallback((target: number, ms = 400) => {
     cancelAnimationFrame(glide.current);
@@ -135,6 +152,9 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
     };
     glide.current = requestAnimationFrame(step);
   }, [paint, last]);
+
+  // The sky shows the real time of day from the first frame, before any data arrives.
+  useEffect(() => { setSky(hourAt(0)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // When data arrives: count the number up and thicken the smog from clear to now.
   const counted = useRef(false);
@@ -213,13 +233,24 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
           <p className="hero-chip" aria-live="polite">
             <span className="live-dot" aria-hidden="true" />
             <span>
-              <strong>Delhi now:</strong> {cleanest.name} cleanest, {fmt(cleanest.estimate.pm25)} µg/m³
+              <strong>Delhi NCR now:</strong> {cleanest.name} cleanest, {fmt(cleanest.estimate.pm25)} µg/m³
               {data?.lastRunAt ? `, updated ${ago(data.lastRunAt)}` : ''}{demo ? ' (sample data)' : ''}
             </span>
           </p>
         )}
         {error && !data && <p className="hero-chip">Live data is unavailable right now: {error}</p>}
 
+        {!(focus && forecast.length > 1) && !error && (
+          /* Same size as the real bar, so nothing jumps when the data lands. */
+          <div className="hero-scrub is-loading" aria-hidden="true">
+            <div className="hero-scrub-read">
+              <span className="hero-scrub-when">Loading the next 36 hours…</span>
+              <span className="hero-scrub-value"><b>–</b> µg/m³<span className="hero-band hero-band-empty" /></span>
+            </div>
+            <div className="hero-range"><input type="range" disabled tabIndex={-1} defaultValue={0} /></div>
+            <div className="hero-scrub-actions"><span className="pill pill-outline-light hero-skel">Now</span></div>
+          </div>
+        )}
         {focus && forecast.length > 1 && (
           <div className="hero-scrub">
             <div className="hero-scrub-read">

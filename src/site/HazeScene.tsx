@@ -1,7 +1,7 @@
 import { memo } from 'react';
 
 /**
- * A floodlit cricket ground seen through Delhi smog.
+ * A floodlit cricket ground seen through Delhi smog, at a time of day.
  * The smog follows a real PM2.5 value: the skyline fades, the sun dulls to orange and the
  * floodlights glow harder as the number climbs. Decorative, so hidden from screen readers.
  *
@@ -25,20 +25,43 @@ export const hazeLevel = (pm25: number | null) => (pm25 == null ? 0.3 : Math.min
  * Everything that depends on the reading is a CSS calc on --h, so the parent can move the smog every
  * frame by setting one custom property, with no React render and no SVG rebuilt.
  */
+/**
+ * Where the sun and moon are, and how light it is, for a time of day in IST (decimal hours, e.g. 14.5).
+ * December in Delhi: sunrise about 7:10, sunset about 17:30. The parent writes these onto the hero as CSS
+ * variables, so moving through the day is a handful of style writes and no React render.
+ */
+export function skyAt(t: number) {
+  const h = ((t % 24) + 24) % 24;
+  const ramp = (v: number) => Math.min(1, Math.max(0, v));
+  const day = ramp((h - 6.4) / 1.2) * ramp((18.2 - h) / 1.2);
+  const bump = (c: number, w: number) => Math.max(0, 1 - Math.abs(h - c) / w);
+  const dusk = Math.max(bump(7.1, 0.9), bump(17.5, 1));
+  const s = (h - 7.1) / 10.4; // 0 at sunrise, 1 at sunset
+  const m = (((h - 18) % 24) + 24) % 24 / 12.5; // the moon's night, 6 pm to 6:30 am
+  const arc = (k: number) => ({ x: 26 + k * 70, y: 54 - Math.sin(Math.PI * k) * 42 }); // % of the scene: rises behind the headline, sets past the floodlights
+  const sun = arc(s), moon = arc(m);
+  const seen = (k: number) => ramp(1 - Math.max(0, -k, k - 1) / 0.06);
+  return {
+    '--day': day, '--dusk': dusk,
+    '--sun-x': sun.x, '--sun-y': sun.y, '--sun-o': seen(s), '--sun-low': ramp(1 - Math.sin(Math.PI * ramp(s)) * 2.2),
+    '--moon-x': moon.x, '--moon-y': moon.y, '--moon-o': seen(m),
+  } as const;
+}
+
 export const HazeScene = memo(function HazeScene() {
   const lights = [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => ({ r, c })));
   return (
     <div className="haze-scene" aria-hidden="true">
+      {/* Sky, sun and moon: HTML layers driven by --day, --dusk and the sun/moon positions (see skyAt). */}
+      <div className="hs-layer hs-skybox">
+        <div className="hs-sky hs-sky-day" />
+        <div className="hs-sky hs-sky-dusk" />
+        <div className="hs-sky hs-sky-night"><div className="hs-stars" /></div>
+        <div className="hs-path hs-sunpath"><div className="hs-sun"><i /></div></div>
+        <div className="hs-path hs-moonpath"><div className="hs-moon" /></div>
+      </div>
+
       <svg className="hs-layer hs-back" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7fb6e4" />
-            <stop offset="0.7" stopColor="#d7e6ee" />
-          </linearGradient>
-        </defs>
-        <rect width="1200" height="700" fill="url(#hs-sky)" />
-        <circle cx="720" cy="130" r="46" fill="#fff6d2" style={{ opacity: 'calc(1 - var(--h) * 0.5)' }} />
-        <circle cx="720" cy="130" r="46" fill="#e8874a" style={{ opacity: 'calc(var(--h) * 0.85)' }} />
         {/* Skyline: far layer disappears first */}
         <g fill="#9bb0bc" style={{ opacity: 'calc(1 - var(--h) * 0.95)' }}>
           <path d="M0 350 L0 300 L40 300 L40 270 L75 270 L75 310 L120 310 L120 250 L150 250 L150 230 L165 230 L165 250 L190 250 L190 320 L240 320 L240 285 L300 285 L300 330 L360 330 L360 260 L390 260 L390 300 L450 300 L450 340 L520 340 L520 290 L560 290 L560 255 L590 255 L590 300 L650 300 L650 325 L720 325 L720 270 L760 270 L760 310 L820 310 L820 280 L880 280 L880 330 L940 330 L940 245 L965 245 L965 230 L985 230 L985 300 L1040 300 L1040 320 L1100 320 L1100 275 L1150 275 L1150 315 L1200 315 L1200 350 Z" />
@@ -48,8 +71,11 @@ export const HazeScene = memo(function HazeScene() {
         </g>
       </svg>
 
+      {/* Night darkens the city; the floodlit ground in front stays bright */}
+      <div className="hs-layer hs-dim" />
+
       {/* Smog over the city: thickness from the data, cleared by scrolling */}
-      <div className="hs-layer hs-clear"><div className="hs-smog" /></div>
+      <div className="hs-layer hs-clear"><div className="hs-smog" /><div className="hs-smog hs-smog-night" /></div>
 
       <svg className="hs-layer hs-front" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
         <defs>

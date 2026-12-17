@@ -71,6 +71,18 @@ function Controller({ grounds, stations, selected, smog }: { grounds: GroundStat
     return () => io.disconnect();
   }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // When the set of grounds changes (a city was picked), fit the map to the ones now shown.
+  const groundsKey = grounds.map((g) => g.id).join(',');
+  const firstKey = useRef(groundsKey);
+  useEffect(() => {
+    if (groundsKey === firstKey.current) return;
+    firstKey.current = groundsKey;
+    if (!grounds.length) return;
+    const b = groundBounds(grounds);
+    const opts = { padding: [36, 36] as [number, number], maxZoom: 13 };
+    if (prefersReducedMotion()) map.fitBounds(b, opts); else map.flyToBounds(b, { ...opts, duration: 0.8 });
+  }, [groundsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Glide to a ground picked anywhere on the page.
   const first = useRef(true);
   useEffect(() => {

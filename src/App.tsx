@@ -30,6 +30,7 @@ export default function App() {
     if (solidOnly && g.estimate.confidenceLabel !== 'high') return false;
     return true;
   }), [ranked, query, bandFilter, solidOnly]);
+  const dimmed = useMemo(() => (visible.length === ranked.length ? null : new Set(visible.map((g) => g.id))), [visible, ranked]);
 
   // Arriving from the landing page with ?ground=…: bring that ground's row into view once.
   useEffect(() => {
@@ -64,7 +65,7 @@ export default function App() {
         from {data.stations.length} stations across Delhi
       </p>
 
-      <section className="board" aria-live="polite" aria-labelledby="board-title">
+      <section className="board" id="pick" aria-live="polite" aria-labelledby="board-title">
         <div className="board-main">
           <p className="board-lead">Best bet for practice</p>
           <h1 className="board-ground" id="board-title">{recGround ? recGround.name : 'No clear pick yet'}</h1>
@@ -130,7 +131,7 @@ export default function App() {
 
       <section className="split">
         <GroundMap grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
-          hovered={hovered} onHover={setHovered} dimmed={visible.length === ranked.length ? null : new Set(visible.map((g) => g.id))} />
+          hovered={hovered} onHover={setHovered} dimmed={dimmed} />
         <StationList stations={data.stations} grounds={ranked} selected={selected} />
       </section>
 

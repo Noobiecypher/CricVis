@@ -1,19 +1,18 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { bandFor, PM25_BANDS } from '../../shared/aqi';
 import { distanceFactor, freshnessFactor, labelFor, PARAMS } from '../../shared/estimate';
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { GroundStatus, StatusResponse } from '../../shared/types';
 import { AlertForm } from '../components/AlertForm';
-import { ago, dayIST, fmt, freshness, hourIST } from '../format';
+import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour } from '../format';
 import { HazeScene } from '../site/HazeScene';
 import { SiteFooter } from '../site/SiteFooter';
-import { ArrowIcon, SiteNav } from '../site/SiteNav';
+import { onScrollFrame, prefersReducedMotion } from '../site/scrolling';
+import { ArrowIcon, ProgressRail, SiteNav } from '../site/SiteNav';
 import { useCountUp } from '../site/useCountUp';
+import { useInView } from '../site/useInView';
 import { useStatus } from '../site/useStatus';
 
-const TZ = 'Asia/Kolkata';
-const localHour = (iso: string) =>
-  Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: TZ }).format(new Date(iso))) % 24;
 const isPractice = (iso: string) => { const h = localHour(iso); return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end; };
 const plannerLink = (id: string) => `/planner/?ground=${encodeURIComponent(id)}`;
 const initials = (name: string) => name.replace(/\b(Ground|Stadium|Sports|Club|Campus|Cricket)\b/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
@@ -26,6 +25,7 @@ export function Landing() {
   return (
     <>
       <SiteNav page="home" />
+      <ProgressRail />
       <main>
         <Hero data={data} ranked={ranked} demo={state?.demo ?? false} error={error} />
         <Intro />
@@ -68,10 +68,27 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
   const win = focus?.bestWindow ?? data?.recommendation.window ?? null;
   const winIdx = win ? forecast.findIndex((p) => p.time === win.start) : -1;
   const cleanest = ranked[0];
+  const frame = useRef<HTMLDivElement>(null);
+
+  // Scroll-linked: write --sp straight onto the frame once per frame (no React render), only while it is near the screen.
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    let height = el.offsetHeight;
+    const measure = () => { height = el.offsetHeight; };
+    addEventListener('resize', measure);
+    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-off', !e.isIntersecting));
+    io.observe(el);
+    const off = prefersReducedMotion() ? () => {} : onScrollFrame((y) => {
+      const sp = Math.min(1, Math.max(0, y / (height * 0.8)));
+      if (el.style.getPropertyValue('--sp') !== sp.toFixed(3)) el.style.setProperty('--sp', sp.toFixed(3));
+    });
+    return () => { off(); io.disconnect(); removeEventListener('resize', measure); };
+  }, []);
 
   return (
-    <header className="hero wrap">
-      <div className="hero-frame">
+    <header className="hero wrap" id="top">
+      <div className="hero-frame" ref={frame}>
         <HazeScene pm25={pm} />
         <div className="hero-copy">
           <h1>Find the clean-air window for practice.</h1>
@@ -144,10 +161,59 @@ function Intro() {
   );
 }
 
-/* How it works: a sequence, so it is numbered; then a live demo of the weighting rule. */
+/* How it works: a scroll story. On wide screens the demo stays put while the three steps scroll past,
+   and each step sets the demo to a station that illustrates it. The sliders stay draggable throughout. */
+const STEPS = [
+  { title: 'Read every monitor', text: 'Every 15 minutes we pull the latest PM2.5 from around 47 stations across Delhi and the CAMS forecast for each ground.', km: 0.5, ageH: 0.25, demo: 'A station next door with a fresh reading: almost full weight.' },
+  { title: 'Weigh by distance and age', text: 'A station 2 km away counts half as much as one next door. A reading loses half its weight every 90 minutes.', km: 4, ageH: 2, demo: '4 km away and 2 hours old: the weight drops fast.' },
+  { title: 'Rank by the worst plausible case', text: 'Little evidence means a wide range, and we rank by its top, so old or distant data can never flatter a ground.', km: 6, ageH: 3, demo: 'Far and stale: confidence is thin and the range is wide.' },
+];
+
 function HowItWorks() {
-  const [km, setKm] = useState(2);
-  const [ageH, setAgeH] = useState(0.5);
+  const [km, setKm] = useState(STEPS[0].km);
+  const [ageH, setAgeH] = useState(STEPS[0].ageH);
+  const [step, setStep] = useState(0);
+  const tween = useRef(0);
+  const now = useRef({ km: STEPS[0].km, ageH: STEPS[0].ageH });
+  now.current = { km, ageH };
+  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  // Glide the sliders to a step's example values.
+  const apply = useCallback((k: number) => {
+    setStep(k);
+    cancelAnimationFrame(tween.current);
+    const to = STEPS[k];
+    if (prefersReducedMotion()) { setKm(to.km); setAgeH(to.ageH); return; }
+    const from = { ...now.current };
+    const t0 = performance.now();
+    const run = (t: number) => {
+      const p = Math.min(1, (t - t0) / 650);
+      const e = 1 - (1 - p) ** 3;
+      setKm(Math.round((from.km + (to.km - from.km) * e) * 10) / 10);
+      setAgeH(Math.round((from.ageH + (to.ageH - from.ageH) * e) * 100) / 100);
+      if (p < 1) tween.current = requestAnimationFrame(run);
+    };
+    tween.current = requestAnimationFrame(run);
+  }, []);
+
+  // On wide screens the step crossing the middle of the screen drives the demo.
+  useEffect(() => {
+    const wide = matchMedia('(min-width: 961px)');
+    let io: IntersectionObserver | null = null;
+    const attach = () => {
+      io?.disconnect();
+      if (!wide.matches) return;
+      io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) apply(Number((e.target as HTMLElement).dataset.step)); });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      stepRefs.current.forEach((el) => el && io!.observe(el));
+    };
+    attach();
+    wide.addEventListener('change', attach);
+    return () => { io?.disconnect(); wide.removeEventListener('change', attach); cancelAnimationFrame(tween.current); };
+  }, [apply]);
+
+  const drag = (set: (v: number) => void) => (v: number) => { cancelAnimationFrame(tween.current); set(v); };
   const df = distanceFactor(km);
   const ff = freshnessFactor(ageH);
   const w = df * ff;
@@ -163,69 +229,138 @@ function HowItWorks() {
         <span className="tag">How it works</span>
         <h2 id="how-title">Near beats far. Fresh beats stale.</h2>
       </div>
-      <ol className="how-steps">
-        <li><h3>Read every monitor</h3><p>Every 15 minutes we pull the latest PM2.5 from around 47 stations across Delhi and the CAMS forecast for each ground.</p></li>
-        <li><h3>Weigh by distance and age</h3><p>A station 2 km away counts half as much as one next door. A reading loses half its weight every 90 minutes.</p></li>
-        <li><h3>Rank by the worst plausible case</h3><p>Little evidence means a wide range, and we rank by its top, so old or distant data can never flatter a ground.</p></li>
-      </ol>
+      <div className="story">
+        <ol className="how-steps">
+          {STEPS.map((s, k) => (
+            <li key={s.title} data-step={k} ref={(el) => { stepRefs.current[k] = el; }} className={step === k ? 'is-active' : ''}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <button type="button" className="step-try" aria-pressed={step === k} onClick={() => {
+                apply(k);
+                // On narrow screens the demo sits below the steps: bring it into view to watch the change.
+                if (!matchMedia('(min-width: 961px)').matches) {
+                  document.querySelector('.story-stage')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+                }
+              }}>
+                {step === k ? 'Shown in the demo' : 'Show me in the demo'}
+              </button>
+            </li>
+          ))}
+        </ol>
 
-      <div className="demo">
-        <div className="demo-controls">
-          <h3>Try it with one station</h3>
-          <label className="demo-slider">
-            <span>Distance from the ground <b>{km.toFixed(1)} km</b></span>
-            <input type="range" min={0} max={15} step={0.5} value={km} onChange={(e) => setKm(Number(e.target.value))} />
-          </label>
-          <label className="demo-slider">
-            <span>Age of its last reading <b>{ageH < 1 ? `${Math.round(ageH * 60)} min` : `${ageH.toFixed(ageH % 1 ? 2 : 0).replace(/0$/, '')} h`}</b></span>
-            <input type="range" min={0} max={8} step={0.25} value={ageH} onChange={(e) => setAgeH(Number(e.target.value))} />
-          </label>
-        </div>
-        <div className="demo-visual">
-          <svg viewBox="0 0 520 170" role="img" aria-label={`A station ${km} km away reporting ${ageH} hours ago counts ${Math.round(w * 100)} percent of a fresh reading next door.`}>
-            <line x1="60" y1="75" x2={x} y2="75" stroke="#2e7d4f" strokeWidth={2 + w * 8} strokeLinecap="round" opacity={0.25 + w * 0.75} />
-            <circle cx="60" cy="75" r="28" fill="#3f8f55" />
-            <g fill="#f7f1dc"><rect x="53" y="64" width="3" height="22" /><rect x="58.5" y="64" width="3" height="22" /><rect x="64" y="64" width="3" height="22" /></g>
-            <circle cx={x} cy="75" r={20} fill="#3d7fc1" opacity={0.15 + ff * 0.85} />
-            <circle cx={x} cy="75" r={20} fill="none" stroke="#2a5f96" strokeWidth="2" strokeDasharray={ff < 0.5 ? '4 4' : undefined} />
-            <g className="demo-axis">
-              <line x1="60" y1="140" x2="480" y2="140" />
-              {[0, 5, 10, 15].map((k) => (
-                <g key={k}><line x1={60 + (k / 15) * 420} y1="134" x2={60 + (k / 15) * 420} y2="146" /><text x={60 + (k / 15) * 420} y="164" textAnchor="middle">{k} km</text></g>
-              ))}
-            </g>
-            <text x="60" y="34" textAnchor="middle" className="demo-svg-label">Ground</text>
-            <text x={Math.max(x, 110)} y="34" textAnchor="middle" className="demo-svg-label">Station</text>
-          </svg>
-          <dl className="demo-read">
-            <div><dt>Distance factor</dt><dd>{df.toFixed(2)}</dd></div>
-            <div><dt>Freshness factor</dt><dd>{ff.toFixed(2)}</dd></div>
-            <div className="demo-weight"><dt>Weight</dt><dd>{Math.round(w * 100)}%<small> of a fresh reading next door</small></dd></div>
-            <div><dt>Confidence</dt><dd className={`conf-${label}`}>{LABEL[label]}</dd></div>
-            <div><dt>Plausible range</dt><dd>±{Math.round(rel * 100)}%</dd></div>
-          </dl>
+        <div className="story-stage">
+          <div className="demo">
+            <div className="demo-controls">
+              <h3>Try it with one station</h3>
+              <p className="demo-note" aria-live="polite">{STEPS[step].demo}</p>
+              <label className="demo-slider">
+                <span>Distance from the ground <b>{km.toFixed(1)} km</b></span>
+                <input type="range" min={0} max={15} step={0.5} value={km} onChange={(e) => drag(setKm)(Number(e.target.value))}
+                  style={{ ['--pct' as string]: `${(km / 15) * 100}%` }} />
+              </label>
+              <label className="demo-slider">
+                <span>Age of its last reading <b>{ageH < 1 ? `${Math.round(ageH * 60)} min` : `${(Math.round(ageH * 4) / 4).toFixed(2).replace(/\.?0+$/, '')} h`}</b></span>
+                <input type="range" min={0} max={8} step={0.25} value={ageH} onChange={(e) => drag(setAgeH)(Number(e.target.value))}
+                  style={{ ['--pct' as string]: `${(ageH / 8) * 100}%` }} />
+              </label>
+            </div>
+            <div className="demo-visual">
+              <svg viewBox="0 0 520 170" role="img" aria-label={`A station ${km} km away reporting ${ageH} hours ago counts ${Math.round(w * 100)} percent of a fresh reading next door.`}>
+                <line x1="60" y1="75" x2={x} y2="75" stroke="#2e7d4f" strokeWidth={2 + w * 8} strokeLinecap="round" opacity={0.25 + w * 0.75} />
+                <circle cx="60" cy="75" r="28" fill="#3f8f55" />
+                <g fill="#f7f1dc"><rect x="53" y="64" width="3" height="22" /><rect x="58.5" y="64" width="3" height="22" /><rect x="64" y="64" width="3" height="22" /></g>
+                <circle cx={x} cy="75" r={20} fill="#3d7fc1" opacity={0.15 + ff * 0.85} />
+                <circle cx={x} cy="75" r={20} fill="none" stroke="#2a5f96" strokeWidth="2" strokeDasharray={ff < 0.5 ? '4 4' : undefined} />
+                <g className="demo-axis">
+                  <line x1="60" y1="140" x2="480" y2="140" />
+                  {[0, 5, 10, 15].map((k) => (
+                    <g key={k}><line x1={60 + (k / 15) * 420} y1="134" x2={60 + (k / 15) * 420} y2="146" /><text x={60 + (k / 15) * 420} y="164" textAnchor="middle">{k} km</text></g>
+                  ))}
+                </g>
+                <text x="60" y="34" textAnchor="middle" className="demo-svg-label">Ground</text>
+                <text x={Math.max(x, 110)} y="34" textAnchor="middle" className="demo-svg-label">Station</text>
+              </svg>
+              <dl className="demo-read">
+                <div><dt>Distance factor</dt><dd>{df.toFixed(2)}</dd></div>
+                <div><dt>Freshness factor</dt><dd>{ff.toFixed(2)}</dd></div>
+                <div className="demo-weight"><dt>Weight</dt><dd>{Math.round(w * 100)}%<small> of a fresh reading next door</small></dd></div>
+                <div><dt>Confidence</dt><dd className={`conf-${label}`}>{LABEL[label]}</dd></div>
+                <div><dt>Plausible range</dt><dd>±{Math.round(rel * 100)}%</dd></div>
+              </dl>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/* Grounds carousel: one ground in focus at a time, swipe or use the arrows. */
+/* Grounds carousel: a native horizontal scroller with snap points, so touch swipes get the
+   platform's own momentum. With a mouse you can drag it too; a flick carries on by its speed. */
 function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
   const [i, setI] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
-  const startX = useRef<number | null>(null);
-  const go = (n: number) => setI(Math.max(0, Math.min(grounds.length - 1, n)));
+  const track = useRef<HTMLOListElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean; samples: { x: number; t: number }[] } | null>(null);
+  const frame = useRef(0);
+
+  const step = () => {
+    const el = track.current;
+    const cards = el?.children;
+    if (!el || !cards || cards.length < 2) return 1;
+    return (cards[1] as HTMLElement).offsetLeft - (cards[0] as HTMLElement).offsetLeft;
+  };
+  const go = (n: number) => {
+    const k = Math.max(0, Math.min(grounds.length - 1, n));
+    track.current?.scrollTo({ left: k * step(), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    setI(k);
+  };
+  // The card nearest the middle is the active one; read once per frame while scrolling.
+  const onScroll = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const el = track.current;
+      if (!el) return;
+      const k = Math.max(0, Math.min(grounds.length - 1, Math.round(el.scrollLeft / step())));
+      setI((prev) => (prev === k ? prev : k));
+    });
+  };
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
   };
-  const down = (e: PointerEvent) => { startX.current = e.clientX; };
-  const up = (e: PointerEvent) => {
-    if (startX.current == null) return;
-    const dx = e.clientX - startX.current;
-    startX.current = null;
-    if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+
+  // Mouse drag with momentum (touch and trackpads scroll natively).
+  const down = (e: PointerEvent<HTMLOListElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || (e.target as HTMLElement).closest('a, button')) return;
+    const el = e.currentTarget;
+    drag.current = { x: e.clientX, left: el.scrollLeft, moved: false, samples: [{ x: e.clientX, t: performance.now() }] };
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('is-dragging');
+  };
+  const move = (e: PointerEvent<HTMLOListElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    if (Math.abs(dx) > 4) d.moved = true;
+    e.currentTarget.scrollLeft = d.left - dx;
+    d.samples.push({ x: e.clientX, t: performance.now() });
+    if (d.samples.length > 5) d.samples.shift();
+  };
+  const up = (e: PointerEvent<HTMLOListElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    const el = e.currentTarget;
+    el.classList.remove('is-dragging');
+    const a = d.samples[0], b = d.samples[d.samples.length - 1];
+    const v = b.t > a.t ? (b.x - a.x) / (b.t - a.t) : 0; // px per ms
+    const projected = el.scrollLeft - v * 250;
+    go(Math.round(projected / step()));
+    if (d.moved) {
+      // Swallow the click that ends a drag so it doesn't select a card.
+      el.addEventListener('click', (c) => c.stopPropagation(), { capture: true, once: true });
+    }
   };
 
   return (
@@ -239,52 +374,52 @@ function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
           </div>
           <div className="showcase-nav">
             <button type="button" className="round-btn" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous ground">‹</button>
-            <span className="showcase-count">{i + 1} / {grounds.length}</span>
+            <span className="showcase-count" aria-live="polite">{i + 1} / {grounds.length}</span>
             <button type="button" className="round-btn" onClick={() => go(i + 1)} disabled={i === grounds.length - 1} aria-label="Next ground">›</button>
           </div>
         </div>
-        <div className="carousel" role="region" aria-roledescription="carousel" aria-label="Grounds" tabIndex={0}
-          onKeyDown={onKey} onPointerDown={down} onPointerUp={up}>
-          <ol className="carousel-track" style={{ ['--i' as string]: i }}>
-            {grounds.map((g, k) => {
-              const band = bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25));
-              const win = g.bestWindow;
-              const active = k === i;
-              return (
-                <li key={g.id} className={`gcard${active ? ' is-active' : ''}`} aria-hidden={!active} aria-label={`${k + 1} of ${grounds.length}`}
-                  onClick={() => !active && go(k)}>
-                  <div className="gcard-top">
-                    <span className="gcard-rank">{g.rank}</span>
-                    <span className="gcard-band" style={{ ['--band' as string]: band.color }}>{band.category}</span>
-                  </div>
-                  <h3>{g.name}</h3>
-                  <p className="gcard-campus">{g.campus}</p>
-                  <p className="gcard-pm"><b>{fmt(g.estimate.pm25)}</b> µg/m³ now
-                    <span>likely {fmt(g.estimate.low)}–{fmt(g.estimate.high)}, {g.estimate.confidenceLabel} confidence</span>
-                  </p>
-                  <p className="gcard-win">{win ? `Best window: ${dayIST(win.start)}, ${hourIST(win.start)}–${hourIST(win.end)}, about ${Math.round(win.avgPm25)}` : 'No clean window in the next 36 hours'}</p>
-                  <div className="gcard-actions">
-                    <button type="button" className="pill pill-outline-light" tabIndex={active ? 0 : -1}
-                      aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? null : g.id)}>
-                      {open === g.id ? 'Hide stations' : 'Which stations?'}
-                    </button>
-                    <a className="pill pill-light" href={plannerLink(g.id)} tabIndex={active ? 0 : -1}>Plan here <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span></a>
-                  </div>
-                  {open === g.id && (
-                    <ul className="gcard-stations">
-                      {g.estimate.contributions.slice(0, 3).map((c) => (
-                        <li key={c.stationId}>
-                          <span>{c.name.replace(/, (New )?Delhi.*$/, '')}</span>
-                          <span>{c.distanceKm.toFixed(1)} km, {fmt(c.pm25)}, {Math.round((c.weight / g.estimate.evidence) * 100)}% of the estimate</span>
-                        </li>
-                      ))}
-                      {!g.estimate.contributions.length && <li>No station close enough; this is the forecast model only.</li>}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+        <div className="carousel" role="region" aria-roledescription="carousel" aria-label="Grounds">
+        <ol ref={track} className="carousel-track" aria-label="Grounds, drag or swipe, or use the arrow keys" tabIndex={0}
+          onScroll={onScroll} onKeyDown={onKey} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          {grounds.map((g, k) => {
+            const band = bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25));
+            const win = g.bestWindow;
+            const active = k === i;
+            return (
+              <li key={g.id} className={`gcard${active ? ' is-active' : ''}`} aria-label={`${k + 1} of ${grounds.length}`}
+                onClick={() => !active && go(k)}>
+                <div className="gcard-top">
+                  <span className="gcard-rank">{g.rank}</span>
+                  <span className="gcard-band" style={{ ['--band' as string]: band.color }}>{band.category}</span>
+                </div>
+                <h3>{g.name}</h3>
+                <p className="gcard-campus">{g.campus}</p>
+                <p className="gcard-pm"><b>{fmt(g.estimate.pm25)}</b> µg/m³ now
+                  <span>likely {fmt(g.estimate.low)}–{fmt(g.estimate.high)}, {g.estimate.confidenceLabel} confidence</span>
+                </p>
+                <p className="gcard-win">{win ? `Best window: ${dayIST(win.start)}, ${hourIST(win.start)}–${hourIST(win.end)}, about ${Math.round(win.avgPm25)}` : 'No clean window in the next 36 hours'}</p>
+                <div className="gcard-actions">
+                  <button type="button" className="pill pill-outline-light" tabIndex={active ? 0 : -1}
+                    aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? null : g.id)}>
+                    {open === g.id ? 'Hide stations' : 'Which stations?'}
+                  </button>
+                  <a className="pill pill-light" href={plannerLink(g.id)} tabIndex={active ? 0 : -1}>Plan here <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span></a>
+                </div>
+                {open === g.id && (
+                  <ul className="gcard-stations">
+                    {g.estimate.contributions.slice(0, 3).map((c) => (
+                      <li key={c.stationId}>
+                        <span>{c.name.replace(/, (New )?Delhi.*$/, '')}</span>
+                        <span>{c.distanceKm.toFixed(1)} km, {fmt(c.pm25)}, {Math.round((c.weight / g.estimate.evidence) * 100)}% of the estimate</span>
+                      </li>
+                    ))}
+                    {!g.estimate.contributions.length && <li>No station close enough; this is the forecast model only.</li>}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ol>
         </div>
         <div className="carousel-dots" role="group" aria-label="Choose a ground">
           {grounds.map((g, k) => (
@@ -301,8 +436,9 @@ function Scoreline({ ranked, data }: { ranked: GroundStatus[]; data: StatusRespo
   const withPm = ranked.filter((g) => g.estimate.pm25 != null);
   const best = withPm.reduce((a, b) => (b.estimate.pm25! < a.estimate.pm25! ? b : a), withPm[0]);
   const worst = withPm.reduce((a, b) => (b.estimate.pm25! > a.estimate.pm25! ? b : a), withPm[0]);
-  const bestN = useCountUp(best ? Math.round(best.estimate.pm25!) : null, 1100);
-  const worstN = useCountUp(worst ? Math.round(worst.estimate.pm25!) : null, 1100);
+  const [ref, inView] = useInView<HTMLElement>();
+  const bestN = useCountUp(best ? (inView ? Math.round(best.estimate.pm25!) : 0) : null, 1100);
+  const worstN = useCountUp(worst ? (inView ? Math.round(worst.estimate.pm25!) : 0) : null, 1100);
   const [practiceOnly, setPracticeOnly] = useState(true);
   if (!best || !worst) return null;
 
@@ -317,7 +453,7 @@ function Scoreline({ ranked, data }: { ranked: GroundStatus[]; data: StatusRespo
   const max = Math.max(...hours.map((h) => h.pm), 1);
 
   return (
-    <section className="wrap results" aria-labelledby="results-title">
+    <section ref={ref} id="results" className={`wrap results${inView ? ' is-in' : ''}`} aria-labelledby="results-title">
       <h2 id="results-title" className="sr-only">Delhi in numbers right now</h2>
       <div className="score">
         <span className="tag">Right now</span>
@@ -343,9 +479,9 @@ function Scoreline({ ranked, data }: { ranked: GroundStatus[]; data: StatusRespo
           </div>
           <p className="muted-on-dark">Average across all grounds, hour by hour. The dip in the afternoon is when the sun breaks the smog up.</p>
           <div className="spark" role="img" aria-label={`Lowest hourly average ${Math.round(Math.min(...hours.map((h) => h.pm)))} micrograms`}>
-            {hours.map((h) => (
+            {hours.map((h, k) => (
               <span key={h.time} title={`${dayIST(h.time)} ${hourIST(h.time)}: about ${Math.round(h.pm)}`}
-                style={{ height: `${12 + (h.pm / max) * 88}%`, background: bandFor(Math.round(h.pm)).color }} />
+                style={{ height: `${12 + (h.pm / max) * 88}%`, background: bandFor(Math.round(h.pm)).color, ['--k' as string]: k }} />
             ))}
           </div>
         </article>
@@ -357,7 +493,7 @@ function Scoreline({ ranked, data }: { ranked: GroundStatus[]; data: StatusRespo
             {bands.filter((b) => b.count).map((b) => (
               <li key={b.category}>
                 <span className="dot-label">{b.category}</span>
-                <span className="dot-dots" aria-hidden="true">{Array.from({ length: b.count }, (_, k) => <i key={k} style={{ background: b.color }} />)}</span>
+                <span className="dot-dots" aria-hidden="true">{Array.from({ length: b.count }, (_, k) => <i key={k} style={{ background: b.color, ['--k' as string]: k }} />)}</span>
                 <span className="dot-count">{b.count}</span>
               </li>
             ))}
@@ -371,7 +507,7 @@ function Scoreline({ ranked, data }: { ranked: GroundStatus[]; data: StatusRespo
             {([['fresh', 'Under 90 min', '#2e7d4f'], ['ageing', '90 min to 4 h', '#d7a84a'], ['stale', 'Over 4 h', '#b3261e']] as const).map(([k, label, color]) => (
               <li key={k}>
                 <span className="dot-label">{label}</span>
-                <span className="dot-dots" aria-hidden="true">{Array.from({ length: fresh[k] }, (_, n) => <i key={n} style={{ background: color }} />)}</span>
+                <span className="dot-dots" aria-hidden="true">{Array.from({ length: fresh[k] }, (_, n) => <i key={n} style={{ background: color, ['--k' as string]: n }} />)}</span>
                 <span className="dot-count">{fresh[k]}</span>
               </li>
             ))}

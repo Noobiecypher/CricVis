@@ -1,13 +1,28 @@
 const IST = 'Asia/Kolkata';
 
+// Formatters are built once: constructing an Intl.DateTimeFormat costs far more than using one,
+// and the 36-hour grid formats hundreds of times per render.
+const TIME = new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true });
+const DAY = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'short', day: 'numeric', month: 'short' });
+const HOUR24 = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: 'numeric', hour12: false });
+const WEEKDAY = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'long' });
+const WEEKDAY_SHORT = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'short' });
+const SPOKEN = new Intl.DateTimeFormat('en-US', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true });
+
 export function timeIST(iso: string): string {
-  return new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
+  return TIME.format(new Date(iso));
 }
+
+/** Hour of the day in IST, 0–23. */
+export const localHourIST = (iso: string) => Number(HOUR24.format(new Date(iso))) % 24;
+export const longDayIST = (iso: string) => WEEKDAY.format(new Date(iso));
+export const shortDayIST = (iso: string) => WEEKDAY_SHORT.format(new Date(iso));
+/** "3:30 PM", for screen-reader labels. */
+export const spokenIST = (iso: string) => SPOKEN.format(new Date(iso));
 
 /** Clock time in IST, e.g. "2:30pm". Forecast hours are whole hours in UTC, so in IST they land on the half hour. */
 export function hourIST(iso: string): string {
-  return new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true })
-    .format(new Date(iso)).replace(/\s/g, '').toLowerCase();
+  return TIME.format(new Date(iso)).replace(/\s/g, '').toLowerCase();
 }
 
 /** Short form for tight axis labels, e.g. "2:30p". */
@@ -16,7 +31,7 @@ export function axisIST(iso: string): string {
 }
 
 export function dayIST(iso: string): string {
-  return new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(iso));
+  return DAY.format(new Date(iso));
 }
 
 export function ago(iso: string, now = Date.now()): string {

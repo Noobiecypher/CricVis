@@ -1,4 +1,6 @@
+import { memo } from 'react';
 import { bandFor } from '../../shared/aqi';
+import { isScrolling } from '../site/scrolling';
 import type { GroundStatus } from '../../shared/types';
 import { ago, fmt } from '../format';
 import { RangeBar } from './RangeBar';
@@ -6,7 +8,7 @@ import { RangeBar } from './RangeBar';
 const CONF_TEXT = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'None' } as const;
 
 /** Grounds ranked by the cautious (upper) estimate, scorecard style. */
-export function Scorecard({ grounds, selected, onSelect, hovered = null, onHover }: {
+export const Scorecard = memo(function Scorecard({ grounds, selected, onSelect, hovered = null, onHover }: {
   grounds: GroundStatus[];
   selected: string | null;
   onSelect: (id: string) => void;
@@ -14,7 +16,7 @@ export function Scorecard({ grounds, selected, onSelect, hovered = null, onHover
   onHover?: (id: string | null) => void;
 }) {
   return (
-    <section className="scorecard" aria-labelledby="score-title">
+    <section className="scorecard" id="grounds" aria-labelledby="score-title">
       <div className="section-head">
         <h2 id="score-title">Grounds right now</h2>
         <p>Ranked by the worst plausible reading, not the best guess, so a ground never climbs the table just because its only data is old or far away.</p>
@@ -26,7 +28,7 @@ export function Scorecard({ grounds, selected, onSelect, hovered = null, onHover
           const band = bandFor(e.pm25);
           return (
             <li key={g.id} id={`score-${g.id}`} className={`score-row${selected === g.id ? ' is-selected' : ''}${hovered === g.id ? ' is-hover' : ''}`}
-              onMouseEnter={() => onHover?.(g.id)} onMouseLeave={() => onHover?.(null)}>
+              onMouseEnter={() => { if (!isScrolling()) onHover?.(g.id); }} onMouseLeave={() => onHover?.(null)}>
               <button type="button" className="score-hit" onClick={() => onSelect(selected === g.id ? '' : g.id)} aria-expanded={selected === g.id} aria-pressed={selected === g.id}>
                 <span className="score-rank">{g.rank}</span>
                 <span className="score-name">
@@ -88,4 +90,4 @@ export function Scorecard({ grounds, selected, onSelect, hovered = null, onHover
       </ol>
     </section>
   );
-}
+});

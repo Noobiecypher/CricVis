@@ -34,6 +34,8 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--bg); }
+/* Anchor jumps land below the sticky nav. */
+[id] { scroll-margin-top: 6rem; }
 body {
   margin: 0;
   background: var(--bg);
@@ -55,7 +57,8 @@ h3 { font-size: 1.6rem; }
   position: sticky; top: 0.75rem; z-index: 50;
   display: flex; align-items: center; gap: 1rem;
   max-width: 1240px; margin: 0.75rem auto 0; padding: 0.45rem 0.5rem 0.45rem 1.25rem;
-  background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px);
+  /* Solid fill, no backdrop blur: a blurred sticky bar must be repainted on every scrolled frame. */
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--line); border-radius: 999px;
   box-shadow: 0 6px 24px rgba(16, 48, 42, 0.08);
 }
@@ -67,7 +70,34 @@ h3 { font-size: 1.6rem; }
 }
 .site-links { display: flex; gap: 0.25rem; list-style: none; margin: 0 auto; padding: 0; }
 .site-links a { display: block; padding: 0.4rem 0.85rem; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.site-links a { transition: background 150ms, color 150ms; }
 .site-links a:hover { background: #e7ede8; }
+.site-links a[aria-current] { background: var(--night); color: var(--cream); }
+.nav-progress {
+  position: absolute; left: 1.4rem; right: 1.4rem; bottom: 3px; height: 2px; border-radius: 2px;
+  background: var(--pitch); transform: scaleX(0); transform-origin: left; pointer-events: none; will-change: transform;
+}
+
+/* Section rail on wide screens (landing page) */
+.rail { position: fixed; right: 1.1rem; top: 50%; z-index: 40; transform: translateY(-50%); display: none; }
+.rail-track { position: absolute; top: 0.4rem; bottom: 0.4rem; right: 0.43rem; width: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.rail-fill { position: absolute; inset: 0; background: var(--pitch); transform: scaleY(0); transform-origin: top; will-change: transform; }
+.rail ol { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
+.rail a { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; text-decoration: none; color: var(--ink); }
+.rail a::after {
+  content: ''; width: 0.95rem; height: 0.95rem; border-radius: 50%; flex: none;
+  background: var(--bg); border: 2px solid #aebbb3; transition: transform 140ms, background 140ms, border-color 140ms;
+}
+.rail a:hover::after { transform: scale(1.2); }
+.rail a[aria-current]::after { background: var(--pitch); border-color: var(--pitch); transform: scale(1.25); }
+.rail-label {
+  padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--night); color: var(--cream); font-size: 0.8rem; white-space: nowrap;
+  opacity: 0; transform: translateX(6px); transition: opacity 140ms, transform 140ms; pointer-events: none;
+}
+.rail a:hover .rail-label, .rail a:focus-visible .rail-label { opacity: 1; transform: none; }
+.rail a:focus-visible { outline: none; }
+.rail a:focus-visible::after { outline: 3px solid var(--sky); outline-offset: 2px; }
+@media (min-width: 1330px) { .rail { display: block; } }
 
 /* Pills: buttons and links */
 .pill {
@@ -76,7 +106,9 @@ h3 { font-size: 1.6rem; }
   font: 600 0.98rem/1 var(--body); text-decoration: none; cursor: pointer; border: 1px solid transparent;
   transition: background 150ms, color 150ms, transform 150ms;
 }
-.pill:active { transform: translateY(1px); }
+/* Press feedback: transform only, quick. */
+.pill:active, .chip-btn:active, .seg button:active, .round-btn:active:not(:disabled), .text-btn:active { transform: scale(0.96); }
+.chip-btn, .seg button, .round-btn { transition: transform 120ms, background 150ms, border-color 150ms; }
 .pill-solid { background: var(--night); color: var(--cream); }
 .pill-solid:hover { background: var(--pitch-deep); }
 .pill-light { background: #fff; color: var(--night); }
@@ -102,6 +134,7 @@ h3 { font-size: 1.6rem; }
 /* Live pulse for anything that reads real data */
 .live-dot { position: relative; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #3ccf6e; flex: none; }
 .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: live-pulse 1.8s ease-out infinite; }
+.is-off .live-dot::after { animation-play-state: paused; }
 @keyframes live-pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3); opacity: 0; } }
 
 /* Footer */
@@ -120,6 +153,15 @@ h3 { font-size: 1.6rem; }
 @media (max-width: 760px) {
   .site-links { display: none; }
   .site-nav { justify-content: space-between; margin: 0.5rem 0.5rem 0; top: 0.5rem; padding-left: 1rem; }
+  /* Planner on phones: the section links become a swipeable second row. */
+  .site-nav.has-sections { flex-wrap: wrap; border-radius: var(--r-lg); row-gap: 0.35rem; padding-bottom: 0.55rem; }
+  .has-sections .site-links {
+    display: flex; order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; gap: 0.15rem;
+  }
+  .has-sections .site-links::-webkit-scrollbar { display: none; }
+  .has-sections .site-links a { padding: 0.35rem 0.75rem; font-size: 0.88rem; white-space: nowrap; }
+  .nav-progress { bottom: 2px; left: 1rem; right: 1rem; }
+  [id] { scroll-margin-top: 7.5rem; }
   .site-logo { font-size: 1.25rem; }
   .site-nav .pill { font-size: 0.9rem; padding-left: 0.9rem; }
   .site-footer { grid-template-columns: 1fr; margin: 3rem 0.5rem 0.5rem; }

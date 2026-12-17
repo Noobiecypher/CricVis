@@ -36,7 +36,7 @@ h2 { font-size: clamp(1.9rem, 3.4vw, 2.5rem); }
 .plate {
   width: 8.5rem; background: #fff; color: var(--ink); border-radius: var(--r-md);
   padding: 0.6rem 0.8rem 0.7rem; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); border-bottom: 8px solid var(--band);
-  transform-origin: top center; animation: plate-drop 520ms cubic-bezier(.2, .9, .3, 1.15) both;
+  transform-origin: top center; animation: plate-drop 520ms cubic-bezier(.2, .9, .3, 1.15) backwards;
 }
 .plate + .plate { animation-delay: 140ms; }
 .plate-value { display: block; font: 900 4rem/1 var(--display); font-variant-numeric: tabular-nums; }
@@ -115,7 +115,9 @@ tr.is-selected .haze-ground-col { box-shadow: inset 4px 0 0 var(--turf); padding
 .haze-hour.is-sorted .haze-hour-btn { border-bottom-color: var(--board); }
 .haze-day { border-left: 2px solid var(--board); padding-left: 3px; }
 .haze-daylabel { position: absolute; top: 0; left: 4px; z-index: 1; color: var(--ink); font-weight: 700; pointer-events: none; white-space: nowrap; }
-.haze-cell { height: 2rem; min-width: 1.4rem; background: var(--cell); border-radius: 2px; position: relative; cursor: pointer; transition: opacity 120ms; }
+.haze-cell { height: 2rem; min-width: 1.4rem; background: var(--cell); border-radius: 2px; position: relative; cursor: pointer; transition: opacity 120ms, transform 100ms ease-out; }
+.haze-cell.is-probe { transform: scale(1.18); z-index: 2; }
+.haze-cell:active { transform: scale(0.92); }
 .haze-off { background: linear-gradient(to bottom, transparent 55%, var(--cell) 55%); opacity: 0.5; }
 .haze-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 1; }
 /* Crosshair: while reading a square, everything outside its row and hour steps back. */
@@ -244,3 +246,15 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
   .haze-ground-col { max-width: 8.5rem; font-size: 0.82rem; }
   .haze-ground-col .link-button { display: block; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Wide screens: the grid fits, so let its hour row stick under the nav while the page scrolls past. */
+@media (min-width: 1200px) {
+  .haze-scroll { overflow: visible; }
+  .haze-grid thead th { position: sticky; top: 4.6rem; background: var(--chalk); }
+  .haze-grid thead th.haze-ground-col { z-index: 200; }
+}
+/* Press and hover feedback on planner cards: transform only, under 150 ms. */
+.score-hit { transition: transform 120ms ease-out; }
+.score-hit:active { transform: scale(0.985); }
+.plate { transition: transform 140ms ease-out; }
+.plate:hover { transform: translateY(-3px) rotate(-1deg); }

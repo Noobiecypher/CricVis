@@ -1,19 +1,14 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { bandFor, PM25_BANDS } from '../../shared/aqi';
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { ForecastPoint, GroundStatus, PracticeWindow } from '../../shared/types';
-import { axisIST, dayIST, hourIST } from '../format';
+import { axisIST, dayIST, hourIST, localHourIST as localHour, longDayIST as longDay, shortDayIST as shortDay, spokenIST as spokenHour } from '../format';
+import { isScrolling } from '../site/scrolling';
 
-const TZ = 'Asia/Kolkata';
-const localHour = (iso: string) =>
-  Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: TZ }).format(new Date(iso))) % 24;
 const isPractice = (iso: string) => {
   const h = localHour(iso);
   return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end;
 };
-const longDay = (iso: string) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'long' }).format(new Date(iso));
-const spokenHour = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso));
-const shortDay = (iso: string) => new Intl.DateTimeFormat('en-IN', { timeZone: TZ, weekday: 'short' }).format(new Date(iso));
 const HOUR = 3.6e6;
 
 /** Average over `hours` consecutive forecast hours starting at index i, or null if they run out or skip an hour. */
@@ -42,7 +37,7 @@ type Probe = { row: number; col: number } | null;
  * Grounds × next 36 hours, each cell tinted by the corrected forecast.
  * Point at, tap or arrow-key through a cell to read it; click it to plan a session there.
  */
-export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = null, onHover }: {
+export const HazeTimeline = memo(function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = null, onHover }: {
   grounds: GroundStatus[];
   window: PracticeWindow | null;
   groundId: string | null;
@@ -64,6 +59,10 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
   const now = Date.now();
   const allTimes = grounds.find((g) => g.forecast.length)?.forecast.map((p) => p.time) ?? [];
   const times = allTimes.filter((t) => !practiceOnly || isPractice(t));
+  const timeKey = allTimes.join();
+  const meta = useMemo(() => new Map(allTimes.map((t) => [t, {
+    practice: isPractice(t), day: dayIST(t), hour: localHour(t), axis: axisIST(t), spoken: `${longDay(t)} ${spokenHour(t)}`,
+  }])), [timeKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Each ground's own best block for the chosen length, and the overall pick among grounds we trust.
   const windows = useMemo(() => new Map(grounds.map((g) => [g.id, bestBlock(g.forecast, hours, now)])), [grounds, hours]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -182,7 +181,7 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
   const legend = PM25_BANDS.map((b, i) => ({ ...b, from: i ? PM25_BANDS[i - 1].max + 1 : 0 }));
 
   return (
-    <section className="haze" aria-labelledby="haze-title">
+    <section className="haze" id="hours" aria-labelledby="haze-title">
       <div className="section-head">
         <h2 id="haze-title">The next 36 hours</h2>
         <p>
@@ -244,16 +243,18 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
             <tr>
               <th scope="col" className="haze-ground-col"><span className="sr-only">Ground</span></th>
               {times.map((t, c) => {
-                const h = localHour(t);
-                const newDay = c === 0 || dayIST(times[c - 1]) !== dayIST(t);
+                const m = meta.get(t)!;
+                const h = m.hour;
+                const newDay = c === 0 || meta.get(times[c - 1])!.day !== m.day;
                 const sorted = typeof sort === 'object' && sort.hour === t;
                 return (
                   <th key={t} scope="col" aria-sort={sorted ? 'ascending' : undefined}
+                    style={{ zIndex: 3 + times.length - c }} /* labels overhang to the right: earlier columns paint on top */
                     className={`haze-hour${newDay ? ' haze-day' : ''}${probe?.col === c ? ' is-col' : ''}${sorted ? ' is-sorted' : ''}`}>
-                    {newDay ? <span className="haze-daylabel">{dayIST(t)}</span> : null}
+                    {newDay ? <span className="haze-daylabel">{m.day}</span> : null}
                     <button type="button" className="haze-hour-btn" onClick={() => setSort({ hour: t })}
-                      aria-label={`Rank grounds by air at ${longDay(t)} ${spokenHour(t)}`}>
-                      {h % 3 === 0 || sorted ? axisIST(t) : ''}
+                      aria-label={`Rank grounds by air at ${m.spoken}`}>
+                      {h % 3 === 0 || sorted ? m.axis : ''}
                     </button>
                   </th>
                 );
@@ -265,13 +266,14 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
               const w = windows.get(g.id);
               return (
                 <tr key={g.id} data-id={g.id} className={`${probe?.row === r ? 'is-row' : ''}${selected === g.id ? ' is-selected' : ''}${hovered === g.id ? ' is-hover' : ''}`}
-                  onMouseEnter={() => onHover?.(g.id)} onMouseLeave={() => onHover?.(null)}>
+                  onMouseEnter={() => { if (!isScrolling()) onHover?.(g.id); }} onMouseLeave={() => onHover?.(null)}>
                   <th scope="row" className="haze-ground-col">
                     <button type="button" className="link-button" aria-pressed={selected === g.id} onClick={() => onSelect(g.id)}>{g.name}</button>
                   </th>
                   {times.map((t, c) => {
                     const p = pmAt(g, t);
                     if (!p) return <td key={t} />;
+                    const m = meta.get(t)!;
                     const band = bandFor(Math.round(p.pm25));
                     const lit = probe && (probe.row === r || probe.col === c);
                     const win = w && t >= w.start && t < w.end;
@@ -283,7 +285,7 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
                         tabIndex={focus.row === r && focus.col === c ? 0 : -1}
                         className={[
                           'haze-cell',
-                          isPractice(t) ? '' : 'haze-off',
+                          m.practice ? '' : 'haze-off',
                           win ? (g.id === overall ? 'win win-best' : 'win') : '',
                           edge,
                           inPlan(g, t) ? 'is-plan' : '',
@@ -291,8 +293,8 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
                           probe?.row === r && probe?.col === c ? 'is-probe' : '',
                         ].join(' ').replace(/\s+/g, ' ').trim()}
                         style={{ ['--cell' as string]: band.color }}
-                        aria-label={`${g.name}, ${longDay(t)} ${spokenHour(t)}, ${Math.round(p.pm25)} micrograms, ${band.category}`}
-                        onMouseEnter={(e) => show(r, c)}
+                        aria-label={`${g.name}, ${m.spoken}, ${Math.round(p.pm25)} micrograms, ${band.category}`}
+                        onMouseEnter={() => { if (!isScrolling()) show(r, c); }}
                         onFocus={(e) => { setFocus({ row: r, col: c }); show(r, c); }}
                         onBlur={() => setProbe(null)}
                         onKeyDown={(e) => move(e, r, c)}
@@ -318,4 +320,4 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = 
       {card}
     </section>
   );
-}
+});

@@ -1,11 +1,13 @@
+import { memo } from 'react';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 import { bandFor } from '../../shared/aqi';
 import type { GroundStatus, StationReading } from '../../shared/types';
 import { ago, fmt, freshness } from '../format';
+import { isScrolling } from '../site/scrolling';
 
 const OPACITY = { fresh: 0.95, ageing: 0.6, stale: 0.25 } as const;
 
-export function GroundMap({ grounds, stations, selected, onSelect, hovered = null, onHover, dimmed = null }: {
+export const GroundMap = memo(function GroundMap({ grounds, stations, selected, onSelect, hovered = null, onHover, dimmed = null }: {
   grounds: GroundStatus[];
   stations: StationReading[];
   selected: string | null;
@@ -41,7 +43,7 @@ export function GroundMap({ grounds, stations, selected, onSelect, hovered = nul
           const faded = dimmed && !dimmed.has(g.id);
           return (
             <CircleMarker key={g.id} center={[g.lat, g.lon]} radius={hot ? 14 : 10}
-              eventHandlers={{ click: () => onSelect(g.id), mouseover: () => onHover?.(g.id), mouseout: () => onHover?.(null) }}
+              eventHandlers={{ click: () => onSelect(g.id), mouseover: () => { if (!isScrolling()) onHover?.(g.id); }, mouseout: () => onHover?.(null) }}
               pathOptions={{ color: hot ? '#0f1c18' : '#26343b', weight: hot ? 3.5 : 2, fillColor: bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).color, fillOpacity: faded ? 0.2 : 0.9, opacity: faded ? 0.3 : 1 }}>
               <Tooltip key={hot ? 'pinned' : 'hover'} permanent={hot} direction="top" offset={[0, -10]}>
                 <strong>{g.rank}. {g.name}</strong><br />{fmt(g.estimate.pm25)} µg/m³ ({g.estimate.confidenceLabel} confidence)
@@ -52,4 +54,4 @@ export function GroundMap({ grounds, stations, selected, onSelect, hovered = nul
       </MapContainer>
     </div>
   );
-}
+});

@@ -4,8 +4,8 @@ import { distanceFactor, freshnessFactor, labelFor, PARAMS } from '../../shared/
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { GroundStatus, StatusResponse } from '../../shared/types';
 import { AlertForm } from '../components/AlertForm';
-import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour } from '../format';
-import { HazeScene } from '../site/HazeScene';
+import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour, longDayIST, spokenIST } from '../format';
+import { HazeScene, hazeLevel } from '../site/HazeScene';
 import { SiteFooter } from '../site/SiteFooter';
 import { onScrollFrame, prefersReducedMotion } from '../site/scrolling';
 import { ArrowIcon, ProgressRail, SiteNav } from '../site/SiteNav';
@@ -55,20 +55,102 @@ export function Landing() {
   );
 }
 
-/* Hero: the scene's smog follows the forecast for the recommended ground as you scrub the hours. */
+/* Hero: the scene's smog follows the forecast for the recommended ground as you scrub the hours.
+   The slider moves continuously (PM2.5 is interpolated between forecast hours) and settles on the
+   nearest hour when you let go. While dragging, the number, the smog and the track fill are written
+   straight to the DOM once per frame; React only re-renders when the hour label or band changes,
+   and every text box has a fixed width, so nothing under your finger shifts. */
+const SCRUB_STEPS = 100; // slider positions per forecast hour
+
 function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; ranked: GroundStatus[]; demo: boolean; error: string | null }) {
   const focus = data && (data.grounds.find((g) => g.id === data.recommendation.groundId) ?? ranked[0]);
-  const forecast = focus?.forecast ?? [];
-  const [idx, setIdx] = useState(0);
-  const i = Math.min(idx, Math.max(0, forecast.length - 1));
-  const point = forecast[i];
-  const pm = i === 0 && focus ? focus.estimate.pm25 : point?.pm25 ?? null;
-  const shown = useCountUp(pm == null ? null : Math.round(pm));
+  const forecast = useMemo(() => focus?.forecast ?? [], [focus]);
+  // Hour 0 is "now": the corrected live estimate rather than the model's hour.
+  const values = useMemo(
+    () => forecast.map((p, k) => (k === 0 && focus?.estimate.pm25 != null ? focus.estimate.pm25 : p.pm25)),
+    [forecast, focus],
+  );
+  const last = Math.max(0, values.length - 1);
+  const [hour, setHour] = useState(0);
+  const pos = useRef(0);
+  const glide = useRef(0);
+  const pending = useRef(0);
+  const frame = useRef<HTMLDivElement>(null);
+  const numEl = useRef<HTMLElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const pmAt = useCallback((x: number) => {
+    if (!values.length) return null;
+    const k = Math.max(0, Math.min(last, x));
+    const lo = Math.floor(k), hi = Math.min(last, lo + 1);
+    return values[lo] + (values[hi] - values[lo]) * (k - lo);
+  }, [values, last]);
+
+  // The one place the scrubber touches the DOM.
+  const paint = useCallback((x: number, shown = pmAt(x)) => {
+    pos.current = x;
+    const el = frame.current;
+    if (el) el.style.setProperty('--h', String(hazeLevel(shown)));
+    if (numEl.current) numEl.current.textContent = shown == null ? '–' : String(Math.round(shown));
+    if (input.current) {
+      input.current.style.setProperty('--pct', `${last ? (x / last) * 100 : 0}%`);
+      if (Number(input.current.value) !== Math.round(x * SCRUB_STEPS)) input.current.value = String(Math.round(x * SCRUB_STEPS));
+    }
+    const h = Math.round(x);
+    setHour((prev) => (prev === h ? prev : h));
+  }, [pmAt, last]);
+
+  const glideTo = useCallback((target: number, ms = 400) => {
+    cancelAnimationFrame(glide.current);
+    const to = Math.max(0, Math.min(last, target));
+    if (prefersReducedMotion()) { paint(to); return; }
+    const from = pos.current, t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      paint(from + (to - from) * (1 - (1 - k) ** 3));
+      if (k < 1) glide.current = requestAnimationFrame(step);
+    };
+    glide.current = requestAnimationFrame(step);
+  }, [paint, last]);
+
+  // When data arrives: count the number up and thicken the smog from clear to now.
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!values.length) return;
+    // Later refreshes keep the slider where the reader left it.
+    if (counted.current || prefersReducedMotion()) { counted.current = true; paint(pos.current); return; }
+    counted.current = true;
+    const target = values[0], t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      paint(0, target * (1 - (1 - k) ** 3));
+      if (k < 1) glide.current = requestAnimationFrame(step);
+    };
+    glide.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(glide.current);
+  }, [values, paint]);
+
+  const onInput = (v: number) => {
+    cancelAnimationFrame(glide.current);
+    cancelAnimationFrame(pending.current);
+    pending.current = requestAnimationFrame(() => paint(v / SCRUB_STEPS));
+  };
+  const settle = () => glideTo(Math.round(pos.current), 220);
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    const k = Math.round(pos.current);
+    const to = ({ ArrowRight: k + 1, ArrowUp: k + 1, ArrowLeft: k - 1, ArrowDown: k - 1, PageUp: k + 3, PageDown: k - 3, Home: 0, End: last } as Record<string, number>)[e.key];
+    if (to == null) return;
+    e.preventDefault();
+    glideTo(to, 260);
+  };
+
+  const point = forecast[Math.min(hour, last)];
+  const pm = values[Math.min(hour, last)] ?? null;
   const band = bandFor(pm == null ? null : Math.round(pm));
   const win = focus?.bestWindow ?? data?.recommendation.window ?? null;
   const winIdx = win ? forecast.findIndex((p) => p.time === win.start) : -1;
   const cleanest = ranked[0];
-  const frame = useRef<HTMLDivElement>(null);
+  const when = (t: string) => `${longDayIST(t)} ${spokenIST(t).toLowerCase()}`;
 
   // Scroll-linked: write --sp straight onto the frame once per frame (no React render), only while it is near the screen.
   useEffect(() => {
@@ -89,7 +171,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
   return (
     <header className="hero wrap" id="top">
       <div className="hero-frame" ref={frame}>
-        <HazeScene pm25={pm} />
+        <HazeScene />
         <div className="hero-copy">
           <h1>Find the clean-air window for practice.</h1>
           <p>
@@ -118,25 +200,25 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
         {focus && forecast.length > 1 && (
           <div className="hero-scrub">
             <div className="hero-scrub-read">
-              <span className="hero-scrub-when">{i === 0 ? 'Right now' : `${dayIST(point.time)}, ${hourIST(point.time)}`} at {focus.name}</span>
+              <span className="hero-scrub-when">{hour === 0 ? 'Right now' : `${dayIST(point.time)}, ${hourIST(point.time)}`} at {focus.name}</span>
               <span className="hero-scrub-value">
-                <b>{shown == null ? '–' : Math.round(shown)}</b> µg/m³
+                <b ref={numEl}>–</b> µg/m³
                 <span className="hero-band" style={{ ['--band' as string]: band.color }}>{band.category}</span>
               </span>
             </div>
             <label className="hero-range">
-              <span className="sr-only">Hour to preview, from now to {forecast.length - 1} hours ahead</span>
+              <span className="sr-only">Hour to preview, from now to {last} hours ahead</span>
               <input
-                type="range" min={0} max={forecast.length - 1} value={i}
-                onChange={(e) => setIdx(Number(e.target.value))}
-                style={{ ['--pct' as string]: `${(i / (forecast.length - 1)) * 100}%` }}
-                aria-valuetext={`${i === 0 ? 'now' : `${dayIST(point.time)} ${hourIST(point.time)}`}, ${pm == null ? 'no data' : Math.round(pm)} micrograms, ${band.category}`}
+                ref={input} type="range" min={0} max={last * SCRUB_STEPS} step={1} defaultValue={0}
+                onInput={(e) => onInput(Number(e.currentTarget.value))}
+                onPointerUp={settle} onTouchEnd={settle} onKeyDown={onKey}
+                aria-valuetext={`${hour === 0 ? 'Now' : when(point.time)}, ${pm == null ? 'no data' : Math.round(pm)} micrograms, ${band.category}`}
               />
             </label>
             <div className="hero-scrub-actions">
-              <button type="button" className="pill pill-outline-light" onClick={() => setIdx(0)} disabled={i === 0}>Now</button>
+              <button type="button" className="pill pill-outline-light" onClick={() => glideTo(0)} disabled={hour === 0}>Now</button>
               {winIdx >= 0 && (
-                <button type="button" className="pill pill-light" onClick={() => setIdx(winIdx)}>
+                <button type="button" className="pill pill-light" onClick={() => glideTo(winIdx)}>
                   Jump to the best window, {hourIST(win!.start)}
                 </button>
               )}

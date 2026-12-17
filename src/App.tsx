@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { bandFor, PM25_BANDS } from '../shared/aqi';
 import { AlertForm } from './components/AlertForm';
 import { Explainer } from './components/Explainer';
-import { GroundMap } from './components/GroundMap';
 import { HazeTimeline } from './components/HazeTimeline';
 import { Scorecard } from './components/Scorecard';
 import { StationList } from './components/StationList';
@@ -10,7 +9,21 @@ import { ago, dayIST, fmt, hourIST, timeIST } from './format';
 import { SiteFooter } from './site/SiteFooter';
 import { SiteNav } from './site/SiteNav';
 import { useCountUp } from './site/useCountUp';
+import { useInView } from './site/useInView';
 import { useStatus } from './site/useStatus';
+
+// Leaflet and the map load only when the map nears the screen.
+const GroundMap = lazy(() => import('./components/GroundMap').then((m) => ({ default: m.GroundMap })));
+
+function MapSlot(props: ComponentProps<typeof GroundMap>) {
+  const [ref, near] = useInView<HTMLDivElement>('800px 0px');
+  const placeholder = <div className="map-placeholder" aria-hidden="true" />;
+  return (
+    <div id="map" ref={ref}>
+      {near ? <Suspense fallback={placeholder}><GroundMap {...props} /></Suspense> : placeholder}
+    </div>
+  );
+}
 
 const initialGround = () => new URLSearchParams(location.search).get('ground');
 
@@ -130,7 +143,7 @@ export default function App() {
       )}
 
       <section className="split">
-        <GroundMap grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
+        <MapSlot grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
           hovered={hovered} onHover={setHovered} dimmed={dimmed} />
         <StationList stations={data.stations} grounds={ranked} selected={selected} />
       </section>

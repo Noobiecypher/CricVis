@@ -1,11 +1,72 @@
-import { memo } from 'react';
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
-import { bandFor } from '../../shared/aqi';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { CircleMarker, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { bandFor, PM25_BANDS } from '../../shared/aqi';
 import type { GroundStatus, StationReading } from '../../shared/types';
 import { ago, fmt, freshness } from '../format';
-import { isScrolling } from '../site/scrolling';
+import { isScrolling, prefersReducedMotion } from '../site/scrolling';
+import { SmogLayer } from './smogLayer';
 
-const OPACITY = { fresh: 0.95, ageing: 0.6, stale: 0.25 } as const;
+const OPACITY = { fresh: 0.95, ageing: 0.6, stale: 0.3 } as const;
+const CONF = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'No' } as const;
+// On touch screens one finger keeps scrolling the page; two fingers move and zoom the map.
+const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const colourOf = (pm: number | null | undefined) => bandFor(pm == null ? null : Math.round(pm)).color;
+
+/** Numbered pin for a ground, coloured by its air now. */
+function pin(rank: number, color: string, hot: boolean, faded: boolean) {
+  return L.divIcon({
+    className: 'pin-wrap',
+    html: `<span class="pin${hot ? ' is-hot' : ''}${faded ? ' is-faded' : ''}" style="--band:${color}"><b>${rank}</b></span>`,
+    iconSize: [34, 42],
+    iconAnchor: [17, 40],
+    tooltipAnchor: [0, -40],
+    popupAnchor: [0, -38],
+  });
+}
+
+/** Map behaviour that needs the Leaflet instance: fit, fly-to, smog layer, polite wheel zoom. */
+function Controller({ grounds, stations, selected, smog }: { grounds: GroundStatus[]; stations: StationReading[]; selected: string | null; smog: boolean }) {
+  const map = useMap();
+  const layer = useMemo(() => new SmogLayer(), []);
+
+  useEffect(() => { layer.setStations(stations); }, [layer, stations]);
+  useEffect(() => {
+    if (smog) layer.addTo(map); else layer.remove();
+    return () => { layer.remove(); };
+  }, [smog, layer, map]);
+
+  // The page keeps the wheel. Zoom with Ctrl/⌘ + wheel or a trackpad pinch, or click the map first.
+  useEffect(() => {
+    const el = map.getContainer();
+    const onWheel = (e: WheelEvent) => {
+      if (map.scrollWheelZoom.enabled()) { e.stopPropagation(); return; }
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() - Math.sign(e.deltaY) * 0.5, { animate: false });
+    };
+    const on = () => { map.scrollWheelZoom.enable(); el.classList.add('is-zoomable'); };
+    const off = () => { map.scrollWheelZoom.disable(); el.classList.remove('is-zoomable'); };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    map.on('click', on);
+    el.addEventListener('mouseleave', off);
+    return () => { el.removeEventListener('wheel', onWheel); map.off('click', on); el.removeEventListener('mouseleave', off); };
+  }, [map]);
+
+  // Glide to a ground picked anywhere on the page.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const g = selected && grounds.find((x) => x.id === selected);
+    if (!g) return;
+    const zoom = Math.max(map.getZoom(), 12);
+    if (prefersReducedMotion()) map.setView([g.lat, g.lon], zoom);
+    else map.flyTo([g.lat, g.lon], zoom, { duration: 0.8 });
+  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
 
 export const GroundMap = memo(function GroundMap({ grounds, stations, selected, onSelect, hovered = null, onHover, dimmed = null }: {
   grounds: GroundStatus[];
@@ -17,41 +78,84 @@ export const GroundMap = memo(function GroundMap({ grounds, stations, selected, 
   /** When filtering, the grounds still shown; the rest fade. */
   dimmed?: Set<string> | null;
 }) {
+  const [smog, setSmog] = useState(true);
+  const [map, setMap] = useState<L.Map | null>(null);
+  const bounds = useMemo(() => L.latLngBounds([...grounds.map((g) => [g.lat, g.lon] as [number, number]), ...stations.map((s) => [s.lat, s.lon] as [number, number])]).pad(0.04), [grounds, stations]);
+  const byId = useMemo(() => new Map(stations.map((s) => [s.stationId, s])), [stations]);
+  const planHere = (id: string) => {
+    onSelect(id);
+    map?.closePopup();
+    document.getElementById('hours')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+
   return (
-    <div className="map-wrap" id="map">
+    <div className="map-wrap">
       <div className="section-head">
         <h2>Where the readings come from</h2>
-        <p>Small dots are monitoring stations, faded as their last report gets older. Rings are the grounds.</p>
+        <p>Numbered pins are the grounds, small dots the monitoring stations (fainter when their last report is older). The wash of colour is the air between them, weighed the same way as the ground estimates. Click anything for details.</p>
       </div>
-      <MapContainer center={[28.64, 77.16]} zoom={11} scrollWheelZoom={false} className="map">
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          className="map-tiles"
-        />
-        {stations.map((s) => {
-          const f = freshness(s.observedAt);
-          return (
-            <CircleMarker key={s.stationId} center={[s.lat, s.lon]} radius={5}
-              pathOptions={{ color: '#26343b', weight: 0.5, fillColor: bandFor(s.pm25).color, fillOpacity: OPACITY[f], opacity: OPACITY[f] }}>
-              <Tooltip>{s.name}<br />{fmt(s.pm25)} µg/m³, {ago(s.observedAt)}</Tooltip>
-            </CircleMarker>
-          );
-        })}
-        {grounds.map((g) => {
-          const hot = selected === g.id || hovered === g.id;
-          const faded = dimmed && !dimmed.has(g.id);
-          return (
-            <CircleMarker key={g.id} center={[g.lat, g.lon]} radius={hot ? 14 : 10}
-              eventHandlers={{ click: () => onSelect(g.id), mouseover: () => { if (!isScrolling()) onHover?.(g.id); }, mouseout: () => onHover?.(null) }}
-              pathOptions={{ color: hot ? '#0f1c18' : '#26343b', weight: hot ? 3.5 : 2, fillColor: bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).color, fillOpacity: faded ? 0.2 : 0.9, opacity: faded ? 0.3 : 1 }}>
-              <Tooltip key={hot ? 'pinned' : 'hover'} permanent={hot} direction="top" offset={[0, -10]}>
-                <strong>{g.rank}. {g.name}</strong><br />{fmt(g.estimate.pm25)} µg/m³ ({g.estimate.confidenceLabel} confidence)
-              </Tooltip>
-            </CircleMarker>
-          );
-        })}
-      </MapContainer>
+      <div className="map-frame">
+        <MapContainer bounds={bounds} scrollWheelZoom={false} dragging={!coarse} zoomSnap={0.25} className="map" ref={setMap} attributionControl>
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            className="map-tiles"
+          />
+          <Controller grounds={grounds} stations={stations} selected={selected} smog={smog} />
+          {stations.map((s) => {
+            const f = freshness(s.observedAt);
+            return (
+              <CircleMarker key={s.stationId} center={[s.lat, s.lon]} radius={4.5}
+                pathOptions={{ color: '#ffffff', weight: 1.2, fillColor: colourOf(s.pm25), fillOpacity: OPACITY[f], opacity: OPACITY[f] }}>
+                <Popup className="map-popup">
+                  <span className="mp-kicker">Monitoring station</span>
+                  <strong className="mp-title">{s.name}</strong>
+                  <span className="mp-value"><i style={{ background: colourOf(s.pm25) }} /> <b>{fmt(s.pm25)}</b> µg/m³ PM2.5</span>
+                  <span className="mp-meta">Last report {ago(s.observedAt)}{s.provider ? ` · ${s.provider}` : ''}</span>
+                </Popup>
+              </CircleMarker>
+            );
+          })}
+          {grounds.map((g) => {
+            const hot = selected === g.id || hovered === g.id;
+            const faded = !!dimmed && !dimmed.has(g.id);
+            const e = g.estimate;
+            const near = e.contributions[0];
+            const st = near && byId.get(near.stationId);
+            return (
+              <Marker key={g.id} position={[g.lat, g.lon]} icon={pin(g.rank, colourOf(e.pm25), hot, faded)} zIndexOffset={hot ? 1000 : -g.rank}
+                eventHandlers={{ click: () => onSelect(g.id), mouseover: () => { if (!isScrolling()) onHover?.(g.id); }, mouseout: () => onHover?.(null) }}>
+                {hot && <Tooltip permanent direction="top" className="map-label">{g.name}</Tooltip>}
+                <Popup className="map-popup">
+                  <span className="mp-kicker">Ground #{g.rank}</span>
+                  <strong className="mp-title">{g.name}</strong>
+                  <span className="mp-meta">{g.campus}</span>
+                  <span className="mp-value"><i style={{ background: colourOf(e.pm25) }} /> <b>{fmt(e.pm25)}</b> µg/m³ <em>{bandFor(e.pm25 == null ? null : Math.round(e.pm25)).category}</em></span>
+                  <span className="mp-meta">Likely {fmt(e.low)}–{fmt(e.high)} · {CONF[e.confidenceLabel]} confidence</span>
+                  {near && <span className="mp-meta">Nearest: {near.name.replace(/, (New )?Delhi.*$/, '')}, {near.distanceKm.toFixed(1)} km{st ? `, reported ${ago(st.observedAt)}` : ''}</span>}
+                  <button type="button" className="pill pill-solid mp-btn" onClick={() => planHere(g.id)}>Plan here</button>
+                </Popup>
+              </Marker>
+            );
+          })}
+        </MapContainer>
+
+        <div className="map-legend">
+          <ul aria-label="PM2.5 colours, India National AQI">
+            {PM25_BANDS.map((b) => <li key={b.category}><i style={{ background: b.color }} />{b.category}</li>)}
+          </ul>
+          <p><span className="map-legend-dots" aria-hidden="true"><i /><i /><i /></span> fainter dot = older report</p>
+          <label className="switch switch-light">
+            <input type="checkbox" checked={smog} onChange={(ev) => setSmog(ev.target.checked)} />
+            <span className="switch-track" aria-hidden="true" />
+            <span>Air between stations</span>
+          </label>
+        </div>
+        <div className="map-tools">
+          <button type="button" className="map-tool" onClick={() => map?.flyToBounds(bounds, { duration: prefersReducedMotion() ? 0 : 0.8 })}>Show all</button>
+        </div>
+        <p className="map-hint">{coarse ? 'Use two fingers to move and zoom the map' : 'Click the map, or hold Ctrl/⌘, to zoom with the scroll wheel'}</p>
+      </div>
     </div>
   );
 });

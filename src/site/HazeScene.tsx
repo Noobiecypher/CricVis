@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 /**
  * A floodlit cricket ground seen through Delhi smog.
  * The smog follows a real PM2.5 value: the skyline fades, the sun dulls to orange and the
@@ -12,8 +14,14 @@
  */
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-export function HazeScene({ pm25 }: { pm25: number | null }) {
-  const h = pm25 == null ? 0.45 : clamp((pm25 - 15) / 220, 0, 0.9);
+/** Smog thickness 0–0.9 for a PM2.5 value. The parent writes it to the scene as --h. */
+export const hazeLevel = (pm25: number | null) => (pm25 == null ? 0.45 : clamp((pm25 - 15) / 220, 0, 0.9));
+
+/**
+ * Everything that depends on the reading is a CSS calc on --h, so the parent can move the smog every
+ * frame by setting one custom property, with no React render and no SVG rebuilt.
+ */
+export const HazeScene = memo(function HazeScene() {
   const lights = [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => ({ r, c })));
   return (
     <div className="haze-scene" aria-hidden="true">
@@ -25,19 +33,19 @@ export function HazeScene({ pm25 }: { pm25: number | null }) {
           </linearGradient>
         </defs>
         <rect width="1200" height="700" fill="url(#hs-sky)" />
-        <circle cx="840" cy="150" r="46" fill="#fff6d2" opacity={1 - h * 0.5} />
-        <circle cx="840" cy="150" r="46" fill="#e8874a" opacity={h * 0.85} />
+        <circle cx="840" cy="150" r="46" fill="#fff6d2" style={{ opacity: 'calc(1 - var(--h) * 0.5)' }} />
+        <circle cx="840" cy="150" r="46" fill="#e8874a" style={{ opacity: 'calc(var(--h) * 0.85)' }} />
         {/* Skyline: far layer disappears first */}
-        <g fill="#9bb0bc" opacity={1 - h * 0.95}>
+        <g fill="#9bb0bc" style={{ opacity: 'calc(1 - var(--h) * 0.95)' }}>
           <path d="M0 350 L0 300 L40 300 L40 270 L75 270 L75 310 L120 310 L120 250 L150 250 L150 230 L165 230 L165 250 L190 250 L190 320 L240 320 L240 285 L300 285 L300 330 L360 330 L360 260 L390 260 L390 300 L450 300 L450 340 L520 340 L520 290 L560 290 L560 255 L590 255 L590 300 L650 300 L650 325 L720 325 L720 270 L760 270 L760 310 L820 310 L820 280 L880 280 L880 330 L940 330 L940 245 L965 245 L965 230 L985 230 L985 300 L1040 300 L1040 320 L1100 320 L1100 275 L1150 275 L1150 315 L1200 315 L1200 350 Z" />
         </g>
-        <g fill="#6f8792" opacity={1 - h * 0.7}>
+        <g fill="#6f8792" style={{ opacity: 'calc(1 - var(--h) * 0.7)' }}>
           <path d="M0 370 L0 330 L60 330 L60 345 L130 345 L130 315 L170 315 L170 345 L260 345 L260 325 L330 325 L330 350 L420 350 L420 330 L470 330 L470 355 L600 355 L600 335 L680 335 L680 352 L780 352 L780 328 L850 328 L850 350 L960 350 L960 322 L1010 322 L1010 348 L1120 348 L1120 330 L1200 330 L1200 370 Z" />
         </g>
       </svg>
 
       {/* Smog over the city: thickness from the data, cleared by scrolling */}
-      <div className="hs-layer hs-clear"><div className="hs-smog" style={{ opacity: h * 0.78 }} /></div>
+      <div className="hs-layer hs-clear"><div className="hs-smog" /></div>
 
       <svg className="hs-layer hs-front" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
         <defs>
@@ -59,7 +67,7 @@ export function HazeScene({ pm25 }: { pm25: number | null }) {
             {lights.map(({ r, c }) => (
               <circle key={`${r}${c}`} cx={x - 33 + c * 22} cy={136 + r * 15} r="6" fill="#fffbe8" />
             ))}
-            <circle cx={x} cy="150" r={90 + h * 120} fill="url(#hs-glow)" opacity={0.25 + h * 0.7} />
+            <circle className="hs-glow" cx={x} cy="150" r="90" fill="url(#hs-glow)" />
           </g>
         ))}
         {/* Outfield with mowing stripes, rope and pitch */}
@@ -80,12 +88,12 @@ export function HazeScene({ pm25 }: { pm25: number | null }) {
 
       {/* Ground-level smog, drifting */}
       <div className="hs-layer hs-clear hs-clear-low">
-        <div className="hs-band" style={{ opacity: h * 0.85 }} />
-        <div className="hs-drift" style={{ opacity: h * 0.75 }}><i /><i /><i /></div>
+        <div className="hs-band" />
+        <div className="hs-drift"><i /><i /><i /></div>
       </div>
 
       {/* Shade on the left so the headline stays readable */}
       <div className="hs-layer hs-shade" />
     </div>
   );
-}
+});

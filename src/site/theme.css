@@ -131,6 +131,15 @@ h3 { font-size: 1.6rem; }
 .chip-btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: none; }
 
+/* Switch */
+.switch { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.88rem; }
+.switch input { position: absolute; opacity: 0; }
+.switch-track { position: relative; width: 2.6rem; height: 1.45rem; border-radius: 999px; background: var(--night-line); transition: background 150ms; }
+.switch-track::after { content: ''; position: absolute; top: 0.18rem; left: 0.2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--cream); transition: transform 180ms; }
+.switch input:checked + .switch-track { background: var(--sky); }
+.switch input:checked + .switch-track::after { transform: translateX(1.1rem); }
+.switch input:focus-visible + .switch-track { outline: 3px solid var(--sky); outline-offset: 2px; }
+
 /* Live pulse for anything that reads real data */
 .live-dot { position: relative; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #3ccf6e; flex: none; }
 .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: live-pulse 1.8s ease-out infinite; }

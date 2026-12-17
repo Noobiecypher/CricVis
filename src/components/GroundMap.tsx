@@ -30,9 +30,25 @@ function pin(rank: number, color: string, hot: boolean, faded: boolean) {
   });
 }
 
+/** The player and the four grounds nearest them. */
+function nearBounds(you: { lat: number; lon: number }, grounds: GroundStatus[]) {
+  const byKm = [...grounds].sort((a, b) => Math.hypot(a.lat - you.lat, a.lon - you.lon) - Math.hypot(b.lat - you.lat, b.lon - you.lon)).slice(0, 4);
+  return L.latLngBounds([[you.lat, you.lon], ...byKm.map((g) => [g.lat, g.lon] as [number, number])]);
+}
+
 /** Map behaviour that needs the Leaflet instance: fit, fly-to, smog layer, polite wheel zoom. */
-function Controller({ grounds, stations, selected, smog }: { grounds: GroundStatus[]; stations: StationReading[]; selected: string | null; smog: boolean }) {
+function Controller({ grounds, stations, selected, smog, you }: { grounds: GroundStatus[]; stations: StationReading[]; selected: string | null; smog: boolean; you: { lat: number; lon: number } | null }) {
   const map = useMap();
+
+  // Near me switched on: show the player and the few grounds closest to them.
+  const youRef = useRef(you);
+  youRef.current = you;
+  useEffect(() => {
+    if (!you) return;
+    const b = nearBounds(you, grounds);
+    const opts = { padding: [48, 48] as [number, number], maxZoom: 13 };
+    if (prefersReducedMotion()) map.fitBounds(b, opts); else map.flyToBounds(b, { ...opts, duration: 0.8 });
+  }, [you?.lat, you?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
   const layer = useMemo(() => new SmogLayer(), []);
 
   useEffect(() => { layer.setStations(stations); }, [layer, stations]);
@@ -68,7 +84,8 @@ function Controller({ grounds, stations, selected, smog }: { grounds: GroundStat
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       map.invalidateSize();
-      if (latest.current.length) map.fitBounds(groundBounds(latest.current), { padding: [36, 36], maxZoom: 13 });
+      if (youRef.current) map.fitBounds(nearBounds(youRef.current, latest.current), { padding: [48, 48], maxZoom: 13 });
+      else if (latest.current.length) map.fitBounds(groundBounds(latest.current), { padding: [36, 36], maxZoom: 13 });
       io.disconnect();
     });
     io.observe(el);
@@ -102,8 +119,10 @@ function Controller({ grounds, stations, selected, smog }: { grounds: GroundStat
   return null;
 }
 
-export const GroundMap = memo(function GroundMap({ cityChoice, grounds, stations, selected, onSelect, hovered = null, onHover, dimmed = null }: {
+export const GroundMap = memo(function GroundMap({ cityChoice, you = null, grounds, stations, selected, onSelect, hovered = null, onHover, dimmed = null }: {
   cityChoice?: CityChoice;
+  /** The player's position when "Near me" is on. */
+  you?: { lat: number; lon: number } | null;
   grounds: GroundStatus[];
   stations: StationReading[];
   selected: string | null;
@@ -143,7 +162,12 @@ export const GroundMap = memo(function GroundMap({ cityChoice, grounds, stations
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             className="map-tiles"
           />
-          <Controller grounds={grounds} stations={stations} selected={selected} smog={smog} />
+          <Controller grounds={grounds} stations={stations} selected={selected} smog={smog} you={you} />
+          {you && (
+            <CircleMarker center={[you.lat, you.lon]} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#2f7de1', fillOpacity: 1 }} interactive={false}>
+              <Tooltip permanent direction="right" offset={[10, 0]} className="you-tip">You</Tooltip>
+            </CircleMarker>
+          )}
           {stations.map((s) => {
             const f = freshness(s.observedAt);
             return (

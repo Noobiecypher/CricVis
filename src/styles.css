@@ -396,3 +396,16 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
   .haze-plan-wa { margin-left: 0; }
 }
 
+
+/* Near me */
+.near-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; flex-basis: 100%; }
+.near-btn { gap: 0.35rem; }
+.near-btn[aria-pressed='true'] { background: #2f7de1; border-color: #2f7de1; color: #fff; }
+.near-off { margin-left: 0.35rem; padding-left: 0.5rem; border-left: 1px solid rgba(255, 255, 255, 0.45); font-weight: 500; opacity: 0.9; }
+.near-note { font-size: 0.84rem; color: var(--muted); }
+.near-private { font-style: italic; }
+.score-km { font-weight: 600; color: #2f7de1; }
+.board-dist { margin: 0.6rem 0 0; color: var(--paint); font-size: 1rem; }
+.you-tip { background: #2f7de1; color: #fff; border: 0; border-radius: 999px; font-weight: 700; padding: 2px 8px; box-shadow: none; }
+.you-tip::before { display: none; }
+:root[data-theme='dark'] .score-km { color: #7fb2f0; }

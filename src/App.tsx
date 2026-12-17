@@ -10,6 +10,9 @@ import { AlertForm } from './components/AlertForm';
 import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
 import { AccuracyPanel } from './components/AccuracyPanel';
+import { kmText, useNearMe } from './nearMe';
+import { haversineKm } from '../shared/geo';
+import { fieldOf } from './metro';
 import { Scorecard } from './components/Scorecard';
 import { StationList } from './components/StationList';
 import { ago, dayIST, fmt, hourIST, timeIST } from './format';
@@ -45,6 +48,9 @@ function MapSlot(props: ComponentProps<typeof GroundMap>) {
 const initialGround = () => new URLSearchParams(location.search).get('ground');
 const initialCity = (): City | null => { const c = new URLSearchParams(location.search).get('city'); return (CITIES as readonly string[]).includes(c ?? '') ? (c as City) : null; };
 
+/** "Near me" looks for the best bet among grounds this close (straight line). */
+const NEAR_KM = 10;
+
 export default function App() {
   const { state, error } = useStatus();
   const [selected, setSelected] = useState<string | null>(initialGround);
@@ -53,6 +59,7 @@ export default function App() {
   const [bandFilter, setBandFilter] = useState<string | null>(null);
   const [solidOnly, setSolidOnly] = useState(false);
   const [city, setCity] = useState<City | null>(initialCity);
+  const near = useNearMe();
 
   const data = state?.data;
   const allRanked = useMemo(() => (data ? [...data.grounds].sort((a, b) => a.rank - b.rank) : []), [data]);
@@ -68,6 +75,14 @@ export default function App() {
     return true;
   }), [ranked, query, bandFilter, solidOnly]);
   const dimmed = useMemo(() => (visible.length === ranked.length ? null : new Set(visible.map((g) => g.id))), [visible, ranked]);
+  // Near me: straight-line distance from the player to each ground's field, and the lists ordered nearest first.
+  const distances = useMemo(() => {
+    const here = near.here;
+    if (!here) return null;
+    return new Map(allRanked.map((g) => { const [lat, lon] = fieldOf(g); return [g.id, haversineKm(here.lat, here.lon, lat, lon)]; }));
+  }, [near.here, allRanked]);
+  const shown = useMemo(() => (distances ? [...visible].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!) : visible), [visible, distances]);
+  const nearest = distances ? Math.min(...distances.values()) : null;
 
   // Arriving from the landing page with ?ground=…: bring that ground's row into view once.
   useEffect(() => {
@@ -94,7 +109,14 @@ export default function App() {
 
   const { demo } = state;
   // Across the NCR the service's own pick; within a city, the same rule applied to that city's grounds.
-  const rec = city ? recommend(ranked, (w) => formatWindowIST(w)) : data.recommendation;
+  // Near me: the same rule, among grounds within 10 km (or the 3 nearest, if fewer are that close).
+  const nearPool = distances ? (() => {
+    const byKm = [...ranked].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!);
+    const within = byKm.filter((g) => distances.get(g.id)! <= NEAR_KM);
+    return within.length >= 3 ? within : byKm.slice(0, 3);
+  })() : null;
+  const rec = nearPool ? recommend(nearPool, (w) => formatWindowIST(w)) : city ? recommend(ranked, (w) => formatWindowIST(w)) : data.recommendation;
+  const nearAll = nearPool ? nearPool.every((g) => distances!.get(g.id)! <= NEAR_KM) : false;
   const recGround = data.grounds.find((g) => g.id === rec.groundId);
   const sel = ranked.find((g) => g.id === selected) ?? null;
   const bandsNow = PM25_BANDS.map((b) => ({
@@ -113,9 +135,12 @@ export default function App() {
 
       <section className="board" id="pick" aria-live="polite" aria-labelledby="board-title">
         <div className="board-main">
-          <p className="board-lead">Best bet for practice{city ? ` in ${city}` : ''}</p>
+          <p className="board-lead">
+            Best bet for practice{nearPool ? (nearAll ? ` within ${NEAR_KM} km of you` : ' near you') : ''}{city ? ` in ${city}` : ''}
+          </p>
           <h1 className="board-ground" id="board-title">{recGround ? recGround.name : 'No clear pick yet'}</h1>
           {rec.window && <p className="board-when">{rec.headline.split(', ')[1]?.split(' (')[0]}</p>}
+          {distances && recGround && <p className="board-dist">📍 {kmText(distances.get(recGround.id)!)} from you, in a straight line</p>}
         </div>
         {recGround && (
           <div className="board-plates">
@@ -146,6 +171,21 @@ export default function App() {
       </section>
 
       <div className="filters" role="search" aria-label="Filter grounds">
+        <div className="near-row">
+          {near.status === 'on' ? (
+            <button type="button" className="chip-btn near-btn" aria-pressed="true" onClick={near.off}>
+              <span aria-hidden="true">📍</span> Nearest first <span className="near-off">Turn off</span>
+            </button>
+          ) : (
+            <button type="button" className="chip-btn near-btn" aria-pressed="false" onClick={near.ask} disabled={near.status === 'asking'}>
+              <span aria-hidden="true">📍</span> {near.status === 'asking' ? 'Finding you…' : 'Near me'}
+            </button>
+          )}
+          {near.status === 'denied' && <span className="near-note">Location is blocked for this site. Allow it in your browser's site settings to sort by distance.</span>}
+          {near.status === 'unavailable' && <span className="near-note">Couldn't get your location. Try again in a moment.</span>}
+          {near.status === 'on' && nearest != null && nearest > 60 && <span className="near-note">You seem to be outside Delhi NCR; distances are from where you are.</span>}
+          {near.status === 'on' && <span className="near-note near-private">Your location stays on this device.</span>}
+        </div>
         <label className="search">
           <span className="sr-only">Find a ground</span>
           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M13 13l4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -173,16 +213,16 @@ export default function App() {
         <p className="empty">No ground matches. Clear the search or pick another band to see grounds again.</p>
       ) : (
         <>
-          <HazeTimeline cityChoice={cityChoice} grounds={visible} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected}
+          <HazeTimeline cityChoice={cityChoice} grounds={shown} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected}
             hovered={hovered} onHover={setHovered} />
-          <Scorecard grounds={visible} selected={selected} onSelect={setSelected} hovered={hovered} onHover={setHovered} />
+          <Scorecard grounds={shown} distances={distances} selected={selected} onSelect={setSelected} hovered={hovered} onHover={setHovered} />
         </>
       )}
 
       <AccuracyPanel accuracy={data.accuracy} />
 
       <section className="split">
-        <MapSlot cityChoice={cityChoice} grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
+        <MapSlot cityChoice={cityChoice} you={near.here} grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
           hovered={hovered} onHover={setHovered} dimmed={dimmed} />
         <StationList stations={data.stations} grounds={ranked} selected={selected} />
       </section>

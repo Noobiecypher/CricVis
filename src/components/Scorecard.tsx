@@ -5,12 +5,15 @@ import type { GroundStatus } from '../../shared/types';
 import { ago, fmt } from '../format';
 import { RangeBar } from './RangeBar';
 import { GroundTravel } from './GroundTravel';
+import { kmText } from '../nearMe';
 
 const CONF_TEXT = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'None' } as const;
 
 /** Grounds ranked by the cautious (upper) estimate, scorecard style. */
-export const Scorecard = memo(function Scorecard({ grounds, selected, onSelect, hovered = null, onHover }: {
+export const Scorecard = memo(function Scorecard({ grounds, distances = null, selected, onSelect, hovered = null, onHover }: {
   grounds: GroundStatus[];
+  /** Set when "Near me" is on: the list is then nearest first, and each row says how far. */
+  distances?: Map<string, number> | null;
   selected: string | null;
   onSelect: (id: string) => void;
   hovered?: string | null;
@@ -20,7 +23,9 @@ export const Scorecard = memo(function Scorecard({ grounds, selected, onSelect, 
     <section className="scorecard" id="grounds" aria-labelledby="score-title">
       <div className="section-head">
         <h2 id="score-title">Grounds right now</h2>
-        <p>Ranked by the worst plausible reading, not the best guess, so a ground never climbs the table just because its only data is old or far away.</p>
+        {distances
+          ? <p>Nearest to you first. The number on each ground is still its air-quality rank: ranked by the worst plausible reading, so old or distant data never flatters a ground.</p>
+          : <p>Ranked by the worst plausible reading, not the best guess, so a ground never climbs the table just because its only data is old or far away.</p>}
       </div>
       <ol className="score-list">
         {grounds.map((g) => {
@@ -34,7 +39,7 @@ export const Scorecard = memo(function Scorecard({ grounds, selected, onSelect, 
                 <span className="score-rank">{g.rank}</span>
                 <span className="score-name">
                   <strong>{g.name}</strong>
-                  <span>{g.campus}</span>
+                  <span>{g.campus}{distances?.has(g.id) && <b className="score-km"> · 📍 {kmText(distances.get(g.id)!)} away</b>}</span>
                 </span>
                 <span className="score-value">
                   <strong style={{ color: band.color }}>{fmt(e.pm25)}{e.pm25 != null && <em className="score-aqi">AQI {aqiFromPm25(e.pm25)}</em>}</strong>

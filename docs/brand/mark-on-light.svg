@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Clear Air Window</title>
+  <defs>
+    <linearGradient id="caw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ccbff"/><stop offset="0.6" stop-color="#d6efff"/><stop offset="1" stop-color="#f4f1e4"/></linearGradient>
+    <radialGradient id="caw-ball" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#f2634b"/><stop offset="0.65" stop-color="#d3352a"/><stop offset="1" stop-color="#a3211b"/></radialGradient>
+    <clipPath id="caw-win"><path d="M29 99 V54 a31 31 0 0 1 62 0 V99 Z"/></clipPath>
+    <clipPath id="caw-bc"><circle cx="60" cy="60" r="17"/></clipPath>
+  </defs>
+  
+  <g clip-path="url(#caw-win)">
+    <rect width="120" height="120" fill="url(#caw-sky)"/>
+    <circle cx="60" cy="60" r="17" fill="url(#caw-ball)"/>
+    <g clip-path="url(#caw-bc)" stroke="#fff4e0" stroke-width="1.7" fill="none"><path d="M53.5 43 C 48.5 52.5, 48.5 67.5, 53.5 77"/><path d="M58.5 43 C 53.5 52.5, 53.5 67.5, 58.5 77"/></g>
+    <path d="M29 80 C 43 75, 77 85, 91 79 V99 H29 Z" fill="#2e7d4f"/>
+    <path d="M29 87 C 46 82, 74 91, 91 86 V99 H29 Z" fill="#246640"/>
+  </g>
+  <path d="M29 99 V54 a31 31 0 0 1 62 0 V99" fill="none" stroke="#0f1c18" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M21 99 H99" stroke="#0f1c18" stroke-width="6" stroke-linecap="round"/>
+</svg>

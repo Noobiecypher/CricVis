@@ -247,14 +247,18 @@ export const HazeTimeline = memo(function HazeTimeline({ grounds, groundId, sele
                 const h = m.hour;
                 const newDay = c === 0 || meta.get(times[c - 1])!.day !== m.day;
                 const sorted = typeof sort === 'object' && sort.hour === t;
+                // A day starting near the right edge gets its label hung leftwards, inside the grid;
+                // an hour label in the last column would be cut off, so it is left out.
+                const dayAtEnd = newDay && c >= times.length - 5;
+                const showHour = sorted || (h % 3 === 0 && c < times.length - 1);
                 return (
                   <th key={t} scope="col" aria-sort={sorted ? 'ascending' : undefined}
-                    style={{ zIndex: 3 + times.length - c }} /* labels overhang to the right: earlier columns paint on top */
-                    className={`haze-hour${newDay ? ' haze-day' : ''}${probe?.col === c ? ' is-col' : ''}${sorted ? ' is-sorted' : ''}`}>
+                    style={{ zIndex: dayAtEnd ? 4 + times.length : 3 + times.length - c }} /* labels overhang to the right: earlier columns paint on top */
+                    className={`haze-hour${newDay ? ' haze-day' : ''}${dayAtEnd ? ' is-end' : ''}${probe?.col === c ? ' is-col' : ''}${sorted ? ' is-sorted' : ''}`}>
                     {newDay ? <span className="haze-daylabel">{m.day}</span> : null}
                     <button type="button" className="haze-hour-btn" onClick={() => setSort({ hour: t })}
                       aria-label={`Rank grounds by air at ${m.spoken}`}>
-                      {h % 3 === 0 || sorted ? m.axis : ''}
+                      {showHour ? m.axis : ''}
                     </button>
                   </th>
                 );

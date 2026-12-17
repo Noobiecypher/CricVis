@@ -25,10 +25,8 @@ export function hourIST(iso: string): string {
   return TIME.format(new Date(iso)).replace(/\s/g, '').toLowerCase();
 }
 
-/** Short form for tight axis labels, e.g. "2:30p". */
-export function axisIST(iso: string): string {
-  return hourIST(iso).replace(/m$/, '');
-}
+/** Axis labels: the same "2:30pm" form as everywhere else on the site. */
+export const axisIST = hourIST;
 
 export function dayIST(iso: string): string {
   return DAY.format(new Date(iso));

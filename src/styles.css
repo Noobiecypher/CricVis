@@ -113,6 +113,7 @@ tr.is-selected .haze-ground-col { box-shadow: inset 4px 0 0 var(--turf); padding
 .haze-hour.is-col { color: var(--ink); }
 .haze-hour.is-sorted { color: var(--ink); font-weight: 700; }
 .haze-hour.is-sorted .haze-hour-btn { border-bottom-color: var(--board); }
+.haze-hour.is-end .haze-daylabel { left: auto; right: calc(100% + 5px); } /* ends just before the day line */
 .haze-day { border-left: 2px solid var(--board); padding-left: 3px; }
 .haze-daylabel { position: absolute; top: 0; left: 4px; z-index: 1; color: var(--ink); font-weight: 700; pointer-events: none; white-space: nowrap; }
 .haze-cell { height: 2rem; min-width: 1.4rem; background: var(--cell); border-radius: 2px; position: relative; cursor: pointer; transition: opacity 120ms, transform 100ms ease-out; }
@@ -310,7 +311,7 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
 @media (max-width: 600px) {
   /* Leave room for the hours: long names truncate (the full name is in each square's label and the card). */
   .haze-ground-col { max-width: 8.5rem; font-size: 0.82rem; }
-  .haze-ground-col .link-button { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .haze-ground-col .link-button { display: block; max-width: 7.75rem; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* Wide screens: the grid fits, so let its hour row stick under the nav while the page scrolls past. */

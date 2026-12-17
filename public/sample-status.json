@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T04:00:49.594Z",
-  "lastRunAt": "2026-12-17T04:00:49.594Z",
+  "generatedAt": "2026-12-17T04:05:08.915Z",
+  "lastRunAt": "2026-12-17T04:05:08.915Z",
   "grounds": [
     {
       "id": "du-north",
@@ -8,101 +8,101 @@
       "campus": "University of Delhi (North)",
       "lat": 28.6889,
       "lon": 77.2102,
-      "updatedAt": "2026-12-17T04:00:49.594Z",
+      "updatedAt": "2026-12-17T04:05:08.915Z",
       "estimate": {
-        "pm25": 173.7,
-        "low": 111.4,
-        "high": 236.1,
-        "confidence": 0.602,
+        "pm25": 174.4,
+        "low": 112.2,
+        "high": 236.6,
+        "confidence": 0.606,
         "confidenceLabel": "high",
         "confidenceReason": "Nearest useful station Ashok Vihar, Delhi - DPCC is 2.9 km away, reported 2.8 h ago.",
-        "evidence": 0.674,
-        "spread": 48.9,
+        "evidence": 0.679,
+        "spread": 48,
         "usedModel": true,
         "contributions": [
           {
             "stationId": "8917",
             "name": "Ashok Vihar, Delhi - DPCC",
             "distanceKm": 2.88,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 216,
-            "weight": 0.0909,
+            "weight": 0.0879,
             "distanceFactor": 0.326,
-            "freshnessFactor": 0.279
-          },
-          {
-            "stationId": "8475",
-            "name": "Sonia Vihar, Delhi - DPCC",
-            "distanceKm": 4.52,
-            "ageMinutes": 151,
-            "pm25": 178,
-            "weight": 0.0512,
-            "distanceFactor": 0.164,
-            "freshnessFactor": 0.313
-          },
-          {
-            "stationId": "8915",
-            "name": "Wazirpur, Delhi - DPCC",
-            "distanceKm": 4.53,
-            "ageMinutes": 151,
-            "pm25": 200,
-            "weight": 0.0511,
-            "distanceFactor": 0.163,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "8118",
             "name": "New Delhi",
             "distanceKm": 6.07,
-            "ageMinutes": 91,
-            "pm25": 193,
-            "weight": 0.0487,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0747,
             "distanceFactor": 0.098,
-            "freshnessFactor": 0.497
+            "freshnessFactor": 0.763
+          },
+          {
+            "stationId": "8475",
+            "name": "Sonia Vihar, Delhi - DPCC",
+            "distanceKm": 4.52,
+            "ageMinutes": 155,
+            "pm25": 178,
+            "weight": 0.0495,
+            "distanceFactor": 0.164,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8915",
+            "name": "Wazirpur, Delhi - DPCC",
+            "distanceKm": 4.53,
+            "ageMinutes": 155,
+            "pm25": 200,
+            "weight": 0.0494,
+            "distanceFactor": 0.163,
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "5541",
             "name": "Burari Crossing, New Delhi - IMD",
             "distanceKm": 4.18,
-            "ageMinutes": 181,
+            "ageMinutes": 185,
             "pm25": 89.8,
-            "weight": 0.0463,
+            "weight": 0.0448,
             "distanceFactor": 0.186,
-            "freshnessFactor": 0.248
+            "freshnessFactor": 0.24
           },
           {
             "stationId": "11603",
             "name": "Chandni Chowk, Delhi - IITM",
             "distanceKm": 3.94,
-            "ageMinutes": 196,
+            "ageMinutes": 200,
             "pm25": 168.4,
-            "weight": 0.0453,
+            "weight": 0.0438,
             "distanceFactor": 0.205,
-            "freshnessFactor": 0.221
+            "freshnessFactor": 0.214
           },
           {
             "stationId": "6358",
             "name": "Mandir Marg, New Delhi - DPCC",
             "distanceKm": 5.9,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 174,
-            "weight": 0.0287,
+            "weight": 0.0278,
             "distanceFactor": 0.103,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "8235",
             "name": "Jahangirpuri, Delhi - DPCC",
             "distanceKm": 6.22,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 163,
-            "weight": 0.0261,
+            "weight": 0.0252,
             "distanceFactor": 0.094,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           }
         ]
       },
-      "cautiousPm25": 236.1,
+      "cautiousPm25": 236.6,
       "category": "Very poor",
       "advice": "Move indoors or skip outdoor practice.",
       "modelNowPm25": 197.4,
@@ -118,17 +118,17 @@
         {
           "time": "2026-12-17T04:00:00.000Z",
           "modelPm25": 197.4,
-          "pm25": 173.7
+          "pm25": 174.4
         },
         {
           "time": "2026-12-17T05:00:00.000Z",
           "modelPm25": 171.4,
-          "pm25": 170.8
+          "pm25": 170.7
         },
         {
           "time": "2026-12-17T06:00:00.000Z",
           "modelPm25": 143.9,
-          "pm25": 163.7
+          "pm25": 163.6
         },
         {
           "time": "2026-12-17T07:00:00.000Z",
@@ -158,7 +158,7 @@
         {
           "time": "2026-12-17T12:00:00.000Z",
           "modelPm25": 71.7,
-          "pm25": 135.9
+          "pm25": 135.8
         },
         {
           "time": "2026-12-17T13:00:00.000Z",
@@ -307,7 +307,314 @@
         "avgPm25": 101.3,
         "category": "Poor"
       },
-      "rank": 4
+      "rank": 11
+    },
+    {
+      "id": "du-south",
+      "name": "DU South Campus Ground",
+      "campus": "University of Delhi (South), Dhaula Kuan",
+      "lat": 28.587,
+      "lon": 77.168,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 175.8,
+        "low": 112.7,
+        "high": 239,
+        "confidence": 0.602,
+        "confidenceLabel": "high",
+        "confidenceReason": "Nearest useful station R K Puram, Delhi - DPCC is 3.2 km away, reported 2.6 h ago.",
+        "evidence": 0.604,
+        "spread": 43.7,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "17",
+            "name": "R K Puram, Delhi - DPCC",
+            "distanceKm": 3.22,
+            "ageMinutes": 155,
+            "pm25": 197,
+            "weight": 0.0842,
+            "distanceFactor": 0.278,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 7.73,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0479,
+            "distanceFactor": 0.063,
+            "freshnessFactor": 0.763
+          },
+          {
+            "stationId": "11607",
+            "name": "Lodhi Road, Delhi - IITM",
+            "distanceKm": 5.24,
+            "ageMinutes": 170,
+            "pm25": 89.3,
+            "weight": 0.0343,
+            "distanceFactor": 0.127,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "5586",
+            "name": "Sirifort, Delhi - CPCB",
+            "distanceKm": 6.2,
+            "ageMinutes": 155,
+            "pm25": 189,
+            "weight": 0.0285,
+            "distanceFactor": 0.094,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "6356",
+            "name": "Pusa, Delhi - DPCC",
+            "distanceKm": 6.23,
+            "ageMinutes": 155,
+            "pm25": 157,
+            "weight": 0.0283,
+            "distanceFactor": 0.094,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5650",
+            "name": "IGI Airport (T3), Delhi - IMD",
+            "distanceKm": 5.58,
+            "ageMinutes": 185,
+            "pm25": 146.67,
+            "weight": 0.0274,
+            "distanceFactor": 0.114,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "10484",
+            "name": "Sri Aurobindo Marg, Delhi - DPCC",
+            "distanceKm": 6.56,
+            "ageMinutes": 155,
+            "pm25": 152,
+            "weight": 0.0258,
+            "distanceFactor": 0.085,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5634",
+            "name": "Lodhi Road, New Delhi - IMD",
+            "distanceKm": 5.82,
+            "ageMinutes": 185,
+            "pm25": 99.1,
+            "weight": 0.0254,
+            "distanceFactor": 0.106,
+            "freshnessFactor": 0.24
+          }
+        ]
+      },
+      "cautiousPm25": 239,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 235.6,
+      "calibration": {
+        "a": 2.0914,
+        "b": 0.6523,
+        "n": 46,
+        "r2": 0.543,
+        "method": "regression",
+        "stationName": "R K Puram, Delhi - DPCC"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 235.6,
+          "pm25": 175.8
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 201.2,
+          "pm25": 168.5
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 167.6,
+          "pm25": 158.2
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 123.4,
+          "pm25": 135.9
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 96.2,
+          "pm25": 120.3
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 79.9,
+          "pm25": 110.3
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 105.7
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 76.4,
+          "pm25": 113.3
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 91.5,
+          "pm25": 130.3
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 99.4,
+          "pm25": 140.3
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 100.4,
+          "pm25": 143.7
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 96.6,
+          "pm25": 142.2
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 91.3,
+          "pm25": 138.9
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 86.1,
+          "pm25": 135.3
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 130.4
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 126
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 72.4,
+          "pm25": 124.2
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 71.2,
+          "pm25": 123.7
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 70.3,
+          "pm25": 123.4
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 69.4,
+          "pm25": 123.1
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 123.5
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 126.7
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 77.1,
+          "pm25": 133.6
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 139.5
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 137.8
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 72.2,
+          "pm25": 129.2
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 59.5,
+          "pm25": 114.1
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 45.5,
+          "pm25": 96
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 37.3,
+          "pm25": 84.5
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 33.8,
+          "pm25": 79.4
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 79.8
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 38,
+          "pm25": 85.9
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 52.7,
+          "pm25": 106.5
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 69.8,
+          "pm25": 128
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 82.4,
+          "pm25": 142.8
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 94.1,
+          "pm25": 155.8
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 99.2,
+          "pm25": 161.4
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 79.6,
+        "category": "Moderate"
+      },
+      "rank": 13
     },
     {
       "id": "iit-delhi",
@@ -315,101 +622,101 @@
       "campus": "IIT Delhi, Hauz Khas",
       "lat": 28.5463,
       "lon": 77.1907,
-      "updatedAt": "2026-12-17T04:00:49.594Z",
+      "updatedAt": "2026-12-17T04:05:08.915Z",
       "estimate": {
-        "pm25": 175.5,
-        "low": 119.2,
-        "high": 231.8,
-        "confidence": 0.665,
+        "pm25": 175.9,
+        "low": 119.3,
+        "high": 232.5,
+        "confidence": 0.663,
         "confidenceLabel": "high",
-        "confidenceReason": "Nearest useful station Sri Aurobindo Marg, Delhi - DPCC is 1.7 km away, reported 2.5 h ago.",
-        "evidence": 0.837,
-        "spread": 37.3,
+        "confidenceReason": "Nearest useful station Sri Aurobindo Marg, Delhi - DPCC is 1.7 km away, reported 2.6 h ago.",
+        "evidence": 0.819,
+        "spread": 37.2,
         "usedModel": true,
         "contributions": [
           {
             "stationId": "10484",
             "name": "Sri Aurobindo Marg, Delhi - DPCC",
             "distanceKm": 1.66,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 152,
-            "weight": 0.185,
+            "weight": 0.1789,
             "distanceFactor": 0.591,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "17",
             "name": "R K Puram, Delhi - DPCC",
             "distanceKm": 1.92,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 197,
-            "weight": 0.1627,
+            "weight": 0.1574,
             "distanceFactor": 0.52,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "5586",
             "name": "Sirifort, Delhi - CPCB",
             "distanceKm": 2.51,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 189,
-            "weight": 0.1217,
+            "weight": 0.1177,
             "distanceFactor": 0.389,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "11607",
             "name": "Lodhi Road, Delhi - IITM",
             "distanceKm": 5.57,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 89.3,
-            "weight": 0.0319,
+            "weight": 0.0308,
             "distanceFactor": 0.114,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "6957",
             "name": "Jawaharlal Nehru Stadium, Delhi - DPCC",
             "distanceKm": 5.66,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 188,
-            "weight": 0.031,
+            "weight": 0.03,
             "distanceFactor": 0.111,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "8365",
             "name": "Nehru Nagar, Delhi - DPCC",
             "distanceKm": 6.32,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 211,
-            "weight": 0.0285,
+            "weight": 0.0276,
             "distanceFactor": 0.091,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 10.48,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0268,
+            "distanceFactor": 0.035,
+            "freshnessFactor": 0.763
           },
           {
             "stationId": "5634",
             "name": "Lodhi Road, New Delhi - IMD",
             "distanceKm": 6.2,
-            "ageMinutes": 181,
+            "ageMinutes": 185,
             "pm25": 99.1,
-            "weight": 0.0234,
+            "weight": 0.0227,
             "distanceFactor": 0.094,
-            "freshnessFactor": 0.248
-          },
-          {
-            "stationId": "8239",
-            "name": "Okhla Phase-2, Delhi - DPCC",
-            "distanceKm": 8.06,
-            "ageMinutes": 151,
-            "pm25": 183,
-            "weight": 0.0182,
-            "distanceFactor": 0.058,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.24
           }
         ]
       },
-      "cautiousPm25": 231.8,
+      "cautiousPm25": 232.5,
       "category": "Very poor",
       "advice": "Move indoors or skip outdoor practice.",
       "modelNowPm25": 235.6,
@@ -425,7 +732,7 @@
         {
           "time": "2026-12-17T04:00:00.000Z",
           "modelPm25": 235.6,
-          "pm25": 175.5
+          "pm25": 175.9
         },
         {
           "time": "2026-12-17T05:00:00.000Z",
@@ -614,7 +921,7 @@
         "avgPm25": 69.8,
         "category": "Moderate"
       },
-      "rank": 3
+      "rank": 10
     },
     {
       "id": "jnu",
@@ -622,101 +929,101 @@
       "campus": "Jawaharlal Nehru University",
       "lat": 28.5402,
       "lon": 77.1664,
-      "updatedAt": "2026-12-17T04:00:49.594Z",
+      "updatedAt": "2026-12-17T04:05:08.915Z",
       "estimate": {
-        "pm25": 176.7,
-        "low": 113.6,
-        "high": 239.9,
-        "confidence": 0.605,
+        "pm25": 177.2,
+        "low": 113.7,
+        "high": 240.8,
+        "confidence": 0.602,
         "confidenceLabel": "high",
-        "confidenceReason": "Nearest useful station Sri Aurobindo Marg, Delhi - DPCC is 2.5 km away, reported 2.5 h ago.",
-        "evidence": 0.552,
-        "spread": 37.8,
+        "confidenceReason": "Nearest useful station Sri Aurobindo Marg, Delhi - DPCC is 2.5 km away, reported 2.6 h ago.",
+        "evidence": 0.541,
+        "spread": 37.7,
         "usedModel": true,
         "contributions": [
           {
             "stationId": "10484",
             "name": "Sri Aurobindo Marg, Delhi - DPCC",
             "distanceKm": 2.52,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 152,
-            "weight": 0.1209,
+            "weight": 0.1169,
             "distanceFactor": 0.386,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "17",
             "name": "R K Puram, Delhi - DPCC",
             "distanceKm": 3.26,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 197,
-            "weight": 0.0858,
+            "weight": 0.0829,
             "distanceFactor": 0.274,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "5586",
             "name": "Sirifort, Delhi - CPCB",
             "distanceKm": 4.97,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 189,
-            "weight": 0.0436,
+            "weight": 0.0422,
             "distanceFactor": 0.139,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "5650",
             "name": "IGI Airport (T3), Delhi - IMD",
             "distanceKm": 5.35,
-            "ageMinutes": 181,
+            "ageMinutes": 185,
             "pm25": 146.67,
-            "weight": 0.0304,
+            "weight": 0.0294,
             "distanceFactor": 0.123,
-            "freshnessFactor": 0.248
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 12.04,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0205,
+            "distanceFactor": 0.027,
+            "freshnessFactor": 0.763
           },
           {
             "stationId": "11607",
             "name": "Lodhi Road, Delhi - IITM",
             "distanceKm": 7.6,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 89.3,
-            "weight": 0.0181,
+            "weight": 0.0175,
             "distanceFactor": 0.065,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "6957",
             "name": "Jawaharlal Nehru Stadium, Delhi - DPCC",
             "distanceKm": 7.95,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 188,
-            "weight": 0.0166,
+            "weight": 0.016,
             "distanceFactor": 0.059,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "8365",
             "name": "Nehru Nagar, Delhi - DPCC",
             "distanceKm": 8.77,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 211,
-            "weight": 0.0155,
+            "weight": 0.015,
             "distanceFactor": 0.049,
-            "freshnessFactor": 0.313
-          },
-          {
-            "stationId": "5570",
-            "name": "Aya Nagar, New Delhi - IMD",
-            "distanceKm": 8.08,
-            "ageMinutes": 181,
-            "pm25": 172.9,
-            "weight": 0.0143,
-            "distanceFactor": 0.058,
-            "freshnessFactor": 0.248
+            "freshnessFactor": 0.303
           }
         ]
       },
-      "cautiousPm25": 239.9,
+      "cautiousPm25": 240.8,
       "category": "Very poor",
       "advice": "Move indoors or skip outdoor practice.",
       "modelNowPm25": 235.6,
@@ -732,22 +1039,22 @@
         {
           "time": "2026-12-17T04:00:00.000Z",
           "modelPm25": 235.6,
-          "pm25": 176.7
+          "pm25": 177.2
         },
         {
           "time": "2026-12-17T05:00:00.000Z",
           "modelPm25": 201.2,
-          "pm25": 165.4
+          "pm25": 165.5
         },
         {
           "time": "2026-12-17T06:00:00.000Z",
           "modelPm25": 167.6,
-          "pm25": 152
+          "pm25": 152.1
         },
         {
           "time": "2026-12-17T07:00:00.000Z",
           "modelPm25": 123.4,
-          "pm25": 129.4
+          "pm25": 129.5
         },
         {
           "time": "2026-12-17T08:00:00.000Z",
@@ -757,7 +1064,7 @@
         {
           "time": "2026-12-17T09:00:00.000Z",
           "modelPm25": 79.9,
-          "pm25": 103.4
+          "pm25": 103.5
         },
         {
           "time": "2026-12-17T10:00:00.000Z",
@@ -921,7 +1228,7 @@
         "avgPm25": 69.8,
         "category": "Moderate"
       },
-      "rank": 5
+      "rank": 14
     },
     {
       "id": "jamia",
@@ -929,101 +1236,101 @@
       "campus": "Jamia Millia Islamia",
       "lat": 28.5622,
       "lon": 77.281,
-      "updatedAt": "2026-12-17T04:00:49.594Z",
+      "updatedAt": "2026-12-17T04:05:08.915Z",
       "estimate": {
-        "pm25": 158.6,
-        "low": 101.8,
-        "high": 215.4,
-        "confidence": 0.603,
+        "pm25": 159.4,
+        "low": 102.2,
+        "high": 216.6,
+        "confidence": 0.602,
         "confidenceLabel": "high",
-        "confidenceReason": "Nearest useful station CRRI Mathura Road, New Delhi - IMD is 1.4 km away, reported 3.0 h ago, and the reading is stale.",
-        "evidence": 0.769,
-        "spread": 50.1,
+        "confidenceReason": "Nearest useful station CRRI Mathura Road, New Delhi - IMD is 1.4 km away, reported 3.1 h ago, and the reading is stale.",
+        "evidence": 0.755,
+        "spread": 50,
         "usedModel": true,
         "contributions": [
           {
             "stationId": "5627",
             "name": "CRRI Mathura Road, New Delhi - IMD",
             "distanceKm": 1.42,
-            "ageMinutes": 181,
+            "ageMinutes": 185,
             "pm25": 117.41,
-            "weight": 0.165,
+            "weight": 0.1596,
             "distanceFactor": 0.664,
-            "freshnessFactor": 0.248
+            "freshnessFactor": 0.24
           },
           {
             "stationId": "8365",
             "name": "Nehru Nagar, Delhi - DPCC",
             "distanceKm": 3.04,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 211,
-            "weight": 0.0944,
+            "weight": 0.0913,
             "distanceFactor": 0.302,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "8239",
             "name": "Okhla Phase-2, Delhi - DPCC",
             "distanceKm": 3.62,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 183,
-            "weight": 0.0732,
+            "weight": 0.0708,
             "distanceFactor": 0.234,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "5598",
             "name": "Sector - 125, Noida, UP - UPPCB",
             "distanceKm": 4.55,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 50,
-            "weight": 0.0507,
+            "weight": 0.049,
             "distanceFactor": 0.162,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "6980",
             "name": "Sector-1, Noida - UPPCB",
             "distanceKm": 5,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 85,
-            "weight": 0.0431,
+            "weight": 0.0417,
             "distanceFactor": 0.138,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "6957",
             "name": "Jawaharlal Nehru Stadium, Delhi - DPCC",
             "distanceKm": 5.03,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 188,
-            "weight": 0.0381,
+            "weight": 0.0369,
             "distanceFactor": 0.137,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 9.87,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0301,
+            "distanceFactor": 0.039,
+            "freshnessFactor": 0.763
           },
           {
             "stationId": "5586",
             "name": "Sirifort, Delhi - CPCB",
             "distanceKm": 6.49,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 189,
-            "weight": 0.0272,
+            "weight": 0.0263,
             "distanceFactor": 0.087,
-            "freshnessFactor": 0.313
-          },
-          {
-            "stationId": "6960",
-            "name": "Patparganj, Delhi - DPCC",
-            "distanceKm": 6.87,
-            "ageMinutes": 151,
-            "pm25": 139,
-            "weight": 0.0244,
-            "distanceFactor": 0.078,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           }
         ]
       },
-      "cautiousPm25": 215.4,
+      "cautiousPm25": 216.6,
       "category": "Very poor",
       "advice": "Move indoors or skip outdoor practice.",
       "modelNowPm25": 235.6,
@@ -1039,47 +1346,47 @@
         {
           "time": "2026-12-17T04:00:00.000Z",
           "modelPm25": 235.6,
-          "pm25": 158.6
+          "pm25": 159.4
         },
         {
           "time": "2026-12-17T05:00:00.000Z",
           "modelPm25": 201.2,
-          "pm25": 148.8
+          "pm25": 149.1
         },
         {
           "time": "2026-12-17T06:00:00.000Z",
           "modelPm25": 167.6,
-          "pm25": 137
+          "pm25": 137.2
         },
         {
           "time": "2026-12-17T07:00:00.000Z",
           "modelPm25": 123.4,
-          "pm25": 116.7
+          "pm25": 116.9
         },
         {
           "time": "2026-12-17T08:00:00.000Z",
           "modelPm25": 96.2,
-          "pm25": 102.5
+          "pm25": 102.7
         },
         {
           "time": "2026-12-17T09:00:00.000Z",
           "modelPm25": 79.9,
-          "pm25": 93.4
+          "pm25": 93.5
         },
         {
           "time": "2026-12-17T10:00:00.000Z",
           "modelPm25": 71.5,
-          "pm25": 88.7
+          "pm25": 88.8
         },
         {
           "time": "2026-12-17T11:00:00.000Z",
           "modelPm25": 76.4,
-          "pm25": 93.6
+          "pm25": 93.7
         },
         {
           "time": "2026-12-17T12:00:00.000Z",
           "modelPm25": 91.5,
-          "pm25": 105.6
+          "pm25": 105.7
         },
         {
           "time": "2026-12-17T13:00:00.000Z",
@@ -1089,12 +1396,12 @@
         {
           "time": "2026-12-17T14:00:00.000Z",
           "modelPm25": 100.4,
-          "pm25": 113.9
+          "pm25": 114
         },
         {
           "time": "2026-12-17T15:00:00.000Z",
           "modelPm25": 96.6,
-          "pm25": 112.2
+          "pm25": 112.3
         },
         {
           "time": "2026-12-17T16:00:00.000Z",
@@ -1134,12 +1441,12 @@
         {
           "time": "2026-12-17T23:00:00.000Z",
           "modelPm25": 69.4,
-          "pm25": 95.7
+          "pm25": 95.8
         },
         {
           "time": "2026-12-18T00:00:00.000Z",
           "modelPm25": 69.2,
-          "pm25": 95.8
+          "pm25": 95.9
         },
         {
           "time": "2026-12-18T01:00:00.000Z",
@@ -1159,7 +1466,7 @@
         {
           "time": "2026-12-18T04:00:00.000Z",
           "modelPm25": 80.1,
-          "pm25": 105.5
+          "pm25": 105.6
         },
         {
           "time": "2026-12-18T05:00:00.000Z",
@@ -1174,7 +1481,7 @@
         {
           "time": "2026-12-18T07:00:00.000Z",
           "modelPm25": 45.5,
-          "pm25": 75.4
+          "pm25": 75.5
         },
         {
           "time": "2026-12-18T08:00:00.000Z",
@@ -1228,7 +1535,621 @@
         "avgPm25": 63.4,
         "category": "Moderate"
       },
-      "rank": 1
+      "rank": 5
+    },
+    {
+      "id": "jamia-hamdard",
+      "name": "Jamia Hamdard Ground",
+      "campus": "Jamia Hamdard, Tughlakabad",
+      "lat": 28.516,
+      "lon": 77.249,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 170.2,
+        "low": 108.3,
+        "high": 232.1,
+        "confidence": 0.594,
+        "confidenceLabel": "medium",
+        "confidenceReason": "Nearest useful station Dr. Karni Singh Shooting Range, Delhi - DPCC is 2.5 km away, reported 2.8 h ago.",
+        "evidence": 0.567,
+        "spread": 41.8,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "6934",
+            "name": "Dr. Karni Singh Shooting Range, Delhi - DPCC",
+            "distanceKm": 2.48,
+            "ageMinutes": 170,
+            "pm25": 141,
+            "weight": 0.1063,
+            "distanceFactor": 0.394,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8239",
+            "name": "Okhla Phase-2, Delhi - DPCC",
+            "distanceKm": 2.73,
+            "ageMinutes": 155,
+            "pm25": 183,
+            "weight": 0.1059,
+            "distanceFactor": 0.35,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5586",
+            "name": "Sirifort, Delhi - CPCB",
+            "distanceKm": 5.01,
+            "ageMinutes": 155,
+            "pm25": 189,
+            "weight": 0.0416,
+            "distanceFactor": 0.138,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5627",
+            "name": "CRRI Mathura Road, New Delhi - IMD",
+            "distanceKm": 4.59,
+            "ageMinutes": 185,
+            "pm25": 117.41,
+            "weight": 0.0383,
+            "distanceFactor": 0.159,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "8365",
+            "name": "Nehru Nagar, Delhi - DPCC",
+            "distanceKm": 5.77,
+            "ageMinutes": 155,
+            "pm25": 211,
+            "weight": 0.0325,
+            "distanceFactor": 0.107,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "10484",
+            "name": "Sri Aurobindo Marg, Delhi - DPCC",
+            "distanceKm": 6,
+            "ageMinutes": 155,
+            "pm25": 152,
+            "weight": 0.0303,
+            "distanceFactor": 0.1,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "6957",
+            "name": "Jawaharlal Nehru Stadium, Delhi - DPCC",
+            "distanceKm": 7.3,
+            "ageMinutes": 170,
+            "pm25": 188,
+            "weight": 0.0188,
+            "distanceFactor": 0.07,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "5598",
+            "name": "Sector - 125, Noida, UP - UPPCB",
+            "distanceKm": 7.92,
+            "ageMinutes": 155,
+            "pm25": 50,
+            "weight": 0.0182,
+            "distanceFactor": 0.06,
+            "freshnessFactor": 0.303
+          }
+        ]
+      },
+      "cautiousPm25": 232.1,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 235.6,
+      "calibration": {
+        "a": 2.3732,
+        "b": 0.5614,
+        "n": 46,
+        "r2": 0.57,
+        "method": "regression",
+        "stationName": "Dr. Karni Singh Shooting Range, Delhi - DPCC"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 235.6,
+          "pm25": 170.2
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 201.2,
+          "pm25": 161.3
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 167.6,
+          "pm25": 150.4
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 123.4,
+          "pm25": 130.3
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 96.2,
+          "pm25": 116.2
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 79.9,
+          "pm25": 107
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 102.4
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 76.4,
+          "pm25": 108
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 91.5,
+          "pm25": 121.3
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 99.4,
+          "pm25": 128.7
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 100.4,
+          "pm25": 130.8
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 96.6,
+          "pm25": 129.3
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 91.3,
+          "pm25": 126.4
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 86.1,
+          "pm25": 123.2
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 119.1
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 115.5
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 72.4,
+          "pm25": 113.8
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 71.2,
+          "pm25": 113.3
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 70.3,
+          "pm25": 113
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 69.4,
+          "pm25": 112.6
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 112.8
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 115.2
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 77.1,
+          "pm25": 120.5
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 125
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 123.6
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 72.2,
+          "pm25": 116.8
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 59.5,
+          "pm25": 105
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 45.5,
+          "pm25": 90.4
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 37.3,
+          "pm25": 81
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 33.8,
+          "pm25": 76.7
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 77.1
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 38,
+          "pm25": 82.1
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 52.7,
+          "pm25": 98.7
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 69.8,
+          "pm25": 115.7
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 82.4,
+          "pm25": 127.1
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 94.1,
+          "pm25": 137
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 99.2,
+          "pm25": 141.2
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 76.9,
+        "category": "Moderate"
+      },
+      "rank": 9
+    },
+    {
+      "id": "iiit-delhi",
+      "name": "IIIT Delhi Ground",
+      "campus": "IIIT Delhi, Okhla Phase III",
+      "lat": 28.5459,
+      "lon": 77.2732,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 160.5,
+        "low": 105.8,
+        "high": 215.2,
+        "confidence": 0.632,
+        "confidenceLabel": "high",
+        "confidenceReason": "Nearest useful station CRRI Mathura Road, New Delhi - IMD is 0.6 km away, reported 3.1 h ago, and the reading is stale.",
+        "evidence": 0.875,
+        "spread": 46.2,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "5627",
+            "name": "CRRI Mathura Road, New Delhi - IMD",
+            "distanceKm": 0.59,
+            "ageMinutes": 185,
+            "pm25": 117.41,
+            "weight": 0.221,
+            "distanceFactor": 0.92,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "8239",
+            "name": "Okhla Phase-2, Delhi - DPCC",
+            "distanceKm": 1.69,
+            "ageMinutes": 155,
+            "pm25": 183,
+            "weight": 0.1765,
+            "distanceFactor": 0.583,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8365",
+            "name": "Nehru Nagar, Delhi - DPCC",
+            "distanceKm": 3.3,
+            "ageMinutes": 155,
+            "pm25": 211,
+            "weight": 0.0813,
+            "distanceFactor": 0.269,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5598",
+            "name": "Sector - 125, Noida, UP - UPPCB",
+            "distanceKm": 4.88,
+            "ageMinutes": 155,
+            "pm25": 50,
+            "weight": 0.0436,
+            "distanceFactor": 0.144,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5586",
+            "name": "Sirifort, Delhi - CPCB",
+            "distanceKm": 5.62,
+            "ageMinutes": 155,
+            "pm25": 189,
+            "weight": 0.0341,
+            "distanceFactor": 0.113,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "6934",
+            "name": "Dr. Karni Singh Shooting Range, Delhi - DPCC",
+            "distanceKm": 5.33,
+            "ageMinutes": 170,
+            "pm25": 141,
+            "weight": 0.0333,
+            "distanceFactor": 0.124,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "6957",
+            "name": "Jawaharlal Nehru Stadium, Delhi - DPCC",
+            "distanceKm": 5.42,
+            "ageMinutes": 170,
+            "pm25": 188,
+            "weight": 0.0323,
+            "distanceFactor": 0.12,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "6980",
+            "name": "Sector-1, Noida - UPPCB",
+            "distanceKm": 6.78,
+            "ageMinutes": 155,
+            "pm25": 85,
+            "weight": 0.0243,
+            "distanceFactor": 0.08,
+            "freshnessFactor": 0.303
+          }
+        ]
+      },
+      "cautiousPm25": 215.2,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 235.6,
+      "calibration": {
+        "a": 2.0394,
+        "b": 0.6009,
+        "n": 46,
+        "r2": 0.583,
+        "method": "regression",
+        "stationName": "CRRI Mathura Road, New Delhi - IMD"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 235.6,
+          "pm25": 160.5
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 201.2,
+          "pm25": 150
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 167.6,
+          "pm25": 137.9
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 123.4,
+          "pm25": 117.4
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 96.2,
+          "pm25": 103.1
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 79.9,
+          "pm25": 93.8
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 89.1
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 76.4,
+          "pm25": 93.9
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 91.5,
+          "pm25": 105.9
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 99.4,
+          "pm25": 112.5
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 100.4,
+          "pm25": 114.2
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 96.6,
+          "pm25": 112.5
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 91.3,
+          "pm25": 109.5
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 86.1,
+          "pm25": 106.4
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 102.4
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 98.9
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 72.4,
+          "pm25": 97.3
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 71.2,
+          "pm25": 96.7
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 70.3,
+          "pm25": 96.3
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 69.4,
+          "pm25": 95.8
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 95.9
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 98.1
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 77.1,
+          "pm25": 102.8
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 106.9
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 105.6
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 72.2,
+          "pm25": 99.4
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 59.5,
+          "pm25": 88.6
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 45.5,
+          "pm25": 75.5
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 37.3,
+          "pm25": 67
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 33.8,
+          "pm25": 63.3
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 63.5
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 38,
+          "pm25": 68
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 52.7,
+          "pm25": 82.8
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 69.8,
+          "pm25": 98.1
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 82.4,
+          "pm25": 108.4
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 94.1,
+          "pm25": 117.5
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 99.2,
+          "pm25": 121.3
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 63.4,
+        "category": "Moderate"
+      },
+      "rank": 4
     },
     {
       "id": "dtu",
@@ -1236,101 +2157,101 @@
       "campus": "Delhi Technological University, Rohini",
       "lat": 28.7501,
       "lon": 77.1161,
-      "updatedAt": "2026-12-17T04:00:49.594Z",
+      "updatedAt": "2026-12-17T04:05:08.915Z",
       "estimate": {
-        "pm25": 167.2,
-        "low": 107.8,
-        "high": 226.6,
-        "confidence": 0.608,
+        "pm25": 167.5,
+        "low": 107.7,
+        "high": 227.3,
+        "confidence": 0.605,
         "confidenceLabel": "high",
         "confidenceReason": "Nearest useful station DTU, New Delhi - CPCB is 0.5 km away, reported 2.8 h ago.",
-        "evidence": 0.683,
-        "spread": 45.6,
+        "evidence": 0.665,
+        "spread": 45.5,
         "usedModel": true,
         "contributions": [
           {
             "stationId": "5626",
             "name": "DTU, New Delhi - CPCB",
             "distanceKm": 0.47,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 130,
-            "weight": 0.2641,
+            "weight": 0.2555,
             "distanceFactor": 0.947,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "10831",
             "name": "Rohini, Delhi - DPCC",
             "distanceKm": 1.99,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 212,
-            "weight": 0.1573,
+            "weight": 0.1522,
             "distanceFactor": 0.503,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "8235",
             "name": "Jahangirpuri, Delhi - DPCC",
             "distanceKm": 5.65,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 163,
-            "weight": 0.031,
+            "weight": 0.03,
             "distanceFactor": 0.111,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "8915",
             "name": "Wazirpur, Delhi - DPCC",
             "distanceKm": 7.38,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 200,
-            "weight": 0.0214,
+            "weight": 0.0207,
             "distanceFactor": 0.068,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "8472",
             "name": "Bawana, Delhi - DPCC",
             "distanceKm": 6.97,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 139,
-            "weight": 0.0212,
+            "weight": 0.0205,
             "distanceFactor": 0.076,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "10485",
             "name": "Narela, Delhi - DPCC",
             "distanceKm": 8.2,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 141,
-            "weight": 0.0176,
+            "weight": 0.017,
             "distanceFactor": 0.056,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "10486",
             "name": "Mundka, Delhi - DPCC",
             "distanceKm": 8.23,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 174,
-            "weight": 0.0174,
+            "weight": 0.0169,
             "distanceFactor": 0.056,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "50",
             "name": "Punjabi Bagh, Delhi - DPCC",
             "distanceKm": 8.58,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 312,
-            "weight": 0.0161,
+            "weight": 0.0156,
             "distanceFactor": 0.052,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           }
         ]
       },
-      "cautiousPm25": 226.6,
+      "cautiousPm25": 227.3,
       "category": "Very poor",
       "advice": "Move indoors or skip outdoor practice.",
       "modelNowPm25": 197.4,
@@ -1346,52 +2267,52 @@
         {
           "time": "2026-12-17T04:00:00.000Z",
           "modelPm25": 197.4,
-          "pm25": 167.2
+          "pm25": 167.5
         },
         {
           "time": "2026-12-17T05:00:00.000Z",
           "modelPm25": 171.4,
-          "pm25": 162.9
+          "pm25": 162.6
         },
         {
           "time": "2026-12-17T06:00:00.000Z",
           "modelPm25": 143.9,
-          "pm25": 154.6
+          "pm25": 154.4
         },
         {
           "time": "2026-12-17T07:00:00.000Z",
           "modelPm25": 105.7,
-          "pm25": 135.2
+          "pm25": 135
         },
         {
           "time": "2026-12-17T08:00:00.000Z",
           "modelPm25": 82,
-          "pm25": 121.2
+          "pm25": 121.1
         },
         {
           "time": "2026-12-17T09:00:00.000Z",
           "modelPm25": 66.4,
-          "pm25": 110.8
+          "pm25": 110.7
         },
         {
           "time": "2026-12-17T10:00:00.000Z",
           "modelPm25": 57.4,
-          "pm25": 104.7
+          "pm25": 104.6
         },
         {
           "time": "2026-12-17T11:00:00.000Z",
           "modelPm25": 60.3,
-          "pm25": 110.1
+          "pm25": 110
         },
         {
           "time": "2026-12-17T12:00:00.000Z",
           "modelPm25": 71.7,
-          "pm25": 123.7
+          "pm25": 123.6
         },
         {
           "time": "2026-12-17T13:00:00.000Z",
           "modelPm25": 77.3,
-          "pm25": 131.3
+          "pm25": 131.2
         },
         {
           "time": "2026-12-17T14:00:00.000Z",
@@ -1401,17 +2322,17 @@
         {
           "time": "2026-12-17T15:00:00.000Z",
           "modelPm25": 75,
-          "pm25": 132.7
+          "pm25": 132.6
         },
         {
           "time": "2026-12-17T16:00:00.000Z",
           "modelPm25": 73.3,
-          "pm25": 132.5
+          "pm25": 132.4
         },
         {
           "time": "2026-12-17T17:00:00.000Z",
           "modelPm25": 72.6,
-          "pm25": 133.1
+          "pm25": 133
         },
         {
           "time": "2026-12-17T18:00:00.000Z",
@@ -1436,7 +2357,7 @@
         {
           "time": "2026-12-17T22:00:00.000Z",
           "modelPm25": 65,
-          "pm25": 129.6
+          "pm25": 129.5
         },
         {
           "time": "2026-12-17T23:00:00.000Z",
@@ -1451,7 +2372,7 @@
         {
           "time": "2026-12-18T01:00:00.000Z",
           "modelPm25": 64.5,
-          "pm25": 130.7
+          "pm25": 130.6
         },
         {
           "time": "2026-12-18T02:00:00.000Z",
@@ -1481,12 +2402,12 @@
         {
           "time": "2026-12-18T07:00:00.000Z",
           "modelPm25": 41.9,
-          "pm25": 104.1
+          "pm25": 104
         },
         {
           "time": "2026-12-18T08:00:00.000Z",
           "modelPm25": 34,
-          "pm25": 92.7
+          "pm25": 92.6
         },
         {
           "time": "2026-12-18T09:00:00.000Z",
@@ -1535,6 +2456,620 @@
         "avgPm25": 88.6,
         "category": "Moderate"
       },
+      "rank": 8
+    },
+    {
+      "id": "mait",
+      "name": "MAIT Ground",
+      "campus": "Maharaja Agrasen Institute of Technology, Rohini",
+      "lat": 28.7196,
+      "lon": 77.0661,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 178,
+        "low": 100.8,
+        "high": 255.2,
+        "confidence": 0.477,
+        "confidenceLabel": "medium",
+        "confidenceReason": "Nearest useful station Mundka, Delhi - DPCC is 4.0 km away, reported 2.6 h ago, which is far for a ground-level reading.",
+        "evidence": 0.312,
+        "spread": 49.4,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "10486",
+            "name": "Mundka, Delhi - DPCC",
+            "distanceKm": 4.02,
+            "ageMinutes": 155,
+            "pm25": 174,
+            "weight": 0.0602,
+            "distanceFactor": 0.199,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "10831",
+            "name": "Rohini, Delhi - DPCC",
+            "distanceKm": 5.44,
+            "ageMinutes": 155,
+            "pm25": 212,
+            "weight": 0.036,
+            "distanceFactor": 0.119,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5626",
+            "name": "DTU, New Delhi - CPCB",
+            "distanceKm": 5.55,
+            "ageMinutes": 170,
+            "pm25": 130,
+            "weight": 0.031,
+            "distanceFactor": 0.115,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8472",
+            "name": "Bawana, Delhi - DPCC",
+            "distanceKm": 6.46,
+            "ageMinutes": 170,
+            "pm25": 139,
+            "weight": 0.0236,
+            "distanceFactor": 0.087,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "50",
+            "name": "Punjabi Bagh, Delhi - DPCC",
+            "distanceKm": 8.11,
+            "ageMinutes": 155,
+            "pm25": 312,
+            "weight": 0.0174,
+            "distanceFactor": 0.057,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8915",
+            "name": "Wazirpur, Delhi - DPCC",
+            "distanceKm": 9.94,
+            "ageMinutes": 155,
+            "pm25": 200,
+            "weight": 0.0118,
+            "distanceFactor": 0.039,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8235",
+            "name": "Jahangirpuri, Delhi - DPCC",
+            "distanceKm": 10.3,
+            "ageMinutes": 170,
+            "pm25": 163,
+            "weight": 0.0098,
+            "distanceFactor": 0.036,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 18.04,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0093,
+            "distanceFactor": 0.012,
+            "freshnessFactor": 0.763
+          }
+        ]
+      },
+      "cautiousPm25": 255.2,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 197.4,
+      "calibration": {
+        "a": 2.1919,
+        "b": 0.6516,
+        "n": 46,
+        "r2": 0.626,
+        "method": "regression",
+        "stationName": "Mundka, Delhi - DPCC"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 197.4,
+          "pm25": 178
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 171.4,
+          "pm25": 171.7
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 143.9,
+          "pm25": 161.4
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 105.7,
+          "pm25": 137.9
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 121.4
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 109.3
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 57.4,
+          "pm25": 102.2
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 60.3,
+          "pm25": 108.2
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 71.7,
+          "pm25": 123.7
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 77.3,
+          "pm25": 132.3
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 76.8,
+          "pm25": 133.9
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 133.8
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 73.3,
+          "pm25": 133.4
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 134.1
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 133.2
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 68.7,
+          "pm25": 131.7
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 67.5,
+          "pm25": 131.2
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 130.7
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 65,
+          "pm25": 129.6
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 63.6,
+          "pm25": 128.5
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 62.9,
+          "pm25": 128.2
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 64.5,
+          "pm25": 130.8
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 137.5
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 140
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 70.5,
+          "pm25": 140
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 63.8,
+          "pm25": 131.5
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 53.9,
+          "pm25": 118.1
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 41.9,
+          "pm25": 100.4
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 87.8
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 31.2,
+          "pm25": 83.2
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 31.4,
+          "pm25": 83.6
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 35.2,
+          "pm25": 90.2
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 47.4,
+          "pm25": 109.6
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 61.5,
+          "pm25": 130
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 145
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 84.5,
+          "pm25": 160.2
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 93.6,
+          "pm25": 171.4
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 83.4,
+        "category": "Moderate"
+      },
+      "rank": 16
+    },
+    {
+      "id": "nsut",
+      "name": "NSUT Ground",
+      "campus": "Netaji Subhas University of Technology, Dwarka",
+      "lat": 28.609,
+      "lon": 77.038,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 144.1,
+        "low": 84.6,
+        "high": 203.6,
+        "confidence": 0.512,
+        "confidenceLabel": "medium",
+        "confidenceReason": "Nearest useful station NSIT Dwarka, Delhi - CPCB is 0.5 km away, reported 2.8 h ago.",
+        "evidence": 0.447,
+        "spread": 50.3,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "5622",
+            "name": "NSIT Dwarka, Delhi - CPCB",
+            "distanceKm": 0.53,
+            "ageMinutes": 170,
+            "pm25": 93.6,
+            "weight": 0.2518,
+            "distanceFactor": 0.934,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "6931",
+            "name": "Dwarka-Sector 8, Delhi - DPCC",
+            "distanceKm": 5.37,
+            "ageMinutes": 170,
+            "pm25": 212,
+            "weight": 0.0329,
+            "distanceFactor": 0.122,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "10486",
+            "name": "Mundka, Delhi - DPCC",
+            "distanceKm": 9.22,
+            "ageMinutes": 155,
+            "pm25": 174,
+            "weight": 0.0136,
+            "distanceFactor": 0.045,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5650",
+            "name": "IGI Airport (T3), Delhi - IMD",
+            "distanceKm": 9.35,
+            "ageMinutes": 185,
+            "pm25": 146.67,
+            "weight": 0.0105,
+            "distanceFactor": 0.044,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "10488",
+            "name": "Najafgarh, Delhi - DPCC",
+            "distanceKm": 11.06,
+            "ageMinutes": 155,
+            "pm25": 156,
+            "weight": 0.0096,
+            "distanceFactor": 0.032,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "6356",
+            "name": "Pusa, Delhi - DPCC",
+            "distanceKm": 11.1,
+            "ageMinutes": 155,
+            "pm25": 157,
+            "weight": 0.0095,
+            "distanceFactor": 0.031,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 18.44,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0089,
+            "distanceFactor": 0.012,
+            "freshnessFactor": 0.763
+          },
+          {
+            "stationId": "50",
+            "name": "Punjabi Bagh, Delhi - DPCC",
+            "distanceKm": 11.61,
+            "ageMinutes": 155,
+            "pm25": 312,
+            "weight": 0.0087,
+            "distanceFactor": 0.029,
+            "freshnessFactor": 0.303
+          }
+        ]
+      },
+      "cautiousPm25": 203.6,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 197.4,
+      "calibration": {
+        "a": 3.2017,
+        "b": 0.2,
+        "n": 41,
+        "r2": 0.103,
+        "method": "regression",
+        "stationName": "NSIT Dwarka, Delhi - CPCB"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 197.4,
+          "pm25": 144.1
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 171.4,
+          "pm25": 132.9
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 143.9,
+          "pm25": 121.6
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 105.7,
+          "pm25": 108.7
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 98.5
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 90.3
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 57.4,
+          "pm25": 84.2
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 60.3,
+          "pm25": 81.8
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 71.7,
+          "pm25": 81.8
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 77.3,
+          "pm25": 80.4
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 76.8,
+          "pm25": 77.9
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 75.4
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 73.3,
+          "pm25": 73.2
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 71.4
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 69.6
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 68.7,
+          "pm25": 67.9
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 67.5,
+          "pm25": 66.5
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 65.2
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 65,
+          "pm25": 64.1
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 63.6,
+          "pm25": 63
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 62.9,
+          "pm25": 62.1
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 64.5,
+          "pm25": 61.8
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 62.1
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 61.8
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 70.5,
+          "pm25": 61.3
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 63.8,
+          "pm25": 59.7
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 53.9,
+          "pm25": 57.4
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 41.9,
+          "pm25": 54.3
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 51.8
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 31.2,
+          "pm25": 50.7
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 31.4,
+          "pm25": 50.6
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 35.2,
+          "pm25": 51.6
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 47.4,
+          "pm25": 54.5
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 61.5,
+          "pm25": 57.3
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 59.1
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 84.5,
+          "pm25": 60.8
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 93.6,
+          "pm25": 61.9
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 50.7,
+        "category": "Satisfactory"
+      },
       "rank": 2
     },
     {
@@ -1543,15 +3078,15 @@
       "campus": "GGSIPU, Dwarka Sector 16C",
       "lat": 28.5942,
       "lon": 77.0193,
-      "updatedAt": "2026-12-17T04:00:49.594Z",
+      "updatedAt": "2026-12-17T04:05:08.915Z",
       "estimate": {
-        "pm25": 167,
-        "low": 92.1,
-        "high": 241.9,
-        "confidence": 0.452,
+        "pm25": 167.8,
+        "low": 92.2,
+        "high": 243.5,
+        "confidence": 0.449,
         "confidenceLabel": "medium",
         "confidenceReason": "Nearest useful station NSIT Dwarka, Delhi - CPCB is 2.1 km away, reported 2.8 h ago.",
-        "evidence": 0.291,
+        "evidence": 0.285,
         "spread": 51.9,
         "usedModel": true,
         "contributions": [
@@ -1559,85 +3094,85 @@
             "stationId": "5622",
             "name": "NSIT Dwarka, Delhi - CPCB",
             "distanceKm": 2.1,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 93.6,
-            "weight": 0.1326,
+            "weight": 0.1282,
             "distanceFactor": 0.475,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "6931",
             "name": "Dwarka-Sector 8, Delhi - DPCC",
             "distanceKm": 5.75,
-            "ageMinutes": 166,
+            "ageMinutes": 170,
             "pm25": 212,
-            "weight": 0.0301,
+            "weight": 0.0291,
             "distanceFactor": 0.108,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.27
           },
           {
             "stationId": "10488",
             "name": "Najafgarh, Delhi - DPCC",
             "distanceKm": 8.77,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 156,
-            "weight": 0.0155,
+            "weight": 0.015,
             "distanceFactor": 0.049,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "10486",
             "name": "Mundka, Delhi - DPCC",
             "distanceKm": 11.51,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 174,
-            "weight": 0.0092,
+            "weight": 0.0089,
             "distanceFactor": 0.029,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "5650",
             "name": "IGI Airport (T3), Delhi - IMD",
             "distanceKm": 10.25,
-            "ageMinutes": 181,
+            "ageMinutes": 185,
             "pm25": 146.67,
-            "weight": 0.0091,
+            "weight": 0.0088,
             "distanceFactor": 0.037,
-            "freshnessFactor": 0.248
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 20.55,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0072,
+            "distanceFactor": 0.009,
+            "freshnessFactor": 0.763
           },
           {
             "stationId": "6356",
             "name": "Pusa, Delhi - DPCC",
             "distanceKm": 13.38,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 157,
-            "weight": 0.0068,
+            "weight": 0.0066,
             "distanceFactor": 0.022,
-            "freshnessFactor": 0.313
+            "freshnessFactor": 0.303
           },
           {
             "stationId": "50",
             "name": "Punjabi Bagh, Delhi - DPCC",
             "distanceKm": 14.06,
-            "ageMinutes": 151,
+            "ageMinutes": 155,
             "pm25": 312,
-            "weight": 0.0062,
+            "weight": 0.006,
             "distanceFactor": 0.02,
-            "freshnessFactor": 0.313
-          },
-          {
-            "stationId": "5630",
-            "name": "Shadipur, Delhi - CPCB",
-            "distanceKm": 14.02,
-            "ageMinutes": 166,
-            "pm25": 119.9,
-            "weight": 0.0056,
-            "distanceFactor": 0.02,
-            "freshnessFactor": 0.279
+            "freshnessFactor": 0.303
           }
         ]
       },
-      "cautiousPm25": 241.9,
+      "cautiousPm25": 243.5,
       "category": "Very poor",
       "advice": "Move indoors or skip outdoor practice.",
       "modelNowPm25": 235.6,
@@ -1653,127 +3188,127 @@
         {
           "time": "2026-12-17T04:00:00.000Z",
           "modelPm25": 235.6,
-          "pm25": 167
+          "pm25": 167.8
         },
         {
           "time": "2026-12-17T05:00:00.000Z",
           "modelPm25": 201.2,
-          "pm25": 152
+          "pm25": 153.4
         },
         {
           "time": "2026-12-17T06:00:00.000Z",
           "modelPm25": 167.6,
-          "pm25": 138
+          "pm25": 139.2
         },
         {
           "time": "2026-12-17T07:00:00.000Z",
           "modelPm25": 123.4,
-          "pm25": 122.6
+          "pm25": 123.6
         },
         {
           "time": "2026-12-17T08:00:00.000Z",
           "modelPm25": 96.2,
-          "pm25": 110.6
+          "pm25": 111.4
         },
         {
           "time": "2026-12-17T09:00:00.000Z",
           "modelPm25": 79.9,
-          "pm25": 101.3
+          "pm25": 102
         },
         {
           "time": "2026-12-17T10:00:00.000Z",
           "modelPm25": 71.5,
-          "pm25": 94.5
+          "pm25": 95.2
         },
         {
           "time": "2026-12-17T11:00:00.000Z",
           "modelPm25": 76.4,
-          "pm25": 91.7
+          "pm25": 92.3
         },
         {
           "time": "2026-12-17T12:00:00.000Z",
           "modelPm25": 91.5,
-          "pm25": 91.3
+          "pm25": 91.8
         },
         {
           "time": "2026-12-17T13:00:00.000Z",
           "modelPm25": 99.4,
-          "pm25": 89.4
+          "pm25": 89.8
         },
         {
           "time": "2026-12-17T14:00:00.000Z",
           "modelPm25": 100.4,
-          "pm25": 86.5
+          "pm25": 86.9
         },
         {
           "time": "2026-12-17T15:00:00.000Z",
           "modelPm25": 96.6,
-          "pm25": 83.1
+          "pm25": 83.5
         },
         {
           "time": "2026-12-17T16:00:00.000Z",
           "modelPm25": 91.3,
-          "pm25": 79.8
+          "pm25": 80.1
         },
         {
           "time": "2026-12-17T17:00:00.000Z",
           "modelPm25": 86.1,
-          "pm25": 76.8
+          "pm25": 77
         },
         {
           "time": "2026-12-17T18:00:00.000Z",
           "modelPm25": 80.1,
-          "pm25": 73.8
+          "pm25": 74.1
         },
         {
           "time": "2026-12-17T19:00:00.000Z",
           "modelPm25": 75,
-          "pm25": 71.2
+          "pm25": 71.4
         },
         {
           "time": "2026-12-17T20:00:00.000Z",
           "modelPm25": 72.4,
-          "pm25": 69.3
+          "pm25": 69.5
         },
         {
           "time": "2026-12-17T21:00:00.000Z",
           "modelPm25": 71.2,
-          "pm25": 67.8
+          "pm25": 68
         },
         {
           "time": "2026-12-17T22:00:00.000Z",
           "modelPm25": 70.3,
-          "pm25": 66.5
+          "pm25": 66.6
         },
         {
           "time": "2026-12-17T23:00:00.000Z",
           "modelPm25": 69.4,
-          "pm25": 65.3
+          "pm25": 65.4
         },
         {
           "time": "2026-12-18T00:00:00.000Z",
           "modelPm25": 69.2,
-          "pm25": 64.4
+          "pm25": 64.5
         },
         {
           "time": "2026-12-18T01:00:00.000Z",
           "modelPm25": 71.5,
-          "pm25": 64
+          "pm25": 64.1
         },
         {
           "time": "2026-12-18T02:00:00.000Z",
           "modelPm25": 77.1,
-          "pm25": 64.2
+          "pm25": 64.3
         },
         {
           "time": "2026-12-18T03:00:00.000Z",
           "modelPm25": 82,
-          "pm25": 64.4
+          "pm25": 64.5
         },
         {
           "time": "2026-12-18T04:00:00.000Z",
           "modelPm25": 80.1,
-          "pm25": 63.5
+          "pm25": 63.6
         },
         {
           "time": "2026-12-18T05:00:00.000Z",
@@ -1783,12 +3318,12 @@
         {
           "time": "2026-12-18T06:00:00.000Z",
           "modelPm25": 59.5,
-          "pm25": 58.9
+          "pm25": 59
         },
         {
           "time": "2026-12-18T07:00:00.000Z",
           "modelPm25": 45.5,
-          "pm25": 55.4
+          "pm25": 55.5
         },
         {
           "time": "2026-12-18T08:00:00.000Z",
@@ -1813,7 +3348,7 @@
         {
           "time": "2026-12-18T12:00:00.000Z",
           "modelPm25": 52.7,
-          "pm25": 55.7
+          "pm25": 55.8
         },
         {
           "time": "2026-12-18T13:00:00.000Z",
@@ -1828,12 +3363,12 @@
         {
           "time": "2026-12-18T15:00:00.000Z",
           "modelPm25": 94.1,
-          "pm25": 62
+          "pm25": 62.1
         },
         {
           "time": "2026-12-18T16:00:00.000Z",
           "modelPm25": 99.2,
-          "pm25": 62.5
+          "pm25": 62.6
         }
       ],
       "bestWindow": {
@@ -1842,7 +3377,1542 @@
         "avgPm25": 51.6,
         "category": "Satisfactory"
       },
+      "rank": 15
+    },
+    {
+      "id": "nit-delhi",
+      "name": "NIT Delhi Ground",
+      "campus": "NIT Delhi, Narela",
+      "lat": 28.818,
+      "lon": 77.1,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 154.9,
+        "low": 96.6,
+        "high": 213.3,
+        "confidence": 0.572,
+        "confidenceLabel": "medium",
+        "confidenceReason": "Nearest useful station Narela, Delhi - DPCC is 0.6 km away, reported 2.6 h ago.",
+        "evidence": 0.429,
+        "spread": 29.7,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "10485",
+            "name": "Narela, Delhi - DPCC",
+            "distanceKm": 0.57,
+            "ageMinutes": 155,
+            "pm25": 141,
+            "weight": 0.2799,
+            "distanceFactor": 0.925,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "6932",
+            "name": "Alipur, Delhi - DPCC",
+            "distanceKm": 5.17,
+            "ageMinutes": 170,
+            "pm25": 103,
+            "weight": 0.0351,
+            "distanceFactor": 0.13,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8472",
+            "name": "Bawana, Delhi - DPCC",
+            "distanceKm": 6.66,
+            "ageMinutes": 170,
+            "pm25": 139,
+            "weight": 0.0223,
+            "distanceFactor": 0.083,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "5626",
+            "name": "DTU, New Delhi - CPCB",
+            "distanceKm": 7.63,
+            "ageMinutes": 170,
+            "pm25": 130,
+            "weight": 0.0173,
+            "distanceFactor": 0.064,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "10831",
+            "name": "Rohini, Delhi - DPCC",
+            "distanceKm": 9.7,
+            "ageMinutes": 155,
+            "pm25": 212,
+            "weight": 0.0123,
+            "distanceFactor": 0.041,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8235",
+            "name": "Jahangirpuri, Delhi - DPCC",
+            "distanceKm": 11.71,
+            "ageMinutes": 170,
+            "pm25": 163,
+            "weight": 0.0076,
+            "distanceFactor": 0.028,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8915",
+            "name": "Wazirpur, Delhi - DPCC",
+            "distanceKm": 14.61,
+            "ageMinutes": 155,
+            "pm25": 200,
+            "weight": 0.0056,
+            "distanceFactor": 0.018,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 23.62,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0054,
+            "distanceFactor": 0.007,
+            "freshnessFactor": 0.763
+          }
+        ]
+      },
+      "cautiousPm25": 213.3,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 197.4,
+      "calibration": {
+        "a": 2.4529,
+        "b": 0.5774,
+        "n": 46,
+        "r2": 0.742,
+        "method": "regression",
+        "stationName": "Narela, Delhi - DPCC"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 197.4,
+          "pm25": 154.9
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 171.4,
+          "pm25": 151.2
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 143.9,
+          "pm25": 144.1
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 105.7,
+          "pm25": 126.1
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 113.2
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 103.6
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 57.4,
+          "pm25": 98
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 60.3,
+          "pm25": 103.3
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 71.7,
+          "pm25": 116.7
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 77.3,
+          "pm25": 124.2
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 76.8,
+          "pm25": 125.8
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 125.8
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 73.3,
+          "pm25": 125.8
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 126.5
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 125.9
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 68.7,
+          "pm25": 124.8
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 67.5,
+          "pm25": 124.5
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 124.2
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 65,
+          "pm25": 123.4
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 63.6,
+          "pm25": 122.5
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 62.9,
+          "pm25": 122.3
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 64.5,
+          "pm25": 124.6
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 130.3
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 132.4
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 70.5,
+          "pm25": 132.5
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 63.8,
+          "pm25": 125.4
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 53.9,
+          "pm25": 114
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 41.9,
+          "pm25": 98.8
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 87.7
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 31.2,
+          "pm25": 83.6
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 31.4,
+          "pm25": 84
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 35.2,
+          "pm25": 89.9
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 47.4,
+          "pm25": 106.9
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 61.5,
+          "pm25": 124.3
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 137
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 84.5,
+          "pm25": 149.6
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 93.6,
+          "pm25": 158.8
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 83.8,
+        "category": "Moderate"
+      },
+      "rank": 3
+    },
+    {
+      "id": "amity-noida",
+      "name": "Amity Noida Ground",
+      "campus": "Amity University, Noida Sector 125",
+      "lat": 28.544,
+      "lon": 77.333,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 126.1,
+        "low": 72.3,
+        "high": 179.9,
+        "confidence": 0.489,
+        "confidenceLabel": "medium",
+        "confidenceReason": "Nearest useful station Sector - 125, Noida, UP - UPPCB is 1.0 km away, reported 2.6 h ago, and nearby stations disagree.",
+        "evidence": 0.515,
+        "spread": 59.6,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "5598",
+            "name": "Sector - 125, Noida, UP - UPPCB",
+            "distanceKm": 0.97,
+            "ageMinutes": 155,
+            "pm25": 50,
+            "weight": 0.2453,
+            "distanceFactor": 0.81,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "6980",
+            "name": "Sector-1, Noida - UPPCB",
+            "distanceKm": 5.15,
+            "ageMinutes": 155,
+            "pm25": 85,
+            "weight": 0.0397,
+            "distanceFactor": 0.131,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "8239",
+            "name": "Okhla Phase-2, Delhi - DPCC",
+            "distanceKm": 6.21,
+            "ageMinutes": 155,
+            "pm25": 183,
+            "weight": 0.0285,
+            "distanceFactor": 0.094,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5627",
+            "name": "CRRI Mathura Road, New Delhi - IMD",
+            "distanceKm": 5.86,
+            "ageMinutes": 185,
+            "pm25": 117.41,
+            "weight": 0.0251,
+            "distanceFactor": 0.104,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "8365",
+            "name": "Nehru Nagar, Delhi - DPCC",
+            "distanceKm": 8.48,
+            "ageMinutes": 155,
+            "pm25": 211,
+            "weight": 0.0159,
+            "distanceFactor": 0.053,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "6934",
+            "name": "Dr. Karni Singh Shooting Range, Delhi - DPCC",
+            "distanceKm": 8.36,
+            "ageMinutes": 170,
+            "pm25": 141,
+            "weight": 0.0146,
+            "distanceFactor": 0.054,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 14.71,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0138,
+            "distanceFactor": 0.018,
+            "freshnessFactor": 0.763
+          },
+          {
+            "stationId": "6960",
+            "name": "Patparganj, Delhi - DPCC",
+            "distanceKm": 9.93,
+            "ageMinutes": 155,
+            "pm25": 139,
+            "weight": 0.0118,
+            "distanceFactor": 0.039,
+            "freshnessFactor": 0.303
+          }
+        ]
+      },
+      "cautiousPm25": 179.9,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 235.6,
+      "calibration": {
+        "a": 2.3356,
+        "b": 0.4595,
+        "n": 46,
+        "r2": 0.219,
+        "method": "regression",
+        "stationName": "Sector - 125, Noida, UP - UPPCB"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 235.6,
+          "pm25": 126.1
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 201.2,
+          "pm25": 117.4
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 167.6,
+          "pm25": 108
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 123.4,
+          "pm25": 93.9
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 96.2,
+          "pm25": 83.8
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 79.9,
+          "pm25": 77
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 73.2
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 76.4,
+          "pm25": 75.5
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 91.5,
+          "pm25": 82.1
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 99.4,
+          "pm25": 85.3
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 100.4,
+          "pm25": 85.7
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 96.6,
+          "pm25": 84.2
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 91.3,
+          "pm25": 82.1
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 86.1,
+          "pm25": 79.9
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 77.3
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 75
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 72.4,
+          "pm25": 73.8
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 71.2,
+          "pm25": 73.3
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 70.3,
+          "pm25": 72.9
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 69.4,
+          "pm25": 72.4
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 72.4
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 71.5,
+          "pm25": 73.5
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 77.1,
+          "pm25": 76.1
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 78.2
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 80.1,
+          "pm25": 77.4
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 72.2,
+          "pm25": 73.8
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 59.5,
+          "pm25": 67.5
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 45.5,
+          "pm25": 59.7
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 37.3,
+          "pm25": 54.5
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 33.8,
+          "pm25": 52.1
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 52.2
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 38,
+          "pm25": 55
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 52.7,
+          "pm25": 63.9
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 69.8,
+          "pm25": 72.7
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 82.4,
+          "pm25": 78.5
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 94.1,
+          "pm25": 83.4
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 99.2,
+          "pm25": 85.4
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 52.2,
+        "category": "Satisfactory"
+      },
+      "rank": 1
+    },
+    {
+      "id": "arun-jaitley",
+      "name": "Arun Jaitley Stadium",
+      "campus": "Feroz Shah Kotla (DDCA)",
+      "lat": 28.6379,
+      "lon": 77.2432,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 174,
+        "low": 123.7,
+        "high": 224.3,
+        "confidence": 0.718,
+        "confidenceLabel": "high",
+        "confidenceReason": "Nearest useful station New Delhi is 1.9 km away, reported 35 min ago.",
+        "evidence": 1.235,
+        "spread": 34.6,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 1.85,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.4121,
+            "distanceFactor": 0.54,
+            "freshnessFactor": 0.763
+          },
+          {
+            "stationId": "5613",
+            "name": "ITO, New Delhi - CPCB",
+            "distanceKm": 1.05,
+            "ageMinutes": 185,
+            "pm25": 177.9,
+            "weight": 0.1882,
+            "distanceFactor": 0.783,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "6929",
+            "name": "Major Dhyan Chand National Stadium, Delhi - DPCC",
+            "distanceKm": 3.01,
+            "ageMinutes": 170,
+            "pm25": 169,
+            "weight": 0.0827,
+            "distanceFactor": 0.307,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "11603",
+            "name": "Chandni Chowk, Delhi - IITM",
+            "distanceKm": 2.61,
+            "ageMinutes": 200,
+            "pm25": 168.4,
+            "weight": 0.0791,
+            "distanceFactor": 0.37,
+            "freshnessFactor": 0.214
+          },
+          {
+            "stationId": "6358",
+            "name": "Mandir Marg, New Delhi - DPCC",
+            "distanceKm": 4.12,
+            "ageMinutes": 170,
+            "pm25": 174,
+            "weight": 0.0515,
+            "distanceFactor": 0.191,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "6960",
+            "name": "Patparganj, Delhi - DPCC",
+            "distanceKm": 4.57,
+            "ageMinutes": 155,
+            "pm25": 139,
+            "weight": 0.0486,
+            "distanceFactor": 0.161,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5634",
+            "name": "Lodhi Road, New Delhi - IMD",
+            "distanceKm": 5.35,
+            "ageMinutes": 185,
+            "pm25": 99.1,
+            "weight": 0.0294,
+            "distanceFactor": 0.122,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "11607",
+            "name": "Lodhi Road, Delhi - IITM",
+            "distanceKm": 5.9,
+            "ageMinutes": 170,
+            "pm25": 89.3,
+            "weight": 0.0278,
+            "distanceFactor": 0.103,
+            "freshnessFactor": 0.27
+          }
+        ]
+      },
+      "cautiousPm25": 224.3,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 197.4,
+      "calibration": {
+        "a": 2.4408,
+        "b": 0.5541,
+        "n": 45,
+        "r2": 0.607,
+        "method": "regression",
+        "stationName": "ITO, New Delhi - CPCB"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 197.4,
+          "pm25": 174
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 171.4,
+          "pm25": 164.7
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 143.9,
+          "pm25": 152.8
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 105.7,
+          "pm25": 131.3
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 116
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 104.8
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 57.4,
+          "pm25": 97.9
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 60.3,
+          "pm25": 101.8
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 71.7,
+          "pm25": 113.2
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 77.3,
+          "pm25": 119.1
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 76.8,
+          "pm25": 119.6
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 118.9
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 73.3,
+          "pm25": 118.1
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 118.1
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 117
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 68.7,
+          "pm25": 115.6
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 67.5,
+          "pm25": 114.9
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 114.3
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 65,
+          "pm25": 113.2
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 63.6,
+          "pm25": 112.2
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 62.9,
+          "pm25": 111.8
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 64.5,
+          "pm25": 113.6
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 118.3
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 120
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 70.5,
+          "pm25": 119.9
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 63.8,
+          "pm25": 113.6
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 53.9,
+          "pm25": 103.6
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 41.9,
+          "pm25": 90.2
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 80.4
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 31.2,
+          "pm25": 76.7
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 31.4,
+          "pm25": 77.1
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 35.2,
+          "pm25": 82.2
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 47.4,
+          "pm25": 96.9
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 61.5,
+          "pm25": 112
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 122.9
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 84.5,
+          "pm25": 133.7
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 93.6,
+          "pm25": 141.6
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 76.9,
+        "category": "Moderate"
+      },
       "rank": 6
+    },
+    {
+      "id": "karnail-singh",
+      "name": "Karnail Singh Stadium",
+      "campus": "Railways ground, Paharganj",
+      "lat": 28.643,
+      "lon": 77.205,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 175.1,
+        "low": 124.2,
+        "high": 225.9,
+        "confidence": 0.716,
+        "confidenceLabel": "high",
+        "confidenceReason": "Nearest useful station New Delhi is 2.1 km away, reported 35 min ago.",
+        "evidence": 1.223,
+        "spread": 35,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 2.06,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.3698,
+            "distanceFactor": 0.485,
+            "freshnessFactor": 0.763
+          },
+          {
+            "stationId": "6358",
+            "name": "Mandir Marg, New Delhi - DPCC",
+            "distanceKm": 0.83,
+            "ageMinutes": 170,
+            "pm25": 174,
+            "weight": 0.2305,
+            "distanceFactor": 0.854,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "11603",
+            "name": "Chandni Chowk, Delhi - IITM",
+            "distanceKm": 2.65,
+            "ageMinutes": 200,
+            "pm25": 168.4,
+            "weight": 0.0775,
+            "distanceFactor": 0.362,
+            "freshnessFactor": 0.214
+          },
+          {
+            "stationId": "5613",
+            "name": "ITO, New Delhi - CPCB",
+            "distanceKm": 3.87,
+            "ageMinutes": 185,
+            "pm25": 177.9,
+            "weight": 0.0507,
+            "distanceFactor": 0.211,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "6929",
+            "name": "Major Dhyan Chand National Stadium, Delhi - DPCC",
+            "distanceKm": 4.76,
+            "ageMinutes": 170,
+            "pm25": 169,
+            "weight": 0.0405,
+            "distanceFactor": 0.15,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "5610",
+            "name": "North Campus, DU, Delhi - IMD",
+            "distanceKm": 4.81,
+            "ageMinutes": 185,
+            "pm25": 156.3,
+            "weight": 0.0355,
+            "distanceFactor": 0.148,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "6356",
+            "name": "Pusa, Delhi - DPCC",
+            "distanceKm": 5.74,
+            "ageMinutes": 155,
+            "pm25": 157,
+            "weight": 0.0327,
+            "distanceFactor": 0.108,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "5630",
+            "name": "Shadipur, Delhi - CPCB",
+            "distanceKm": 5.71,
+            "ageMinutes": 170,
+            "pm25": 119.9,
+            "weight": 0.0295,
+            "distanceFactor": 0.109,
+            "freshnessFactor": 0.27
+          }
+        ]
+      },
+      "cautiousPm25": 225.9,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 197.4,
+      "calibration": {
+        "a": 2.7325,
+        "b": 0.4883,
+        "n": 46,
+        "r2": 0.469,
+        "method": "regression",
+        "stationName": "Mandir Marg, New Delhi - DPCC"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 197.4,
+          "pm25": 175.1
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 171.4,
+          "pm25": 166
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 143.9,
+          "pm25": 154.8
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 105.7,
+          "pm25": 135
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 120.6
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 110
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 57.4,
+          "pm25": 103.4
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 60.3,
+          "pm25": 106.7
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 71.7,
+          "pm25": 117
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 77.3,
+          "pm25": 122.1
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 76.8,
+          "pm25": 122.4
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 121.6
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 73.3,
+          "pm25": 120.8
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 120.7
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 119.7
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 68.7,
+          "pm25": 118.3
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 67.5,
+          "pm25": 117.6
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 116.9
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 65,
+          "pm25": 116
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 63.6,
+          "pm25": 115
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 62.9,
+          "pm25": 114.5
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 64.5,
+          "pm25": 116.1
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 120.4
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 121.9
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 70.5,
+          "pm25": 121.7
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 63.8,
+          "pm25": 116
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 53.9,
+          "pm25": 107
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 41.9,
+          "pm25": 94.7
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 85.5
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 31.2,
+          "pm25": 82.1
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 31.4,
+          "pm25": 82.4
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 35.2,
+          "pm25": 87.1
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 47.4,
+          "pm25": 100.8
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 61.5,
+          "pm25": 114.5
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 124.2
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 84.5,
+          "pm25": 133.8
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 93.6,
+          "pm25": 140.7
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 82.3,
+        "category": "Moderate"
+      },
+      "rank": 7
+    },
+    {
+      "id": "roshanara",
+      "name": "Roshanara Club Ground",
+      "campus": "Roshanara Club, near North Campus",
+      "lat": 28.679,
+      "lon": 77.2005,
+      "updatedAt": "2026-12-17T04:05:08.915Z",
+      "estimate": {
+        "pm25": 176.9,
+        "low": 116,
+        "high": 237.8,
+        "confidence": 0.626,
+        "confidenceLabel": "high",
+        "confidenceReason": "Nearest useful station Ashok Vihar, Delhi - DPCC is 2.6 km away, reported 2.8 h ago.",
+        "evidence": 0.755,
+        "spread": 46.5,
+        "usedModel": true,
+        "contributions": [
+          {
+            "stationId": "8917",
+            "name": "Ashok Vihar, Delhi - DPCC",
+            "distanceKm": 2.59,
+            "ageMinutes": 170,
+            "pm25": 216,
+            "weight": 0.1009,
+            "distanceFactor": 0.374,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "8118",
+            "name": "New Delhi",
+            "distanceKm": 5.35,
+            "ageMinutes": 35,
+            "pm25": 192,
+            "weight": 0.0937,
+            "distanceFactor": 0.123,
+            "freshnessFactor": 0.763
+          },
+          {
+            "stationId": "8915",
+            "name": "Wazirpur, Delhi - DPCC",
+            "distanceKm": 4.13,
+            "ageMinutes": 155,
+            "pm25": 200,
+            "weight": 0.0576,
+            "distanceFactor": 0.19,
+            "freshnessFactor": 0.303
+          },
+          {
+            "stationId": "11603",
+            "name": "Chandni Chowk, Delhi - IITM",
+            "distanceKm": 3.59,
+            "ageMinutes": 200,
+            "pm25": 168.4,
+            "weight": 0.0506,
+            "distanceFactor": 0.236,
+            "freshnessFactor": 0.214
+          },
+          {
+            "stationId": "6358",
+            "name": "Mandir Marg, New Delhi - DPCC",
+            "distanceKm": 4.73,
+            "ageMinutes": 170,
+            "pm25": 174,
+            "weight": 0.0408,
+            "distanceFactor": 0.151,
+            "freshnessFactor": 0.27
+          },
+          {
+            "stationId": "5610",
+            "name": "North Campus, DU, Delhi - IMD",
+            "distanceKm": 4.75,
+            "ageMinutes": 185,
+            "pm25": 156.3,
+            "weight": 0.0362,
+            "distanceFactor": 0.151,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "5541",
+            "name": "Burari Crossing, New Delhi - IMD",
+            "distanceKm": 5.19,
+            "ageMinutes": 185,
+            "pm25": 89.8,
+            "weight": 0.0311,
+            "distanceFactor": 0.129,
+            "freshnessFactor": 0.24
+          },
+          {
+            "stationId": "8475",
+            "name": "Sonia Vihar, Delhi - DPCC",
+            "distanceKm": 5.92,
+            "ageMinutes": 155,
+            "pm25": 178,
+            "weight": 0.031,
+            "distanceFactor": 0.102,
+            "freshnessFactor": 0.303
+          }
+        ]
+      },
+      "cautiousPm25": 237.8,
+      "category": "Very poor",
+      "advice": "Move indoors or skip outdoor practice.",
+      "modelNowPm25": 197.4,
+      "calibration": {
+        "a": 2.8294,
+        "b": 0.5227,
+        "n": 45,
+        "r2": 0.544,
+        "method": "regression",
+        "stationName": "Ashok Vihar, Delhi - DPCC"
+      },
+      "forecast": [
+        {
+          "time": "2026-12-17T04:00:00.000Z",
+          "modelPm25": 197.4,
+          "pm25": 176.9
+        },
+        {
+          "time": "2026-12-17T05:00:00.000Z",
+          "modelPm25": 171.4,
+          "pm25": 172.8
+        },
+        {
+          "time": "2026-12-17T06:00:00.000Z",
+          "modelPm25": 143.9,
+          "pm25": 165.3
+        },
+        {
+          "time": "2026-12-17T07:00:00.000Z",
+          "modelPm25": 105.7,
+          "pm25": 146.5
+        },
+        {
+          "time": "2026-12-17T08:00:00.000Z",
+          "modelPm25": 82,
+          "pm25": 132.8
+        },
+        {
+          "time": "2026-12-17T09:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 122.5
+        },
+        {
+          "time": "2026-12-17T10:00:00.000Z",
+          "modelPm25": 57.4,
+          "pm25": 116.5
+        },
+        {
+          "time": "2026-12-17T11:00:00.000Z",
+          "modelPm25": 60.3,
+          "pm25": 122.2
+        },
+        {
+          "time": "2026-12-17T12:00:00.000Z",
+          "modelPm25": 71.7,
+          "pm25": 136.4
+        },
+        {
+          "time": "2026-12-17T13:00:00.000Z",
+          "modelPm25": 77.3,
+          "pm25": 144.4
+        },
+        {
+          "time": "2026-12-17T14:00:00.000Z",
+          "modelPm25": 76.8,
+          "pm25": 146
+        },
+        {
+          "time": "2026-12-17T15:00:00.000Z",
+          "modelPm25": 75,
+          "pm25": 146.2
+        },
+        {
+          "time": "2026-12-17T16:00:00.000Z",
+          "modelPm25": 73.3,
+          "pm25": 146.1
+        },
+        {
+          "time": "2026-12-17T17:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 146.9
+        },
+        {
+          "time": "2026-12-17T18:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 146.3
+        },
+        {
+          "time": "2026-12-17T19:00:00.000Z",
+          "modelPm25": 68.7,
+          "pm25": 145.1
+        },
+        {
+          "time": "2026-12-17T20:00:00.000Z",
+          "modelPm25": 67.5,
+          "pm25": 144.8
+        },
+        {
+          "time": "2026-12-17T21:00:00.000Z",
+          "modelPm25": 66.4,
+          "pm25": 144.5
+        },
+        {
+          "time": "2026-12-17T22:00:00.000Z",
+          "modelPm25": 65,
+          "pm25": 143.7
+        },
+        {
+          "time": "2026-12-17T23:00:00.000Z",
+          "modelPm25": 63.6,
+          "pm25": 142.7
+        },
+        {
+          "time": "2026-12-18T00:00:00.000Z",
+          "modelPm25": 62.9,
+          "pm25": 142.5
+        },
+        {
+          "time": "2026-12-18T01:00:00.000Z",
+          "modelPm25": 64.5,
+          "pm25": 145
+        },
+        {
+          "time": "2026-12-18T02:00:00.000Z",
+          "modelPm25": 69.2,
+          "pm25": 150.9
+        },
+        {
+          "time": "2026-12-18T03:00:00.000Z",
+          "modelPm25": 70.8,
+          "pm25": 153.2
+        },
+        {
+          "time": "2026-12-18T04:00:00.000Z",
+          "modelPm25": 70.5,
+          "pm25": 153.3
+        },
+        {
+          "time": "2026-12-18T05:00:00.000Z",
+          "modelPm25": 63.8,
+          "pm25": 145.8
+        },
+        {
+          "time": "2026-12-18T06:00:00.000Z",
+          "modelPm25": 53.9,
+          "pm25": 133.8
+        },
+        {
+          "time": "2026-12-18T07:00:00.000Z",
+          "modelPm25": 41.9,
+          "pm25": 117.5
+        },
+        {
+          "time": "2026-12-18T08:00:00.000Z",
+          "modelPm25": 34,
+          "pm25": 105.5
+        },
+        {
+          "time": "2026-12-18T09:00:00.000Z",
+          "modelPm25": 31.2,
+          "pm25": 101
+        },
+        {
+          "time": "2026-12-18T10:00:00.000Z",
+          "modelPm25": 31.4,
+          "pm25": 101.5
+        },
+        {
+          "time": "2026-12-18T11:00:00.000Z",
+          "modelPm25": 35.2,
+          "pm25": 107.9
+        },
+        {
+          "time": "2026-12-18T12:00:00.000Z",
+          "modelPm25": 47.4,
+          "pm25": 126.2
+        },
+        {
+          "time": "2026-12-18T13:00:00.000Z",
+          "modelPm25": 61.5,
+          "pm25": 144.7
+        },
+        {
+          "time": "2026-12-18T14:00:00.000Z",
+          "modelPm25": 72.6,
+          "pm25": 158
+        },
+        {
+          "time": "2026-12-18T15:00:00.000Z",
+          "modelPm25": 84.5,
+          "pm25": 171.1
+        },
+        {
+          "time": "2026-12-18T16:00:00.000Z",
+          "modelPm25": 93.6,
+          "pm25": 180.7
+        }
+      ],
+      "bestWindow": {
+        "start": "2026-12-18T09:00:00.000Z",
+        "end": "2026-12-18T11:00:00.000Z",
+        "avgPm25": 101.3,
+        "category": "Poor"
+      },
+      "rank": 12
     }
   ],
   "stations": [
@@ -2160,9 +5230,9 @@
       "provider": "AirNow",
       "lat": 28.63576,
       "lon": 77.22445,
-      "pm25": 193,
+      "pm25": 192,
       "sensorId": 23534,
-      "observedAt": "2026-12-17T02:30:00.000Z"
+      "observedAt": "2026-12-17T03:30:00.000Z"
     },
     {
       "stationId": "8235",
@@ -2365,13 +5435,13 @@
   ],
   "history": {},
   "recommendation": {
-    "groundId": "jamia",
+    "groundId": "iiit-delhi",
     "window": {
       "start": "2026-12-18T09:00:00.000Z",
       "end": "2026-12-18T11:00:00.000Z",
       "avgPm25": 63.4,
       "category": "Moderate"
     },
-    "headline": "Jamia Bhopal Ground, tomorrow 2:30 pm–4:30 pm (about 63 µg/m³, moderate)"
+    "headline": "IIIT Delhi Ground, tomorrow 2:30 pm–4:30 pm (about 63 µg/m³, moderate)"
   }
 }

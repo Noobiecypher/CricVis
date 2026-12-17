@@ -35,9 +35,23 @@ export interface OpenAqOptions {
   now?: Date;
 }
 
+// OpenAQ allows 60 requests a minute. We watch the rate-limit headers and pause
+// before running out instead of hammering into 429s.
+let budget = { remaining: Infinity, resetAt: 0 };
+
 async function get<T>(path: string, opts: OpenAqOptions, attempt = 0): Promise<T> {
   const f = opts.fetchImpl ?? fetch;
+  if (budget.remaining <= 2 && Date.now() < budget.resetAt) {
+    await sleep(budget.resetAt - Date.now() + 250);
+    budget = { remaining: Infinity, resetAt: 0 };
+  }
+  if (budget.remaining !== Infinity) budget.remaining--;
   const res = await f(`${BASE}${path}`, { headers: { 'X-API-Key': opts.apiKey, Accept: 'application/json' } });
+  const remaining = Number(res.headers.get('x-ratelimit-remaining'));
+  const reset = Number(res.headers.get('x-ratelimit-reset'));
+  if (Number.isFinite(remaining) && res.headers.has('x-ratelimit-remaining')) {
+    budget = { remaining: Math.min(remaining, budget.remaining), resetAt: Date.now() + (Number.isFinite(reset) ? reset : 60) * 1000 };
+  }
   if (res.status === 429 && attempt < 3) {
     const wait = Number(res.headers.get('x-ratelimit-reset') ?? '2');
     await sleep(Math.min(10, Math.max(1, wait)) * 1000);

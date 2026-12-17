@@ -55,7 +55,9 @@ h3 { font-size: 1.6rem; }
 /* Pill navigation */
 .site-nav {
   /* Above everything that scrolls under it, including the map's own layers. */
-  position: sticky; top: 0.75rem; z-index: 1100;
+  position: sticky; top: 0.75rem; z-index: 2000;
+  /* Its own compositing layer, so Safari keeps it above the map's 3D-moved tiles. */
+  transform: translateZ(0);
   display: flex; align-items: center; gap: 1rem;
   max-width: 1240px; margin: 0.75rem auto 0; padding: 0.45rem 0.5rem 0.45rem 1.25rem;
   /* Solid fill, no backdrop blur: a blurred sticky bar must be repainted on every scrolled frame. */

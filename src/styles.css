@@ -59,7 +59,7 @@ tr.is-hover .haze-ground-col { font-weight: 700; color: var(--sky-deep); }
 
 /* Sticky bar for the selected ground */
 .selbar {
-  position: fixed; left: 50%; bottom: 1rem; z-index: 1100; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: 1rem; z-index: 2000; transform: translateX(-50%);
   display: flex; align-items: center; gap: 0.75rem; width: min(720px, calc(100vw - 1.5rem));
   padding: 0.55rem 0.55rem 0.55rem 1.1rem; border-radius: 999px;
   background: var(--night); color: var(--cream); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);

@@ -1,0 +1,80 @@
+import { bandFor } from '../../shared/aqi';
+import type { GroundStatus } from '../../shared/types';
+import { ago, fmt } from '../format';
+import { RangeBar } from './RangeBar';
+
+const CONF_TEXT = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'None' } as const;
+
+/** Grounds ranked by the cautious (upper) estimate, scorecard style. */
+export function Scorecard({ grounds, selected, onSelect }: {
+  grounds: GroundStatus[];
+  selected: string | null;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <section className="scorecard" aria-labelledby="score-title">
+      <div className="section-head">
+        <h2 id="score-title">Grounds right now</h2>
+        <p>Ranked by the worst plausible reading, not the best guess, so a ground never climbs the table just because its only data is old or far away.</p>
+      </div>
+      <ol className="score-list">
+        {grounds.map((g) => {
+          const e = g.estimate;
+          const top = e.contributions[0];
+          const band = bandFor(e.pm25);
+          return (
+            <li key={g.id} className={`score-row${selected === g.id ? ' is-selected' : ''}`}>
+              <button type="button" className="score-hit" onClick={() => onSelect(g.id)} aria-pressed={selected === g.id}>
+                <span className="score-rank">{g.rank}</span>
+                <span className="score-name">
+                  <strong>{g.name}</strong>
+                  <span>{g.campus}</span>
+                </span>
+                <span className="score-value">
+                  <strong style={{ color: band.color }}>{fmt(e.pm25)}</strong>
+                  <span>{e.low != null ? `${fmt(e.low)}–${fmt(e.high)} µg/m³` : 'no estimate'}</span>
+                </span>
+                <span className="score-bar"><RangeBar value={e.pm25} low={e.low} high={e.high} /></span>
+                <span className={`score-conf conf-${e.confidenceLabel}`}>
+                  <strong>{CONF_TEXT[e.confidenceLabel]} data</strong>
+                  <span>{top ? `${top.distanceKm.toFixed(1)} km, ${ago(new Date(Date.parse(g.updatedAt) - top.ageMinutes * 60000).toISOString())}` : 'model only'}</span>
+                </span>
+              </button>
+              {selected === g.id && (
+                <div className="score-detail">
+                  <p>{e.confidenceReason} {g.advice}</p>
+                  {e.contributions.length > 0 && (
+                    <table className="contrib">
+                      <caption className="sr-only">Stations used for {g.name}</caption>
+                      <thead><tr><th scope="col">Station</th><th scope="col">Distance</th><th scope="col">Reported</th><th scope="col">PM2.5</th><th scope="col">Share of estimate</th></tr></thead>
+                      <tbody>
+                        {e.contributions.slice(0, 5).map((c) => {
+                          const share = c.weight / (e.evidence + (e.usedModel ? 0.12 : 0));
+                          return (
+                            <tr key={c.stationId}>
+                              <td>{c.name}</td>
+                              <td>{c.distanceKm.toFixed(1)} km</td>
+                              <td>{ago(new Date(Date.parse(g.updatedAt) - c.ageMinutes * 60000).toISOString())}</td>
+                              <td>{fmt(c.pm25)}</td>
+                              <td><span className="share" style={{ ['--share' as string]: `${Math.round(share * 100)}%` }}>{Math.round(share * 100)}%</span></td>
+                            </tr>
+                          );
+                        })}
+                        {e.usedModel && (
+                          <tr className="contrib-model">
+                            <td>Forecast model (CAMS)</td><td>at the ground</td><td>this hour</td><td>{fmt(g.modelNowPm25)}</td>
+                            <td><span className="share" style={{ ['--share' as string]: `${Math.round((0.12 / (e.evidence + 0.12)) * 100)}%` }}>{Math.round((0.12 / (e.evidence + 0.12)) * 100)}%</span></td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

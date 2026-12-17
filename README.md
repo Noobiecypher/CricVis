@@ -1,0 +1,98 @@
+# Clear Air Window
+
+Helps a campus cricket captain in Delhi pick **when** and **where** to practise during winter smog.
+It compares live PM2.5 readings around six university grounds, shows when every station last
+reported, and emails the captain when a ground clears.
+
+Built for AWS WinterHacks with EventBridge, Lambda, DynamoDB, SNS and Amplify.
+
+## The hard part: near vs far, fresh vs stale
+
+One ground has a monitor next door that reported ten minutes ago. Another's nearest monitor is
+8 km away and last reported four hours ago. Treating those two numbers as equal is how a captain
+ends up running fitness drills in 250 µg/m³.
+
+For each ground, every station reading gets a weight:
+
+| Factor | Formula | Effect |
+|---|---|---|
+| Distance | `1 / (1 + (d / 2 km)²)` | 1.0 next door, 0.5 at 2 km, 0.14 at 5 km |
+| Freshness | `0.5 ^ (age / 90 min)` | halves every 90 minutes |
+
+- **Estimate** is the weighted mean of readings, plus a weak prior from the CAMS forecast model, so
+  a ground with no usable station still gets a (low-confidence) number.
+- **Confidence** grows with total weight (how much evidence there is) and falls when nearby
+  stations disagree.
+- **Range** widens as confidence drops (±12% at best, about ±70% at worst).
+- **Ranking uses the top of the range**, not the best guess. A ground with thin data can only win if
+  it is clearly cleaner even in the worst plausible case.
+
+For **timing**, the Copernicus CAMS forecast (via Open-Meteo) gets the daily rhythm right but
+exaggerates the swing in Delhi. Each run fits `log(observed) = a + b·log(model)` against the
+nearest monitor's last 48 hours, then nudges the current hour to match the live estimate (that
+nudge fades over about 6 hours). The best practice window is the cleanest 2-hour block between
+6 am and 6 pm IST, again penalised when the ground's data or the forecast fit is weak.
+
+All of this lives in [`shared/`](shared) as plain TypeScript with tests in [`tests/`](tests).
+
+## Architecture
+
+```
+EventBridge Scheduler (every 15 min)
+        │
+        ▼
+  ingest Lambda ──► OpenAQ v3  (CPCB, DPCC, IMD, US Embassy monitors)
+        │       └─► Open-Meteo (CAMS hourly PM2.5 forecast)
+        ├─► DynamoDB  (ground scores, station readings, 3-day history, alert state)
+        └─► SNS topic ──► captains' email (filtered per ground and threshold)
+
+Amplify Hosting (React + Vite)
+        │
+        ▼
+  api Lambda (Function URL)  GET /status  ·  POST /subscribe
+```
+
+Everything is defined in code in [`amplify/backend.ts`](amplify/backend.ts) (Amplify Gen 2 + CDK).
+
+## Data sources
+
+- **OpenAQ v3**: live readings from reference-grade monitors only (`isMonitor`). Free API key at
+  [explore.openaq.org](https://explore.openaq.org/register).
+- **Open-Meteo Air Quality API**: CAMS global forecast, no key needed.
+- PM2.5 bands follow India's National AQI (CPCB).
+
+## Run it
+
+Requirements: Node 20+, an AWS account, an OpenAQ API key.
+
+```bash
+npm install
+npm test                       # scoring, calibration and alert tests
+cp .env.example .env           # add your OpenAQ key
+npm run pipeline:local         # run the real pipeline without AWS, writes public/sample-status.json
+npm run dev                    # open http://localhost:5173/?demo to see that sample
+```
+
+### Deploy to your AWS account
+
+1. Push this repo to GitHub.
+2. In the AWS console, open **Amplify > Create new app > GitHub**, pick this repo and branch.
+   Amplify detects `amplify.yml` and deploys the backend and the site together.
+3. In the Amplify app, go to **Hosting > Secrets** and add `OPENAQ_API_KEY`.
+   Redeploy once so the ingest Lambda picks it up.
+4. The first data appears within 15 minutes (or invoke the `ingest` Lambda once from the console).
+
+For a personal cloud sandbox instead: `npx ampx sandbox secret set OPENAQ_API_KEY`, then
+`npx ampx sandbox`, then `node scripts/write-config.mjs && npm run dev`.
+
+## Project layout
+
+```
+amplify/            backend (Amplify Gen 2): Lambdas, DynamoDB, SNS, schedule
+  functions/ingest  scheduled data pull, scoring and alerts
+  functions/api     dashboard API and alert sign-up
+  lib/              OpenAQ, Open-Meteo and DynamoDB clients
+shared/             scoring logic shared by Lambdas and the web app
+src/                React dashboard
+tests/              unit tests
+```

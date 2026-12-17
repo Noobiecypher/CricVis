@@ -1,4 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { CityBadge, CityPicker, type CityChoice } from './CityPicker';
 import { bandFor, PM25_BANDS } from '../../shared/aqi';
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { ForecastPoint, GroundStatus, PracticeWindow } from '../../shared/types';
@@ -37,7 +38,8 @@ type Probe = { row: number; col: number } | null;
  * Grounds × next 36 hours, each cell tinted by the corrected forecast.
  * Point at, tap or arrow-key through a cell to read it; click it to plan a session there.
  */
-export const HazeTimeline = memo(function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = null, onHover }: {
+export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, groundId, selected, onSelect, hovered = null, onHover }: {
+  cityChoice: CityChoice;
   grounds: GroundStatus[];
   window: PracticeWindow | null;
   groundId: string | null;
@@ -183,7 +185,7 @@ export const HazeTimeline = memo(function HazeTimeline({ grounds, groundId, sele
   return (
     <section className="haze" id="hours" aria-labelledby="haze-title">
       <div className="section-head">
-        <h2 id="haze-title">The next 36 hours</h2>
+        <h2 id="haze-title">The next 36 hours{cityChoice.city ? <span className="h2-city"> in {cityChoice.city}</span> : null}</h2>
         <p>
           Each square is one hour of expected PM2.5. Outlines mark each ground's cleanest {hours}-hour session in practice hours
           ({PRACTICE_HOURS.start} am to {PRACTICE_HOURS.end - 12} pm); the heavy one is the best of them. Point at or tap a square to read it,
@@ -192,6 +194,7 @@ export const HazeTimeline = memo(function HazeTimeline({ grounds, groundId, sele
       </div>
 
       <div className="haze-controls">
+        <CityPicker {...cityChoice} />
         <div className="seg" role="group" aria-label="Session length">
           <span className="seg-label">Session</span>
           {[1, 2, 3].map((h) => (
@@ -218,6 +221,7 @@ export const HazeTimeline = memo(function HazeTimeline({ grounds, groundId, sele
           </select>
         </label>
       </div>
+      <CityBadge city={cityChoice.city} n={grounds.length} onClear={() => cityChoice.onCity(null)} />
 
       {planned ? (
         <div className="haze-plan" role="status">
@@ -241,7 +245,7 @@ export const HazeTimeline = memo(function HazeTimeline({ grounds, groundId, sele
           </caption>
           <thead>
             <tr>
-              <th scope="col" className="haze-ground-col"><span className="sr-only">Ground</span></th>
+              <th scope="col" className="haze-ground-col">{cityChoice.city ? <span className="haze-city-head">{cityChoice.city} grounds</span> : <span className="sr-only">Ground</span>}</th>
               {times.map((t, c) => {
                 const m = meta.get(t)!;
                 const h = m.hour;

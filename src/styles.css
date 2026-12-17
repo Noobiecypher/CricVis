@@ -355,12 +355,18 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
 /* With 30+ grounds the alert picker scrolls inside its own box. */
 .chips-scroll { max-height: 13.5rem; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 2px 2px; }
 
-/* City filter: one row above the other filters; scrolls sideways on phones. */
-.city-filter { display: flex; align-items: center; gap: 0.75rem; margin: 0.75rem 0 1.25rem; }
-.city-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.seg-city { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.seg-city::-webkit-scrollbar { display: none; }
-.seg-city button { white-space: nowrap; padding: 0.5rem 0.95rem; }
-.seg-city button small { font-size: 0.78rem; opacity: 0.65; margin-left: 0.2rem; }
-@media (max-width: 760px) { .city-filter { align-items: flex-start; flex-direction: column; gap: 0.4rem; } }
-.seg-city button:first-child { border-left: 0; }
+
+/* City filter: a picker in the 36-hour controls and above the map, and clear labels of what is on show. */
+.seg-cityselect.is-set { border-color: var(--board); box-shadow: 0 0 0 1px var(--board); }
+.seg-cityselect.is-set select { font-weight: 700; }
+.h2-city { color: var(--turf); }
+.city-badge { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0 0 0.75rem; padding: 0.35rem 0.4rem 0.35rem 0.8rem; border-radius: 999px; background: var(--board); color: var(--paint); font-size: 0.9rem; }
+.city-badge b { color: #fff; }
+.city-badge button { all: unset; cursor: pointer; margin-left: 0.35rem; padding: 0.25rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-size: 0.82rem; font-weight: 600; }
+.city-badge button:hover { background: rgba(255, 255, 255, 0.24); }
+.city-badge button:focus-visible { outline: 2px solid #fff; }
+.city-badge-pin { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #8fd19e; }
+.haze-city-head { display: block; font: 700 0.78rem/1.2 var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--turf); text-align: left; }
+.map-citybar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.9rem 0 0; }
+.map-citybar .city-badge { margin: 0; }
+.map-city-tag { position: absolute; z-index: 800; top: 12px; left: 50%; transform: translateX(-50%); padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--board); color: #fff; font: 700 0.9rem/1 var(--body); letter-spacing: 0.04em; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); pointer-events: none; }

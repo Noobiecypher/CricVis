@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps, type
 import { bandFor, PM25_BANDS } from '../shared/aqi';
 import { formatWindowIST, recommend } from '../shared/pipeline';
 import { CITIES, cityOf, type City } from './cities';
+import type { CityChoice } from './components/CityPicker';
 import { AlertForm } from './components/AlertForm';
 import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
@@ -54,6 +55,7 @@ export default function App() {
   // A city narrows everything on the page: the pick, the grid, the scorecard, the map and the alerts.
   const ranked = useMemo(() => (city ? allRanked.filter((g) => cityOf(g.id) === city) : allRanked), [allRanked, city]);
   const cityCounts = useMemo(() => CITIES.map((c) => ({ c, n: allRanked.filter((g) => cityOf(g.id) === c).length })).filter((x) => x.n), [allRanked]);
+  const cityChoice: CityChoice = useMemo(() => ({ city, counts: cityCounts, total: allRanked.length, onCity: setCity }), [city, cityCounts, allRanked.length]);
   const visible = useMemo(() => ranked.filter((g) => {
     if (query && !`${g.name} ${g.campus}`.toLowerCase().includes(query.trim().toLowerCase())) return false;
     if (bandFilter && bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).category !== bandFilter) return false;
@@ -101,16 +103,6 @@ export default function App() {
         {demo ? `Sample data from ${timeIST(data.generatedAt)}` : `Updated ${data.lastRunAt ? ago(data.lastRunAt) : 'never'}`}{' '}
         from {data.stations.length} stations across Delhi NCR
       </p>
-
-      <div className="city-filter" role="group" aria-label="City">
-        <span className="city-label">City</span>
-        <div className="seg seg-city">
-          <button type="button" aria-pressed={!city} onClick={() => setCity(null)}>All NCR <small>{allRanked.length}</small></button>
-          {cityCounts.map(({ c, n }) => (
-            <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(city === c ? null : c)}>{c} <small>{n}</small></button>
-          ))}
-        </div>
-      </div>
 
       <section className="board" id="pick" aria-live="polite" aria-labelledby="board-title">
         <div className="board-main">
@@ -170,14 +162,14 @@ export default function App() {
         <p className="empty">No ground matches. Clear the search or pick another band to see grounds again.</p>
       ) : (
         <>
-          <HazeTimeline grounds={visible} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected}
+          <HazeTimeline cityChoice={cityChoice} grounds={visible} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected}
             hovered={hovered} onHover={setHovered} />
           <Scorecard grounds={visible} selected={selected} onSelect={setSelected} hovered={hovered} onHover={setHovered} />
         </>
       )}
 
       <section className="split">
-        <MapSlot grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
+        <MapSlot cityChoice={cityChoice} grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
           hovered={hovered} onHover={setHovered} dimmed={dimmed} />
         <StationList stations={data.stations} grounds={ranked} selected={selected} />
       </section>

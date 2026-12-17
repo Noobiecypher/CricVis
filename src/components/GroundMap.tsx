@@ -19,8 +19,9 @@ export function GroundMap({ grounds, stations, selected, onSelect }: {
       </div>
       <MapContainer center={[28.64, 77.16]} zoom={11} scrollWheelZoom={false} className="map">
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          className="map-tiles"
         />
         {stations.map((s) => {
           const f = freshness(s.observedAt);

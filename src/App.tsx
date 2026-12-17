@@ -6,7 +6,8 @@ import { GroundMap } from './components/GroundMap';
 import { HazeTimeline } from './components/HazeTimeline';
 import { Scorecard } from './components/Scorecard';
 import { StationList } from './components/StationList';
-import { ago, timeIST } from './format';
+import { bandFor } from '../shared/aqi';
+import { ago, fmt, timeIST } from './format';
 
 export default function App() {
   const [state, setState] = useState<LoadedStatus | null>(null);
@@ -39,18 +40,24 @@ export default function App() {
         <span className="brand">Clear Air Window</span>
         <span className="masthead-meta">
           {demo ? `Sample data from ${timeIST(data.generatedAt)}` : `Updated ${data.lastRunAt ? ago(data.lastRunAt) : 'never'}`}
-          {' '}· {data.stations.length} stations across Delhi
+          {' '}from {data.stations.length} stations across Delhi
         </span>
       </header>
 
-      <section className="verdict" aria-live="polite">
-        <p className="verdict-lead">Best bet for practice</p>
-        <h1 className="verdict-headline">
-          {recGround ? recGround.name : 'No clear pick yet'}
-          {rec.window && <span className="verdict-when">{rec.headline.split(', ')[1]?.split(' (')[0]}</span>}
-        </h1>
+      <section className="board" aria-live="polite" aria-labelledby="board-title">
+        <div className="board-main">
+          <p className="board-lead">Best bet for practice</p>
+          <h1 className="board-ground" id="board-title">{recGround ? recGround.name : 'No clear pick yet'}</h1>
+          {rec.window && <p className="board-when">{rec.headline.split(', ')[1]?.split(' (')[0]}</p>}
+        </div>
         {recGround && (
-          <p className="verdict-why">
+          <div className="board-plates">
+            <Plate label="PM2.5 now" value={recGround.estimate.pm25} />
+            {rec.window && <Plate label="In the window" value={rec.window.avgPm25} />}
+          </div>
+        )}
+        {recGround && (
+          <p className="board-why">
             {rec.window
               ? `The forecast, corrected against live readings, expects PM2.5 around ${Math.round(rec.window.avgPm25)} µg/m³ then (${rec.window.category.toLowerCase()}). `
               : ''}
@@ -82,5 +89,16 @@ export default function App() {
         Bands follow India's National AQI for PM2.5. Not medical advice.
       </footer>
     </main>
+  );
+}
+
+/** A white tin number plate, like the ones hung on a manual scoreboard. */
+function Plate({ label, value }: { label: string; value: number | null | undefined }) {
+  const band = bandFor(value);
+  return (
+    <div className="plate" style={{ ['--band' as string]: band.color }}>
+      <span className="plate-value">{fmt(value)}</span>
+      <span className="plate-label">{label}<br />{band.category.toLowerCase()}</span>
+    </div>
   );
 }

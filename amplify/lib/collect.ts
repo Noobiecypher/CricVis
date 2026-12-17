@@ -4,21 +4,25 @@ import { DELHI_BBOX } from '../../shared/grounds.js';
 import { buildStatuses, type ModelInput } from '../../shared/pipeline.js';
 import type { Ground, GroundStatus, StationReading } from '../../shared/types.js';
 import { fetchSensorHours, fetchStations } from './openaq.js';
-import { fetchForecasts, valueAt, type ModelSeries } from './openmeteo.js';
+import { fetchForecasts, fetchWeather, valueAt, type ModelSeries } from './openmeteo.js';
 
 export interface CollectResult {
   stations: StationReading[];
   statuses: GroundStatus[];
   openaqOk: boolean;
   modelOk: boolean;
+  weatherOk: boolean;
 }
 
 /** One full run: live readings + forecasts -> calibrated, ranked ground statuses. */
 export async function collect(grounds: Ground[], apiKey: string, now = new Date()): Promise<CollectResult> {
-  const [stationsRes, modelRes] = await Promise.allSettled([
+  const [stationsRes, modelRes, weatherRes] = await Promise.allSettled([
     fetchStations({ apiKey, bbox: DELHI_BBOX, now }),
     fetchForecasts(grounds),
+    fetchWeather(grounds),
   ]);
+  if (weatherRes.status === 'rejected') console.error('Open-Meteo weather failed', weatherRes.reason);
+  const weather = weatherRes.status === 'fulfilled' ? weatherRes.value : null;
   if (stationsRes.status === 'rejected') console.error('OpenAQ failed', stationsRes.reason);
   if (modelRes.status === 'rejected') console.error('Open-Meteo failed', modelRes.reason);
   const stations = stationsRes.status === 'fulfilled' ? stationsRes.value : [];
@@ -26,7 +30,7 @@ export async function collect(grounds: Ground[], apiKey: string, now = new Date(
 
   const calibrations = series ? await calibrate(grounds, stations, series, apiKey, now) : grounds.map(() => null);
   const models: (ModelInput | null)[] = series
-    ? series.map((s, i) => ({ now: valueAt(s, now), points: s.points, calibration: calibrations[i] }))
+    ? series.map((s, i) => ({ now: valueAt(s, now), points: s.points, calibration: calibrations[i], weather: weather?.[i] ?? null }))
     : grounds.map(() => null);
 
   return {
@@ -34,6 +38,7 @@ export async function collect(grounds: Ground[], apiKey: string, now = new Date(
     statuses: buildStatuses(grounds, stations, models, now),
     openaqOk: stationsRes.status === 'fulfilled',
     modelOk: modelRes.status === 'fulfilled',
+    weatherOk: weatherRes.status === 'fulfilled',
   };
 }
 

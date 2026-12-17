@@ -34,6 +34,20 @@ nearest monitor's last 48 hours, then nudges the current hour to match the live 
 nudge fades over about 6 hours). The best practice window is the cleanest 2-hour block between
 6 am and 6 pm IST, again penalised when the ground's data or the forecast fit is weak.
 
+The forecast runs **72 hours** ahead. Three more things shape it:
+
+- **Weather.** Open-Meteo's free weather forecast adds hourly visibility, wind, gusts, rain chance and
+  temperature for each ground. The best window skips hours with fog (visibility under 1 km), rain
+  likely (60% or more) or strong gusts (45 km/h or more); if every cleaner slot is ruled out, it falls
+  back to air alone and says so.
+- **Festivals.** CAMS has no firework emissions, so for Diwali, Gurpurab, Dussehra, New Year's Eve and
+  Lohri the affected hours are raised by a cautious factor (`shared/festivals.ts`, dates to update yearly).
+- **Indian AQI.** Every PM2.5 value also shows CPCB's PM2.5 sub-index. It is hourly and PM2.5-only,
+  so it can differ from the official 24-hour, multi-pollutant AQI.
+
+A planned session can be sent to a team on WhatsApp (a `wa.me` link with the details filled in; the
+player picks the chat and sends it).
+
 All of this lives in [`shared/`](shared) as plain TypeScript with tests in [`tests/`](tests).
 
 ## Architecture
@@ -62,6 +76,7 @@ Everything is defined in code in [`amplify/backend.ts`](amplify/backend.ts) (Amp
 - **OpenAQ v3**: live readings from reference-grade monitors only (`isMonitor`). Free API key at
   [explore.openaq.org](https://explore.openaq.org/register).
 - **Open-Meteo Air Quality API**: CAMS global forecast, no key needed.
+- **Open-Meteo Forecast API**: visibility, wind, rain chance and temperature, no key needed.
 - PM2.5 bands follow India's National AQI (CPCB).
 
 ## Run it

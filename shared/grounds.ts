@@ -82,4 +82,6 @@ export const DELHI_BBOX: [number, number, number, number] = [76.84, 28.3, 77.55,
 /** Practice hours in local (IST) time, start inclusive, end exclusive. */
 export const PRACTICE_HOURS = { start: 6, end: 18 };
 export const PRACTICE_WINDOW_HOURS = 2;
+/** How far ahead we forecast and plan. CAMS runs about 4 days ahead; 72 hours keeps clear of its far end. */
+export const HORIZON_HOURS = 72;
 export const TIME_ZONE = 'Asia/Kolkata';

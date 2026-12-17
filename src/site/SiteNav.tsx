@@ -12,7 +12,7 @@ export const HOME_SECTIONS: Link[] = [
 ];
 const PLANNER_SECTIONS: Link[] = [
   { id: 'pick', label: 'Pick' },
-  { id: 'hours', label: '36 hours' },
+  { id: 'hours', label: '72 hours' },
   { id: 'grounds', label: 'Grounds' },
   { id: 'map', label: 'Map' },
   { id: 'alerts', label: 'Alerts' },

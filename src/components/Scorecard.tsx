@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { bandFor } from '../../shared/aqi';
+import { aqiFromPm25, bandFor } from '../../shared/aqi';
 import { isScrolling } from '../site/scrolling';
 import type { GroundStatus } from '../../shared/types';
 import { ago, fmt } from '../format';
@@ -37,7 +37,7 @@ export const Scorecard = memo(function Scorecard({ grounds, selected, onSelect, 
                   <span>{g.campus}</span>
                 </span>
                 <span className="score-value">
-                  <strong style={{ color: band.color }}>{fmt(e.pm25)}</strong>
+                  <strong style={{ color: band.color }}>{fmt(e.pm25)}{e.pm25 != null && <em className="score-aqi">AQI {aqiFromPm25(e.pm25)}</em>}</strong>
                   <span>{e.low != null ? `${fmt(e.low)}–${fmt(e.high)} µg/m³` : 'no estimate'}</span>
                 </span>
                 <span className="score-bar"><RangeBar value={e.pm25} low={e.low} high={e.high} /></span>

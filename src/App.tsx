@@ -3,6 +3,9 @@ import { bandFor, PM25_BANDS } from '../shared/aqi';
 import { formatWindowIST, recommend } from '../shared/pipeline';
 import { CITIES, cityOf, type City } from './cities';
 import type { CityChoice } from './components/CityPicker';
+import { WhatsAppButton } from './components/WhatsAppButton';
+import { blockNotes, whatsappLink } from './share';
+import { aqiFromPm25 } from '../shared/aqi';
 import { AlertForm } from './components/AlertForm';
 import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
@@ -97,6 +100,8 @@ export default function App() {
     ...b, count: ranked.filter((g) => bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).category === b.category).length,
   })).filter((b) => b.count);
 
+  const recNotes = recGround && rec.window ? blockNotes(recGround.forecast.filter((p) => p.time >= rec.window!.start && p.time < rec.window!.end)) : null;
+
   return (
     <Shell>
       <p className="planner-status">
@@ -125,11 +130,15 @@ export default function App() {
             Right now it reads {Math.round(recGround.estimate.pm25 ?? 0)} µg/m³ ({recGround.category.toLowerCase()}), and we trust that reading{' '}
             {recGround.estimate.confidenceLabel === 'high' ? 'well' : recGround.estimate.confidenceLabel === 'medium' ? 'moderately' : 'only a little'}.{' '}
             {recGround.advice}
+            {recNotes?.weather && <span className="board-wx"> Weather then: {recNotes.weather}.</span>}
+            {rec.window?.weatherIgnored && <span className="board-wx"> Every cleaner slot has fog, rain or strong gusts forecast, so this one is picked on air alone{recNotes?.flags.length ? ` (${recNotes.flags.join(', ').toLowerCase()})` : ''}.</span>}
+            {recNotes?.festival && <span className="board-wx"> 🎆 {recNotes.festival}</span>}
           </p>
         )}
         {recGround && (
           <div className="board-actions">
             <button type="button" className="pill pill-light" onClick={() => setSelected(recGround.id)}>Show this ground</button>
+            {rec.window && <WhatsAppButton href={whatsappLink(recGround, rec.window.start, rec.window.end, rec.window.avgPm25)} />}
           </div>
         )}
         {error && <p className="notice notice-error">Couldn't refresh: {error}</p>}
@@ -216,7 +225,7 @@ function Plate({ label, value }: { label: string; value: number | null | undefin
   return (
     <div className="plate" style={{ ['--band' as string]: band.color }}>
       <span className="plate-value">{shown == null ? '–' : Math.round(shown)}</span>
-      <span className="plate-label">{label}<br />{band.category.toLowerCase()}</span>
+      <span className="plate-label">{label}<br />{band.category.toLowerCase()}{value != null && <span className="plate-aqi">AQI {aqiFromPm25(value)}</span>}</span>
     </div>
   );
 }

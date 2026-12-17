@@ -1,6 +1,10 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { CityBadge, CityPicker, type CityChoice } from './CityPicker';
-import { bandFor, PM25_BANDS } from '../../shared/aqi';
+import { aqiFromPm25, bandFor, PM25_BANDS } from '../../shared/aqi';
+import { FESTIVALS, upcomingFestivals } from '../../shared/festivals';
+import { blocksPractice, FLAG_TEXT, weatherFlags, weatherLine, type WeatherFlag } from '../../shared/weather';
+import { blockNotes, whatsappLink } from '../share';
+import { WhatsAppButton } from './WhatsAppButton';
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { ForecastPoint, GroundStatus, PracticeWindow } from '../../shared/types';
 import { axisIST, dayIST, hourIST, localHourIST as localHour, longDayIST as longDay, shortDayIST as shortDay, spokenIST as spokenHour } from '../format';
@@ -17,25 +21,38 @@ function blockAt(f: ForecastPoint[], i: number, hours: number) {
   const slice = f.slice(i, i + hours);
   if (slice.length < hours) return null;
   if (!slice.every((p, k) => k === 0 || Date.parse(p.time) - Date.parse(slice[k - 1].time) === HOUR)) return null;
-  return { start: slice[0].time, end: new Date(Date.parse(slice[hours - 1].time) + HOUR).toISOString(), avg: slice.reduce((s, p) => s + p.pm25, 0) / hours, practice: slice.every((p) => isPractice(p.time)) };
+  return {
+    start: slice[0].time, end: new Date(Date.parse(slice[hours - 1].time) + HOUR).toISOString(),
+    avg: slice.reduce((s, p) => s + p.pm25, 0) / hours,
+    practice: slice.every((p) => isPractice(p.time)),
+    clear: !slice.some(blocksPractice),
+  };
 }
 
-/** Cleanest block of `hours` inside practice hours, from the current hour on (same rule as the backend's bestWindow). */
+const WX_ICON: Record<WeatherFlag, string> = { 'dense-fog': '🌫️', fog: '🌫️', rain: '🌧️', gusts: '💨', windy: '🍃' };
+
+/**
+ * Cleanest block of `hours` inside practice hours, from the current hour on, avoiding fog, likely rain and strong
+ * gusts; if the weather rules out every block, the cleanest on air alone (same rule as the backend's bestWindow).
+ */
 function bestBlock(f: ForecastPoint[], hours: number, now: number) {
   let best: ReturnType<typeof blockAt> = null;
+  let bestAny: ReturnType<typeof blockAt> = null;
   f.forEach((p, i) => {
     if (Date.parse(p.time) < now - 30 * 60 * 1000) return;
     const b = blockAt(f, i, hours);
-    if (b && b.practice && (!best || b.avg < best.avg)) best = b;
+    if (!b || !b.practice) return;
+    if (!bestAny || b.avg < bestAny.avg) bestAny = b;
+    if (b.clear && (!best || b.avg < (best as NonNullable<typeof best>).avg)) best = b;
   });
-  return best as ReturnType<typeof blockAt>;
+  return (best ?? bestAny) as ReturnType<typeof blockAt>;
 }
 
 type SortKey = 'rank' | 'window' | { hour: string };
 type Probe = { row: number; col: number } | null;
 
 /**
- * Grounds × next 36 hours, each cell tinted by the corrected forecast.
+ * Grounds × next 72 hours, each cell tinted by the corrected forecast, with fog, wind, rain and festival marks.
  * Point at, tap or arrow-key through a cell to read it; click it to plan a session there.
  */
 export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, groundId, selected, onSelect, hovered = null, onHover }: {
@@ -59,6 +76,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   const rowTops = useRef(new Map<string, number>());
 
   const now = Date.now();
+  const festivalsAhead = useMemo(() => upcomingFestivals(new Date(), 21), []);
   const allTimes = grounds.find((g) => g.forecast.length)?.forecast.map((p) => p.time) ?? [];
   const times = allTimes.filter((t) => !practiceOnly || isPractice(t));
   const timeKey = allTimes.join();
@@ -86,6 +104,9 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     else if (typeof sort === 'object') list.sort((a, b) => (pmAt(a, sort.hour)?.pm25 ?? Infinity) - (pmAt(b, sort.hour)?.pm25 ?? Infinity));
     return list;
   }, [grounds, sort, windows]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The weather strip follows the selected ground, or the top row; weather barely changes across one city.
+  const wxGround = rows.find((g) => g.id === selected) ?? rows[0] ?? null;
 
   // Slide rows to their new places when the order changes (skipped when reduced motion is asked for).
   useLayoutEffect(() => {
@@ -152,7 +173,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     const i = g?.forecast.findIndex((p) => p.time === plan.time) ?? -1;
     if (!g || i < 0) return null;
     const b = blockAt(g.forecast, i, hours) ?? blockAt(g.forecast, i, 1);
-    return b && { g, ...b, band: bandFor(Math.round(b.avg)) };
+    return b && { g, ...b, band: bandFor(Math.round(b.avg)), notes: blockNotes(g.forecast.filter((p) => p.time >= b.start && p.time < b.end)) };
   })();
   const inPlan = (g: GroundStatus, t: string) => planned && planned.g.id === g.id && t >= planned.start && t < planned.end;
 
@@ -162,7 +183,10 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     const p = g && pmAt(g, times[probe.col]);
     if (!p) return null;
     const band = bandFor(Math.round(p.pm25));
-    const W = 280;
+    const flags = weatherFlags(p);
+    const wx = weatherLine(p);
+    const fest = p.festival ? FESTIVALS.find((f) => f.id === p.festival) : null;
+    const W = 300;
     const left = Math.max(8, Math.min(cardAt.x - W / 2, window.innerWidth - W - 8));
     const above = cardAt.y > 220;
     return (
@@ -171,9 +195,11 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         <span className="haze-card-time">{dayIST(p.time)}, {hourIST(p.time)} IST</span>
         <span className="haze-card-value">
           <span className="haze-swatch" style={{ background: band.color }} aria-hidden="true" />
-          <b>{Math.round(p.pm25)}</b> µg/m³ <span className="haze-card-cat">{band.category}</span>
+          <b>{Math.round(p.pm25)}</b> µg/m³ <span className="haze-card-aqi">AQI {aqiFromPm25(p.pm25)}</span> <span className="haze-card-cat">{band.category}</span>
         </span>
-        <span className="haze-card-model">Model said {Math.round(p.modelPm25)}; corrected against live readings.</span>
+        {wx && <span className="haze-card-wx">{flags.length ? <b>{flags.map((f) => `${WX_ICON[f]} ${FLAG_TEXT[f]}`).join(', ')} · </b> : null}{wx}</span>}
+        {fest && <span className="haze-card-fest">🎆 {fest.name}: {fest.why} We raised this hour by {Math.round(((p.festivalFactor ?? 1) - 1) * 100)}%.</span>}
+        <span className="haze-card-model">Model said {Math.round(p.modelPm25)}; corrected against live readings{fest ? ' and the festival' : ''}.</span>
         <span className="haze-card-advice">{band.advice}</span>
       </div>
     );
@@ -185,11 +211,11 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   return (
     <section className="haze" id="hours" aria-labelledby="haze-title">
       <div className="section-head">
-        <h2 id="haze-title">The next 36 hours{cityChoice.city ? <span className="h2-city"> in {cityChoice.city}</span> : null}</h2>
+        <h2 id="haze-title">The next 72 hours{cityChoice.city ? <span className="h2-city"> in {cityChoice.city}</span> : null}</h2>
         <p>
           Each square is one hour of expected PM2.5. Outlines mark each ground's cleanest {hours}-hour session in practice hours
-          ({PRACTICE_HOURS.start} am to {PRACTICE_HOURS.end - 12} pm); the heavy one is the best of them. Point at or tap a square to read it,
-          click it to plan a session there, or click an hour to rank grounds by it.
+          ({PRACTICE_HOURS.start} am to {PRACTICE_HOURS.end - 12} pm), skipping hours with fog, rain or strong gusts; the heavy one is the best
+          of them. Hatched squares are foggy. Point at or tap a square to read it, click it to plan a session there, or click an hour to rank grounds by it.
         </p>
       </div>
 
@@ -222,14 +248,30 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         </label>
       </div>
       <CityBadge city={cityChoice.city} n={grounds.length} onClear={() => cityChoice.onCity(null)} />
+      {festivalsAhead.length > 0 && (
+        <div className="haze-festival" role="note">
+          <span aria-hidden="true">🎆</span>
+          <span>
+            {festivalsAhead.map(({ festival: f, starts }, i) => (
+              <span key={f.id}>{i ? '; ' : ''}<b>{f.name}</b>, {dayIST(starts)}: {f.why.replace(/\.$/, '').toLowerCase()}</span>
+            ))}.{' '}
+            {festivalsAhead.some((x) => Date.parse(x.starts) < Date.parse(allTimes[allTimes.length - 1]))
+              ? 'Those hours are raised in the forecast below (marked 🎆), because the air model does not include fireworks or bonfires.'
+              : 'Once it is within 72 hours, we raise the forecast for those hours, because the air model does not include fireworks or bonfires.'}
+          </span>
+        </div>
+      )}
 
       {planned ? (
         <div className="haze-plan" role="status">
           <span className="haze-swatch" style={{ background: planned.band.color }} aria-hidden="true" />
           <span>
             Planned: <strong>{planned.g.name}, {shortDay(planned.start)} {hourIST(planned.start)} to {hourIST(planned.end)}</strong>, about{' '}
-            {Math.round(planned.avg)} µg/m³ ({planned.band.category}).{!planned.practice && ' Part of this is outside practice hours.'}
+            {Math.round(planned.avg)} µg/m³, AQI {aqiFromPm25(planned.avg)} ({planned.band.category}).{!planned.practice && ' Part of this is outside practice hours.'}
+            {planned.notes.flags.length > 0 && <> <b className="haze-plan-wx">{planned.notes.flags.join(', ')}.</b></>}
+            {planned.notes.festival && <> 🎆 {planned.notes.festival}</>}
           </span>
+          <WhatsAppButton className="haze-plan-wa" href={whatsappLink(planned.g, planned.start, planned.end, planned.avg)} label="Send on WhatsApp" />
           <button type="button" className="haze-plan-clear" onClick={() => setPlan(null)}>Clear</button>
         </div>
       ) : (
@@ -268,6 +310,19 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                 );
               })}
             </tr>
+            <tr className="haze-wx-row">
+              <th scope="row" className="haze-ground-col haze-wx-label">Weather <span>· wind km/h</span></th>
+              {times.map((t, c) => {
+                const p = wxGround && pmAt(wxGround, t);
+                const f = p ? weatherFlags(p)[0] : undefined;
+                const tick = meta.get(t)!.hour % 3 === 0 && c < times.length - 1;
+                return (
+                  <th key={t} scope="col" className="haze-wx" title={p ? [p.festival ? `🎆 ${FESTIVALS.find((x) => x.id === p.festival)?.name}` : '', weatherLine(p)].filter(Boolean).join(' · ') : undefined}>
+                    {p?.festival ? '🎆' : f ? WX_ICON[f] : tick && p?.windKmh != null ? <span className="haze-wx-wind">{Math.round(p.windKmh)}</span> : ''}
+                  </th>
+                );
+              })}
+            </tr>
           </thead>
           <tbody>
             {rows.map((g, r) => {
@@ -294,6 +349,8 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                         className={[
                           'haze-cell',
                           m.practice ? '' : 'haze-off',
+                          p.visibilityM != null && p.visibilityM < 1000 ? 'wx-fog' : '',
+                          p.festival ? 'fest' : '',
                           win ? (g.id === overall ? 'win win-best' : 'win') : '',
                           edge,
                           inPlan(g, t) ? 'is-plan' : '',
@@ -301,7 +358,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                           probe?.row === r && probe?.col === c ? 'is-probe' : '',
                         ].join(' ').replace(/\s+/g, ' ').trim()}
                         style={{ ['--cell' as string]: band.color }}
-                        aria-label={`${g.name}, ${m.spoken}, ${Math.round(p.pm25)} micrograms, ${band.category}`}
+                        aria-label={`${g.name}, ${m.spoken}, ${Math.round(p.pm25)} micrograms, AQI ${aqiFromPm25(p.pm25)}, ${band.category}${weatherFlags(p).map((f) => `, ${FLAG_TEXT[f]}`).join('')}${p.festival ? ', festival' : ''}`}
                         onMouseEnter={() => { if (!isScrolling()) show(r, c); }}
                         onFocus={(e) => { setFocus({ row: r, col: c }); show(r, c); }}
                         onBlur={() => setProbe(null)}
@@ -321,10 +378,15 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         {legend.map((b) => (
           <li key={b.category}>
             <span className="haze-swatch" style={{ background: b.color }} aria-hidden="true" />
-            {b.category} <span className="haze-legend-range">{Number.isFinite(b.max) ? `${b.from}–${b.max}` : `${b.from}+`}</span>
+            {b.category} <span className="haze-legend-range">{Number.isFinite(b.max) ? `${b.from}–${b.max}` : `${b.from}+`} µg/m³ · AQI {aqiFromPm25(b.from)}–{Number.isFinite(b.max) ? aqiFromPm25(b.max) : 500}</span>
           </li>
         ))}
+        <li><span className="haze-swatch wx-fog-swatch" aria-hidden="true" />Fog (under 1 km)</li>
+        <li>🌧️ Rain likely</li>
+        <li>💨 Strong gusts · 🍃 Windy</li>
+        <li>🎆 Festival (fireworks, bonfires)</li>
       </ul>
+      <p className="haze-aqi-note">AQI here is India's scale worked out from each hour's PM2.5. The official AQI averages a whole day and several pollutants, so it can differ.</p>
       {card}
     </section>
   );

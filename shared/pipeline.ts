@@ -1,6 +1,8 @@
 import { bandFor } from './aqi.js';
 import { estimateGround } from './estimate.js';
-import { bestWindow, correctForecast } from './forecast.js';
+import { bestWindow, correctForecast, withWeather } from './forecast.js';
+import { HORIZON_HOURS } from './grounds.js';
+import type { HourWeather } from './weather.js';
 import { IDENTITY, type Calibration } from './calibrate.js';
 import type { Ground, GroundStatus, PracticeWindow, StationReading, StatusResponse } from './types.js';
 
@@ -9,6 +11,8 @@ export interface ModelInput {
   now: number | null;
   points: { time: string; pm25: number }[];
   calibration?: Calibration | null;
+  /** Hourly fog, wind and rain at this ground, if the weather call worked. */
+  weather?: ({ time: string } & HourWeather)[] | null;
 }
 
 /** Turn raw station readings + model forecasts into ranked ground statuses. */
@@ -22,7 +26,10 @@ export function buildStatuses(
     const model = models[i] ?? null;
     const estimate = estimateGround(g, stations, now, model?.now ?? null);
     const calibration = model?.calibration ?? IDENTITY;
-    const forecast = model ? correctForecast(model.points, estimate.pm25, model.now, now, calibration) : [];
+    const horizon = now.getTime() + HORIZON_HOURS * 3.6e6;
+    const forecast = model
+      ? withWeather(correctForecast(model.points, estimate.pm25, model.now, now, calibration), model.weather).filter((p) => Date.parse(p.time) <= horizon)
+      : [];
     const band = bandFor(estimate.pm25);
     return {
       ...g,
@@ -33,8 +40,8 @@ export function buildStatuses(
       advice: band.advice,
       modelNowPm25: model?.now ?? null,
       calibration,
-      forecast: forecast.filter((p) => new Date(p.time).getTime() <= now.getTime() + 36 * 3.6e6),
-      bestWindow: bestWindow(forecast.filter((p) => new Date(p.time).getTime() <= now.getTime() + 36 * 3.6e6), now),
+      forecast,
+      bestWindow: bestWindow(forecast, now),
       rank: 0,
     };
   });

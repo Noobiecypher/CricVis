@@ -338,13 +338,7 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
   .haze-ground-col .link-button { display: block; max-width: 7.75rem; overflow: hidden; text-overflow: ellipsis; }
 }
 
-/* Wide screens: the grid fits, so let its hour row stick under the nav while the page scrolls past. */
-@media (min-width: 1200px) {
-  .haze-scroll { overflow: visible; }
-  /* One sticky row, not 37 sticky cells: far less for the browser to track on every scrolled frame. */
-  .haze-grid thead { position: sticky; top: 4.6rem; z-index: 5; }
-  .haze-grid thead th { background: var(--chalk); }
-}
+/* 72 hours is wider than any screen, so the grid scrolls sideways everywhere; the ground names stay put. */
 /* Press and hover feedback on planner cards: transform only, under 150 ms. */
 .score-hit { transition: transform 120ms ease-out; }
 .score-hit:active { transform: scale(0.985); }
@@ -370,3 +364,34 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
 .map-citybar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.9rem 0 0; }
 .map-citybar .city-badge { margin: 0; }
 .map-city-tag { position: absolute; z-index: 800; top: 12px; left: 50%; transform: translateX(-50%); padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--board); color: #fff; font: 700 0.9rem/1 var(--body); letter-spacing: 0.04em; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); pointer-events: none; }
+
+/* 72 hours: weather strip, fog hatching, festival marks, AQI, WhatsApp. */
+.haze-wx-row th { padding: 0 0 0.25rem; }
+.haze-wx { height: 1.25rem; font-size: 0.78rem; line-height: 1; text-align: left; font-weight: 400; white-space: nowrap; overflow: visible; }
+.haze-wx-wind { font-size: 0.68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.haze-wx-label { font: 600 0.72rem/1.2 var(--body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.haze-wx-label span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.haze-cell.wx-fog { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 2px, transparent 2px 5px); }
+.haze-cell.fest::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #7a1fa2; box-shadow: 0 0 0 1.5px #fff; }
+.haze-swatch.wx-fog-swatch { background: #c9c3b2 repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0 2px, transparent 2px 5px); }
+.haze-legend-range { white-space: nowrap; }
+.haze-aqi-note { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); max-width: 70ch; }
+.haze-card-aqi { font-weight: 700; color: #fff; }
+.haze-card-wx, .haze-card-fest { font-size: 0.85rem; line-height: 1.35; }
+.haze-card-fest { color: #ffcf8a; }
+.haze-festival { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0 0 0.75rem; padding: 0.7rem 1rem; border-radius: var(--r-md); background: #fff4e0; border: 1px solid #f0cf96; color: #5d3b00; font-size: 0.92rem; line-height: 1.45; }
+.haze-festival > span:first-child { font-size: 1.15rem; line-height: 1.2; }
+.haze-plan-wx { color: #ffd98a; }
+.pill.pill-wa { gap: 0.45rem; background: #25d366; color: #0b2e18; border-color: #25d366; font-weight: 700; text-decoration: none; }
+.pill.pill-wa:hover { background: #1fbe5b; }
+.pill-icon-wa { flex: none; }
+.haze-plan-wa { margin-left: auto; padding: 0.35rem 0.85rem; font-size: 0.85rem; white-space: nowrap; }
+.haze-plan-wa + .haze-plan-clear { margin-left: 0; }
+.board-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.board-wx { display: inline; }
+.plate-aqi { display: block; margin-top: 0.15rem; font-weight: 700; color: var(--ink); }
+.score-aqi { display: block; margin-top: 0.2rem; font: 700 0.78rem/1 var(--body); font-style: normal; color: var(--muted); letter-spacing: 0.02em; }
+@media (max-width: 640px) {
+  .haze-plan { flex-wrap: wrap; }
+  .haze-plan-wa { margin-left: 0; }
+}

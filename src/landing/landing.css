@@ -319,3 +319,5 @@
 .hero-scrub.is-loading .hero-range input { opacity: 0.45; }
 .hero-band-empty { background: rgba(255, 255, 255, 0.12); height: 1.3rem; }
 .hero-skel { opacity: 0.5; }
+.hero-aqi { font: 700 0.82rem/1 var(--body); color: var(--cream); opacity: 0.85; white-space: nowrap; }
+.hero-aqi:empty { display: none; }

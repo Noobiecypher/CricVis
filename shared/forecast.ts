@@ -3,6 +3,8 @@ import { PRACTICE_HOURS, PRACTICE_WINDOW_HOURS, TIME_ZONE } from './grounds.js';
 import type { ForecastPoint, PracticeWindow } from './types.js';
 import { round } from './estimate.js';
 import { applyCalibration, IDENTITY, type Calibration } from './calibrate.js';
+import { festivalAt } from './festivals.js';
+import { blocksPractice, type HourWeather } from './weather.js';
 
 /**
  * Forecast = calibrated model (see calibrate.ts), then nudged so the current
@@ -27,8 +29,24 @@ export function correctForecast(
     .map((p) => {
       const leadH = Math.max(0, (new Date(p.time).getTime() - now.getTime()) / 3.6e6);
       const b = 1 + (bias - 1) * 0.5 ** (leadH / BIAS_FADE_HOURS);
-      return { time: p.time, modelPm25: round(p.pm25, 1), pm25: round(applyCalibration(calibration, p.pm25) * b, 1) };
+      const fest = festivalAt(p.time);
+      const pm = applyCalibration(calibration, p.pm25) * b * (fest?.factor ?? 1);
+      const point: ForecastPoint = { time: p.time, modelPm25: round(p.pm25, 1), pm25: round(pm, 1) };
+      if (fest) { point.festival = fest.festival.id; point.festivalFactor = fest.factor; }
+      return point;
     });
+}
+
+/** Add each hour's weather to the forecast (matched by hour; hours without weather are left as they are). */
+export function withWeather(f: ForecastPoint[], weather: ({ time: string } & HourWeather)[] | null | undefined): ForecastPoint[] {
+  if (!weather?.length) return f;
+  const byTime = new Map(weather.map((w) => [w.time, w]));
+  return f.map((p) => {
+    const w = byTime.get(p.time);
+    if (!w) return p;
+    const { time: _t, ...rest } = w;
+    return { ...p, ...rest };
+  });
 }
 
 export function localHour(iso: string): number {
@@ -36,8 +54,19 @@ export function localHour(iso: string): number {
   return Number(h) % 24;
 }
 
-/** Cleanest consecutive N-hour block inside practice hours, from the next full hour on. */
+/**
+ * Cleanest consecutive N-hour block inside practice hours, from the next full hour on, skipping hours with
+ * fog, likely rain or strong gusts. If the weather rules out every block, the cleanest one is picked on air alone
+ * and marked `weatherIgnored`.
+ */
 export function bestWindow(forecast: ForecastPoint[], now: Date, hours = PRACTICE_WINDOW_HOURS): PracticeWindow | null {
+  return cleanest(forecast, now, hours, true) ?? (() => {
+    const w = cleanest(forecast, now, hours, false);
+    return w && { ...w, weatherIgnored: true };
+  })();
+}
+
+function cleanest(forecast: ForecastPoint[], now: Date, hours: number, mindWeather: boolean): PracticeWindow | null {
   const future = forecast.filter((p) => new Date(p.time).getTime() >= now.getTime() - 30 * 60 * 1000);
   let best: PracticeWindow | null = null;
   for (let i = 0; i + hours <= future.length; i++) {
@@ -49,6 +78,7 @@ export function bestWindow(forecast: ForecastPoint[], now: Date, hours = PRACTIC
       return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end;
     });
     if (!inHours) continue;
+    if (mindWeather && slice.some(blocksPractice)) continue;
     const avg = slice.reduce((s, p) => s + p.pm25, 0) / hours;
     if (!best || avg < best.avgPm25) {
       const end = new Date(new Date(slice[hours - 1].time).getTime() + 3.6e6).toISOString();

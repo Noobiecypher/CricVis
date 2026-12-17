@@ -1,7 +1,7 @@
 const IST = 'Asia/Kolkata';
 
 // Formatters are built once: constructing an Intl.DateTimeFormat costs far more than using one,
-// and the 36-hour grid formats hundreds of times per render.
+// and the 72-hour grid formats hundreds of times per render.
 const TIME = new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true });
 const DAY = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'short', day: 'numeric', month: 'short' });
 const HOUR24 = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: 'numeric', hour12: false });

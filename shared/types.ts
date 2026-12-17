@@ -1,3 +1,4 @@
+import type { HourWeather } from './weather.js';
 /** Types shared by the Lambda functions and the web app. */
 
 export interface Ground {
@@ -67,13 +68,16 @@ export interface GroundEstimate {
   contributions: Contribution[];
 }
 
-export interface ForecastPoint {
+export interface ForecastPoint extends HourWeather {
   /** ISO UTC hour */
   time: string;
   /** Model PM2.5 after correcting it toward live readings. */
   pm25: number;
   /** Raw model value from Open-Meteo / CAMS. */
   modelPm25: number;
+  /** Set when a festival raised this hour: the festival's id and the factor applied. */
+  festival?: string;
+  festivalFactor?: number;
 }
 
 export interface PracticeWindow {
@@ -81,6 +85,8 @@ export interface PracticeWindow {
   end: string;
   avgPm25: number;
   category: string;
+  /** True when every cleaner window had fog, rain or strong gusts, so this one was picked on air alone. */
+  weatherIgnored?: boolean;
 }
 
 export interface GroundStatus extends Ground {

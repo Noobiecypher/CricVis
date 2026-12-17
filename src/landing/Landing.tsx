@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { bandFor, PM25_BANDS } from '../../shared/aqi';
+import { bandFor, PM25_BANDS, aqiFromPm25 } from '../../shared/aqi';
 import { distanceFactor, freshnessFactor, labelFor, PARAMS } from '../../shared/estimate';
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { GroundStatus, StatusResponse } from '../../shared/types';
 import { AlertForm } from '../components/AlertForm';
-import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour, longDayIST, spokenIST } from '../format';
+import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour, longDayIST, shortDayIST, spokenIST } from '../format';
 import { NEAREST_METRO, fieldOf, lastLeg, mapsLinks } from '../metro';
 import { LineDots } from '../components/GroundTravel';
 import { HazeScene, hazeLevel, skyAt } from '../site/HazeScene';
@@ -79,6 +79,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
   const pending = useRef(0);
   const frame = useRef<HTMLDivElement>(null);
   const numEl = useRef<HTMLElement>(null);
+  const aqiEl = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
   const pmAt = useCallback((x: number) => {
@@ -132,6 +133,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
     setFog(hazeLevel(shown));
     setSky(hourAt(x));
     if (numEl.current) numEl.current.textContent = shown == null ? '–' : String(Math.round(shown));
+    if (aqiEl.current) aqiEl.current.textContent = shown == null ? '' : `AQI ${aqiFromPm25(shown)}`;
     if (input.current) {
       input.current.style.setProperty('--pct', `${last ? (x / last) * 100 : 0}%`);
       if (Number(input.current.value) !== Math.round(x * SCRUB_STEPS)) input.current.value = String(Math.round(x * SCRUB_STEPS));
@@ -219,7 +221,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
           <h1>Find the clean-air window for practice.</h1>
           <p>
             Live PM2.5 at {ranked.length || 'the'} cricket grounds across Delhi NCR, corrected against the nearest monitors, and the
-            cleanest two hours to train in the next day and a half.
+            cleanest two hours to train in the next three days.
           </p>
           <div className="hero-ctas">
             <a className="pill pill-light" href={focus ? plannerLink(focus.id) : '/planner/'}>
@@ -244,7 +246,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
           /* Same size as the real bar, so nothing jumps when the data lands. */
           <div className="hero-scrub is-loading" aria-hidden="true">
             <div className="hero-scrub-read">
-              <span className="hero-scrub-when">Loading the next 36 hours…</span>
+              <span className="hero-scrub-when">Loading the next 72 hours…</span>
               <span className="hero-scrub-value"><b>–</b> µg/m³<span className="hero-band hero-band-empty" /></span>
             </div>
             <div className="hero-range"><input type="range" disabled tabIndex={-1} defaultValue={0} /></div>
@@ -257,6 +259,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
               <span className="hero-scrub-when">{hour === 0 ? 'Right now' : `${dayIST(point.time)}, ${hourIST(point.time)}`} at {focus.name}</span>
               <span className="hero-scrub-value">
                 <b ref={numEl}>–</b> µg/m³
+                <span ref={aqiEl} className="hero-aqi" />
                 <span className="hero-band" style={{ ['--band' as string]: band.color }}>{band.category}</span>
               </span>
             </div>
@@ -273,7 +276,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
               <button type="button" className="pill pill-outline-light" onClick={() => glideTo(0)} disabled={hour === 0}>Now</button>
               {winIdx >= 0 && (
                 <button type="button" className="pill pill-light" onClick={() => glideTo(winIdx)}>
-                  Jump to the best window, {hourIST(win!.start)}
+                  Jump to the best window, {dayIST(win!.start) === dayIST(new Date().toISOString()) ? "" : `${shortDayIST(win!.start)} `}{hourIST(win!.start)}
                 </button>
               )}
             </div>
@@ -534,7 +537,7 @@ function GroundCarousel({ grounds }: { grounds: GroundStatus[] }) {
                 <p className="gcard-pm"><b>{fmt(g.estimate.pm25)}</b> µg/m³ now
                   <span>likely {fmt(g.estimate.low)}–{fmt(g.estimate.high)}, {g.estimate.confidenceLabel} confidence</span>
                 </p>
-                <p className="gcard-win">{win ? `Best window: ${dayIST(win.start)}, ${hourIST(win.start)}–${hourIST(win.end)}, about ${Math.round(win.avgPm25)}` : 'No clean window in the next 36 hours'}</p>
+                <p className="gcard-win">{win ? `Best window: ${dayIST(win.start)}, ${hourIST(win.start)}–${hourIST(win.end)}, about ${Math.round(win.avgPm25)}` : 'No clean window in the next 72 hours'}</p>
                 {NEAREST_METRO[g.id]?.[0] && (() => { const m = NEAREST_METRO[g.id][0]; return (
                   <p className="gcard-metro"><LineDots stop={m} /> <span>Metro: <b>{m.name}</b>, {m.km.toFixed(1)} km, {lastLeg(m.km).replace(/, or .*$/, '').replace(/^too far.*$/, 'then an auto or cab')}
                     {' · '}<a href={mapsLinks(g.name, g.campus, ...fieldOf(g)).photos} target="_blank" rel="noreferrer" tabIndex={active ? 0 : -1}>Photos</a></span></p>
@@ -616,7 +619,7 @@ function Scoreline({ ranked, data }: { ranked: GroundStatus[]; data: StatusRespo
       <div className="bento">
         <article className="bento-card bento-dark">
           <div className="bento-row">
-            <h3>Delhi's next 36 hours</h3>
+            <h3>Delhi NCR's next 72 hours</h3>
             <label className="switch">
               <input type="checkbox" checked={practiceOnly} onChange={(e) => setPracticeOnly(e.target.checked)} />
               <span className="switch-track" aria-hidden="true" />

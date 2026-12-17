@@ -12,8 +12,8 @@ export const handler = async () => {
   const apiKey = process.env.OPENAQ_API_KEY;
   if (!apiKey) throw new Error('OPENAQ_API_KEY secret is not set');
 
-  const { stations, statuses, openaqOk, modelOk } = await collect(GROUNDS, apiKey, now);
-  await saveRun(statuses, stations, now, { stations: stations.length, openaqOk, modelOk });
+  const { stations, statuses, openaqOk, modelOk, weatherOk } = await collect(GROUNDS, apiKey, now);
+  await saveRun(statuses, stations, now, { stations: stations.length, openaqOk, modelOk, weatherOk });
 
   const topicArn = process.env.ALERT_TOPIC_ARN;
   let sent = 0;

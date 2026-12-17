@@ -3,13 +3,22 @@
  * sign-in box, or checking a session that this browser already has), so the pages stay as light as before.
  */
 import { useSyncExternalStore } from 'react';
+import { apiUrl } from '../api';
 
 export interface Player { email: string; name: string | null }
 interface AuthConfig { region: string; userPoolId: string; userPoolClientId: string; oauth: unknown | null }
 
 let configPromise: Promise<AuthConfig | null> | null = null;
 export function authConfig(): Promise<AuthConfig | null> {
-  configPromise ??= fetch('/config.json').then((r) => (r.ok ? r.json() : null)).then((c) => c?.auth ?? null).catch(() => null);
+  // /config.json when the build wrote one; otherwise ask the API, which knows the user pool it was deployed with.
+  configPromise ??= fetch('/config.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then(async (c) => c?.auth ?? (async () => {
+      const base = await apiUrl();
+      if (!base) return null;
+      const r = await fetch(`${base}/config`);
+      return r.ok ? ((await r.json()).auth ?? null) : null;
+    })())
+    .catch(() => null);
   return configPromise;
 }
 

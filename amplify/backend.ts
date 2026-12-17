@@ -46,6 +46,9 @@ apiFn.addToRolePolicy(new PolicyStatement({
   resources: [topic.topicArn],
 }));
 
+backend.api.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
+backend.api.addEnvironment('USER_POOL_CLIENT_ID', backend.auth.resources.userPoolClient.userPoolClientId);
+
 for (const fn of [backend.ingest, backend.api]) {
   fn.addEnvironment('TABLE_NAME', table.tableName);
   fn.addEnvironment('ALERT_TOPIC_ARN', topic.topicArn);

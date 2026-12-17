@@ -309,11 +309,13 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
 /* Wide screens: the grid fits, so let its hour row stick under the nav while the page scrolls past. */
 @media (min-width: 1200px) {
   .haze-scroll { overflow: visible; }
-  .haze-grid thead th { position: sticky; top: 4.6rem; background: var(--chalk); }
-  .haze-grid thead th.haze-ground-col { z-index: 200; }
+  /* One sticky row, not 37 sticky cells: far less for the browser to track on every scrolled frame. */
+  .haze-grid thead { position: sticky; top: 4.6rem; z-index: 5; }
+  .haze-grid thead th { background: var(--chalk); }
 }
 /* Press and hover feedback on planner cards: transform only, under 150 ms. */
 .score-hit { transition: transform 120ms ease-out; }
 .score-hit:active { transform: scale(0.985); }
 .plate { transition: transform 140ms ease-out; }
 .plate:hover { transform: translateY(-3px) rotate(-1deg); }
+

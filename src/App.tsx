@@ -16,7 +16,17 @@ import { useStatus } from './site/useStatus';
 const GroundMap = lazy(() => import('./components/GroundMap').then((m) => ({ default: m.GroundMap })));
 
 function MapSlot(props: ComponentProps<typeof GroundMap>) {
-  const [ref, near] = useInView<HTMLDivElement>('800px 0px');
+  const [ref, nearby] = useInView<HTMLDivElement>('800px 0px');
+  // Mount it while the browser is idle after the page settles, so the one-off cost of building the
+  // map never lands in the middle of a scroll; coming near it first also mounts it.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const id = ric(() => setIdle(true), { timeout: 2500 });
+    return () => cancel(id);
+  }, []);
+  const near = nearby || idle;
   const placeholder = <div className="map-placeholder" aria-hidden="true" />;
   return (
     <div id="map" ref={ref}>

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 import { apiUrl } from '../api';
 
 export interface Player { email: string; name: string | null }
-interface AuthConfig { region: string; userPoolId: string; userPoolClientId: string; oauth: unknown | null }
+interface AuthConfig { region: string; userPoolId: string; userPoolClientId: string; oauth: { domain: string; providers: string[] } | null }
 
 let configPromise: Promise<AuthConfig | null> | null = null;
 export function authConfig(): Promise<AuthConfig | null> {
@@ -28,8 +28,20 @@ async function lib() {
   libPromise ??= (async () => {
     const cfg = await authConfig();
     if (!cfg) throw new Error('Sign-in is not set up on this site yet.');
-    const [{ Amplify }, auth] = await Promise.all([import('aws-amplify'), import('aws-amplify/auth')]);
-    Amplify.configure({ Auth: { Cognito: { userPoolId: cfg.userPoolId, userPoolClientId: cfg.userPoolClientId, loginWith: { email: true } } } });
+    const [{ Amplify }, { Hub }, auth] = await Promise.all([import('aws-amplify'), import('aws-amplify/utils'), import('aws-amplify/auth'), import('aws-amplify/auth/enable-oauth-listener')]);
+    const home = `${location.origin}/`;
+    Amplify.configure({ Auth: { Cognito: {
+      userPoolId: cfg.userPoolId, userPoolClientId: cfg.userPoolClientId,
+      loginWith: {
+        email: true,
+        ...(cfg.oauth ? { oauth: { domain: cfg.oauth.domain, scopes: ['email', 'profile', 'openid'], redirectSignIn: [home], redirectSignOut: [home], responseType: 'code' as const } } : {}),
+      },
+    } } });
+    // Back from Google: finish signing in, then tell the page (which puts the nearest grounds first).
+    Hub.listen('auth', ({ payload }) => {
+      if (payload.event === 'signInWithRedirect') refreshPlayer().then((p) => { if (p) window.dispatchEvent(new Event('cav-signed-in')); });
+      if (payload.event === 'signInWithRedirect_failure') redirectError = 'Google sign-in didn\'t finish. Try again, or use email.';
+    });
     return auth;
   })();
   libPromise.catch(() => { libPromise = null; });
@@ -55,7 +67,14 @@ const hasSession = () => {
   try { return Object.keys(localStorage).some((k) => k.startsWith('CognitoIdentityServiceProvider.') && k.endsWith('.LastAuthUser')); } catch { return false; }
 };
 
+/** Set when coming back from Google failed, so the sign-in box can say so. */
+export let redirectError: string | null = null;
+
+/** Landing on the site with ?code=…&state=… means Google just sent the player back. */
+const backFromGoogle = () => { const q = new URLSearchParams(location.search); return q.has('code') && q.has('state'); };
+
 export async function refreshPlayer() {
+  if (backFromGoogle()) { await lib().catch(() => {}); }
   if (!hasSession()) { set(null); return null; }
   try {
     const a = await lib();
@@ -135,6 +154,18 @@ export async function sendResetCode(email: string) {
 export async function setNewPassword(email: string, code: string, password: string) {
   const a = await lib();
   await a.confirmResetPassword({ username: email.trim().toLowerCase(), confirmationCode: code.trim(), newPassword: password });
+}
+
+/** Whether this site offers "Continue with Google". */
+export async function googleAvailable() {
+  const cfg = await authConfig();
+  return !!cfg?.oauth?.providers?.includes('Google');
+}
+
+/** Off to Google's sign-in page; the player comes back to the landing page, signed in. */
+export async function signInWithGoogle() {
+  const a = await lib();
+  await a.signInWithRedirect({ provider: 'Google' });
 }
 
 export async function signOut() {

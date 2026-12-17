@@ -21,8 +21,9 @@ export const handler = async (event: LambdaFunctionURLEvent): Promise<LambdaFunc
     if (method === 'POST' && path === '/subscribe') return await subscribe(event);
     // Public sign-in settings (pool and app client ids are not secrets), so the site needs no build-time config.
     if (method === 'GET' && path === '/config') {
-      const { USER_POOL_ID: userPoolId, USER_POOL_CLIENT_ID: userPoolClientId, AWS_REGION: region } = process.env;
-      return json(200, { auth: userPoolId && userPoolClientId ? { region, userPoolId, userPoolClientId, oauth: null } : null }, 300);
+      const { USER_POOL_ID: userPoolId, USER_POOL_CLIENT_ID: userPoolClientId, AWS_REGION: region, OAUTH_DOMAIN: domain } = process.env;
+      const oauth = domain ? { domain, providers: ['Google'] } : null;
+      return json(200, { auth: userPoolId && userPoolClientId ? { region, userPoolId, userPoolClientId, oauth } : null }, 300);
     }
     return json(404, { error: 'Not found' });
   } catch (err) {

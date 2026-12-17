@@ -42,12 +42,14 @@ type Probe = { row: number; col: number } | null;
  * Grounds × next 36 hours, each cell tinted by the corrected forecast.
  * Point at, tap or arrow-key through a cell to read it; click it to plan a session there.
  */
-export function HazeTimeline({ grounds, groundId, selected, onSelect }: {
+export function HazeTimeline({ grounds, groundId, selected, onSelect, hovered = null, onHover }: {
   grounds: GroundStatus[];
   window: PracticeWindow | null;
   groundId: string | null;
   selected: string | null;
   onSelect: (id: string) => void;
+  hovered?: string | null;
+  onHover?: (id: string | null) => void;
 }) {
   const [hours, setHours] = useState(2);
   const [practiceOnly, setPracticeOnly] = useState(false);
@@ -262,7 +264,8 @@ export function HazeTimeline({ grounds, groundId, selected, onSelect }: {
             {rows.map((g, r) => {
               const w = windows.get(g.id);
               return (
-                <tr key={g.id} data-id={g.id} className={`${probe?.row === r ? 'is-row' : ''}${selected === g.id ? ' is-selected' : ''}`}>
+                <tr key={g.id} data-id={g.id} className={`${probe?.row === r ? 'is-row' : ''}${selected === g.id ? ' is-selected' : ''}${hovered === g.id ? ' is-hover' : ''}`}
+                  onMouseEnter={() => onHover?.(g.id)} onMouseLeave={() => onHover?.(null)}>
                   <th scope="row" className="haze-ground-col">
                     <button type="button" className="link-button" aria-pressed={selected === g.id} onClick={() => onSelect(g.id)}>{g.name}</button>
                   </th>

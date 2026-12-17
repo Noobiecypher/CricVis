@@ -1,48 +1,68 @@
-import { useCallback, useEffect, useState } from 'react';
-import { loadStatus, type LoadedStatus } from './api';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { bandFor, PM25_BANDS } from '../shared/aqi';
 import { AlertForm } from './components/AlertForm';
 import { Explainer } from './components/Explainer';
 import { GroundMap } from './components/GroundMap';
 import { HazeTimeline } from './components/HazeTimeline';
 import { Scorecard } from './components/Scorecard';
 import { StationList } from './components/StationList';
-import { bandFor } from '../shared/aqi';
-import { ago, fmt, timeIST } from './format';
+import { ago, dayIST, fmt, hourIST, timeIST } from './format';
+import { SiteFooter } from './site/SiteFooter';
+import { SiteNav } from './site/SiteNav';
+import { useCountUp } from './site/useCountUp';
+import { useStatus } from './site/useStatus';
+
+const initialGround = () => new URLSearchParams(location.search).get('ground');
 
 export default function App() {
-  const [state, setState] = useState<LoadedStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [, tick] = useState(0);
+  const { state, error } = useStatus();
+  const [selected, setSelected] = useState<string | null>(initialGround);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [bandFilter, setBandFilter] = useState<string | null>(null);
+  const [solidOnly, setSolidOnly] = useState(false);
 
-  const refresh = useCallback(() => {
-    loadStatus().then((s) => { setState(s); setError(null); }).catch((e: Error) => setError(e.message));
-  }, []);
+  const data = state?.data;
+  const ranked = useMemo(() => (data ? [...data.grounds].sort((a, b) => a.rank - b.rank) : []), [data]);
+  const visible = useMemo(() => ranked.filter((g) => {
+    if (query && !`${g.name} ${g.campus}`.toLowerCase().includes(query.trim().toLowerCase())) return false;
+    if (bandFilter && bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).category !== bandFilter) return false;
+    if (solidOnly && g.estimate.confidenceLabel !== 'high') return false;
+    return true;
+  }), [ranked, query, bandFilter, solidOnly]);
 
+  // Arriving from the landing page with ?ground=…: bring that ground's row into view once.
   useEffect(() => {
-    refresh();
-    const poll = setInterval(refresh, 5 * 60 * 1000);
-    const clock = setInterval(() => tick((n) => n + 1), 60 * 1000);
-    return () => { clearInterval(poll); clearInterval(clock); };
-  }, [refresh]);
+    const id = initialGround();
+    if (!id || !data) return;
+    requestAnimationFrame(() => document.getElementById(`score-${id}`)?.scrollIntoView({ block: 'center' }));
+  }, [data]);
 
-  if (error && !state) return <main className="shell"><p className="notice notice-error">{error}</p></main>;
-  if (!state) return <main className="shell"><p className="loading">Reading the stations…</p></main>;
+  // Keep the address in step with the selection so it can be shared.
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (selected) url.searchParams.set('ground', selected); else url.searchParams.delete('ground');
+    history.replaceState(null, '', url);
+  }, [selected]);
 
-  const { data, demo } = state;
+  if (error && !state) return <Shell><p className="notice notice-error">{error}</p></Shell>;
+  if (!state || !data) return <Shell><p className="loading">Reading the stations…</p></Shell>;
+
+  const { demo } = state;
   const rec = data.recommendation;
   const recGround = data.grounds.find((g) => g.id === rec.groundId);
-  const ranked = [...data.grounds].sort((a, b) => a.rank - b.rank);
+  const sel = ranked.find((g) => g.id === selected) ?? null;
+  const bandsNow = PM25_BANDS.map((b) => ({
+    ...b, count: ranked.filter((g) => bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).category === b.category).length,
+  })).filter((b) => b.count);
 
   return (
-    <main className="shell">
-      <header className="masthead">
-        <span className="brand">Clear Air Window</span>
-        <span className="masthead-meta">
-          {demo ? `Sample data from ${timeIST(data.generatedAt)}` : `Updated ${data.lastRunAt ? ago(data.lastRunAt) : 'never'}`}
-          {' '}from {data.stations.length} stations across Delhi
-        </span>
-      </header>
+    <Shell>
+      <p className="planner-status">
+        <span className="live-dot" aria-hidden="true" />
+        {demo ? `Sample data from ${timeIST(data.generatedAt)}` : `Updated ${data.lastRunAt ? ago(data.lastRunAt) : 'never'}`}{' '}
+        from {data.stations.length} stations across Delhi
+      </p>
 
       <section className="board" aria-live="polite" aria-labelledby="board-title">
         <div className="board-main">
@@ -66,38 +86,95 @@ export default function App() {
             {recGround.advice}
           </p>
         )}
+        {recGround && (
+          <div className="board-actions">
+            <button type="button" className="pill pill-light" onClick={() => setSelected(recGround.id)}>Show this ground</button>
+          </div>
+        )}
         {error && <p className="notice notice-error">Couldn't refresh: {error}</p>}
       </section>
 
-      <HazeTimeline grounds={ranked} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected} />
+      <div className="filters" role="search" aria-label="Filter grounds">
+        <label className="search">
+          <span className="sr-only">Find a ground</span>
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M13 13l4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a ground or campus" />
+        </label>
+        <div className="chip-row" role="group" aria-label="Air quality now">
+          <button type="button" className="chip-btn" aria-pressed={!bandFilter} onClick={() => setBandFilter(null)}>All {ranked.length}</button>
+          {bandsNow.map((b) => (
+            <button key={b.category} type="button" className="chip-btn" aria-pressed={bandFilter === b.category}
+              onClick={() => setBandFilter(bandFilter === b.category ? null : b.category)}>
+              <span className="dot" style={{ background: b.color }} aria-hidden="true" />{b.category} {b.count}
+            </button>
+          ))}
+          <button type="button" className="chip-btn" aria-pressed={solidOnly} onClick={() => setSolidOnly(!solidOnly)}>Solid data only</button>
+        </div>
+        <p className="filters-count" aria-live="polite">
+          {visible.length === ranked.length ? `Showing all ${ranked.length} grounds` : `Showing ${visible.length} of ${ranked.length} grounds`}
+          {visible.length !== ranked.length && (
+            <button type="button" className="text-btn" onClick={() => { setQuery(''); setBandFilter(null); setSolidOnly(false); }}>Show all</button>
+          )}
+        </p>
+      </div>
 
-      <Scorecard grounds={ranked} selected={selected} onSelect={setSelected} />
+      {visible.length === 0 ? (
+        <p className="empty">No ground matches. Clear the search or pick another band to see grounds again.</p>
+      ) : (
+        <>
+          <HazeTimeline grounds={visible} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected}
+            hovered={hovered} onHover={setHovered} />
+          <Scorecard grounds={visible} selected={selected} onSelect={setSelected} hovered={hovered} onHover={setHovered} />
+        </>
+      )}
 
       <section className="split">
-        <GroundMap grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected} />
+        <GroundMap grounds={ranked} stations={data.stations} selected={selected} onSelect={setSelected}
+          hovered={hovered} onHover={setHovered} dimmed={visible.length === ranked.length ? null : new Set(visible.map((g) => g.id))} />
         <StationList stations={data.stations} grounds={ranked} selected={selected} />
       </section>
 
-      <section className="split split-even">
-        <AlertForm grounds={ranked} />
+      <section className="split split-even" id="alerts">
+        <div className="card"><AlertForm grounds={ranked} /></div>
         <Explainer />
       </section>
 
-      <footer className="footer">
-        Live readings: <a href="https://openaq.org" target="_blank" rel="noreferrer">OpenAQ</a> (CPCB, DPCC, IMD monitors).
-        Forecast: <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noreferrer">Open-Meteo</a> (Copernicus CAMS).
-        Bands follow India's National AQI for PM2.5. Not medical advice.
-      </footer>
-    </main>
+      {sel && (
+        <aside className="selbar" aria-label="Selected ground">
+          <span className="dot" style={{ background: bandFor(sel.estimate.pm25 == null ? null : Math.round(sel.estimate.pm25)).color }} aria-hidden="true" />
+          <span className="selbar-text">
+            <strong>{sel.name}</strong>
+            <span>
+              {fmt(sel.estimate.pm25)} µg/m³ now
+              {sel.bestWindow ? `, best ${dayIST(sel.bestWindow.start)} ${hourIST(sel.bestWindow.start)}–${hourIST(sel.bestWindow.end)}` : ''}
+            </span>
+          </span>
+          <a className="pill pill-light selbar-btn" href={`#score-${sel.id}`}>Details</a>
+          <a className="pill pill-light selbar-btn" href="#map">Map</a>
+          <button type="button" className="selbar-close" onClick={() => setSelected(null)} aria-label="Clear selection">×</button>
+        </aside>
+      )}
+    </Shell>
   );
 }
 
-/** A white tin number plate, like the ones hung on a manual scoreboard. */
+function Shell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <SiteNav page="planner" />
+      <main className="shell">{children}</main>
+      <SiteFooter />
+    </>
+  );
+}
+
+/** A white tin number plate, like the ones hung on a manual scoreboard. Counts up when data arrives. */
 function Plate({ label, value }: { label: string; value: number | null | undefined }) {
-  const band = bandFor(value);
+  const band = bandFor(value == null ? null : Math.round(value));
+  const shown = useCountUp(value == null ? null : Math.round(value));
   return (
     <div className="plate" style={{ ['--band' as string]: band.color }}>
-      <span className="plate-value">{fmt(value)}</span>
+      <span className="plate-value">{shown == null ? '–' : Math.round(shown)}</span>
       <span className="plate-label">{label}<br />{band.category.toLowerCase()}</span>
     </div>
   );

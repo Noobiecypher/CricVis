@@ -6,10 +6,12 @@ import { RangeBar } from './RangeBar';
 const CONF_TEXT = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'None' } as const;
 
 /** Grounds ranked by the cautious (upper) estimate, scorecard style. */
-export function Scorecard({ grounds, selected, onSelect }: {
+export function Scorecard({ grounds, selected, onSelect, hovered = null, onHover }: {
   grounds: GroundStatus[];
   selected: string | null;
   onSelect: (id: string) => void;
+  hovered?: string | null;
+  onHover?: (id: string | null) => void;
 }) {
   return (
     <section className="scorecard" aria-labelledby="score-title">
@@ -23,8 +25,9 @@ export function Scorecard({ grounds, selected, onSelect }: {
           const top = e.contributions[0];
           const band = bandFor(e.pm25);
           return (
-            <li key={g.id} className={`score-row${selected === g.id ? ' is-selected' : ''}`}>
-              <button type="button" className="score-hit" onClick={() => onSelect(g.id)} aria-pressed={selected === g.id}>
+            <li key={g.id} id={`score-${g.id}`} className={`score-row${selected === g.id ? ' is-selected' : ''}${hovered === g.id ? ' is-hover' : ''}`}
+              onMouseEnter={() => onHover?.(g.id)} onMouseLeave={() => onHover?.(null)}>
+              <button type="button" className="score-hit" onClick={() => onSelect(selected === g.id ? '' : g.id)} aria-expanded={selected === g.id} aria-pressed={selected === g.id}>
                 <span className="score-rank">{g.rank}</span>
                 <span className="score-name">
                   <strong>{g.name}</strong>

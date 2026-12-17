@@ -324,3 +324,7 @@
 /* Accuracy panel on the landing page, under the numbers. */
 .results .acc { margin-top: 2.5rem; }
 .results .acc h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+
+/* Weather at the ground, on the cards */
+.gw-compact { margin: 0.35rem 0 0; font-size: 0.86rem; opacity: 0.85; }
+.gw-compact span { font-weight: 700; }

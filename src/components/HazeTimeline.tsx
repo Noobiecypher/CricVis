@@ -31,6 +31,8 @@ function blockAt(f: ForecastPoint[], i: number, hours: number) {
   };
 }
 
+/** A day name ("Thu, 17 Dec") needs about this many hour columns before the next one starts. */
+const DAY_LABEL_COLS = 5;
 const WX_ICON: Record<WeatherFlag, string> = { 'dense-fog': '🌫️', fog: '🌫️', rain: '🌧️', gusts: '💨', windy: '🍃' };
 
 /**
@@ -109,8 +111,6 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     return list;
   }, [grounds, sort, windows]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The weather strip follows the selected ground, or the top row; weather barely changes across one city.
-  const wxGround = rows.find((g) => g.id === selected) ?? rows[0] ?? null;
 
   // Slide rows to their new places when the order changes (skipped when reduced motion is asked for).
   useLayoutEffect(() => {
@@ -296,6 +296,10 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                 const m = meta.get(t)!;
                 const h = m.hour;
                 const newDay = c === 0 || meta.get(times[c - 1])!.day !== m.day;
+                // Late in the evening the first day has only a few columns left: its name would run into the next
+                // day's, so it is left out (the hours still say when it is).
+                const nextDay = times.findIndex((x, k) => k > c && meta.get(x)!.day !== m.day);
+                const dayFits = !(c === 0 && nextDay !== -1 && nextDay < DAY_LABEL_COLS);
                 const sorted = typeof sort === 'object' && sort.hour === t;
                 // A day starting near the right edge gets its label hung leftwards, inside the grid;
                 // an hour label in the last column would be cut off, so it is left out.
@@ -304,25 +308,12 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                 return (
                   <th key={t} scope="col" aria-sort={sorted ? 'ascending' : undefined}
                     style={{ zIndex: dayAtEnd ? 4 + times.length : 3 + times.length - c }} /* labels overhang to the right: earlier columns paint on top */
-                    className={`haze-hour${newDay ? ' haze-day' : ''}${dayAtEnd ? ' is-end' : ''}${probe?.col === c ? ' is-col' : ''}${sorted ? ' is-sorted' : ''}`}>
-                    {newDay ? <span className="haze-daylabel">{m.day}</span> : null}
+                    className={`haze-hour${newDay && dayFits ? ' haze-day' : ''}${dayAtEnd ? ' is-end' : ''}${probe?.col === c ? ' is-col' : ''}${sorted ? ' is-sorted' : ''}`}>
+                    {newDay && dayFits ? <span className="haze-daylabel">{m.day}</span> : null}
                     <button type="button" className="haze-hour-btn" onClick={() => setSort({ hour: t })}
                       aria-label={`Rank grounds by air at ${m.spoken}`}>
                       {showHour ? m.axis : ''}
                     </button>
-                  </th>
-                );
-              })}
-            </tr>
-            <tr className="haze-wx-row">
-              <th scope="row" className="haze-ground-col haze-wx-label">Weather <span>· wind km/h</span></th>
-              {times.map((t, c) => {
-                const p = wxGround && pmAt(wxGround, t);
-                const f = p ? weatherFlags(p)[0] : undefined;
-                const tick = meta.get(t)!.hour % 3 === 0 && c < times.length - 1;
-                return (
-                  <th key={t} scope="col" className="haze-wx" title={p ? [p.festival ? `🎆 ${FESTIVALS.find((x) => x.id === p.festival)?.name}` : '', weatherLine(p)].filter(Boolean).join(' · ') : undefined}>
-                    {p?.festival ? '🎆' : f ? WX_ICON[f] : tick && p?.windKmh != null ? <span className="haze-wx-wind">{Math.round(p.windKmh)}</span> : ''}
                   </th>
                 );
               })}

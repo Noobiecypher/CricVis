@@ -365,12 +365,7 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
 .map-citybar .city-badge { margin: 0; }
 .map-city-tag { position: absolute; z-index: 800; top: 12px; left: 50%; transform: translateX(-50%); padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--board); color: #fff; font: 700 0.9rem/1 var(--body); letter-spacing: 0.04em; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); pointer-events: none; }
 
-/* 72 hours: weather strip, fog hatching, festival marks, AQI, WhatsApp. */
-.haze-wx-row th { padding: 0 0 0.25rem; }
-.haze-wx { height: 1.25rem; font-size: 0.78rem; line-height: 1; text-align: left; font-weight: 400; white-space: nowrap; overflow: visible; }
-.haze-wx-wind { font-size: 0.68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.haze-wx-label { font: 600 0.72rem/1.2 var(--body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); text-align: left; }
-.haze-wx-label span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+/* 72 hours: fog hatching, festival marks, AQI, WhatsApp. */
 .haze-cell.wx-fog { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 2px, transparent 2px 5px); }
 .haze-cell.fest::after { content: ''; position: absolute; bottom: 4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #7a1fa2; box-shadow: 0 0 0 1.5px #fff; }
 .haze-swatch.wx-fog-swatch { background: #c9c3b2 repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0 2px, transparent 2px 5px); }
@@ -410,3 +405,17 @@ tr.is-selected .haze-ground-col { padding-left: 0.75rem; }
 .you-tip::before { display: none; }
 :root[data-theme='dark'] .score-km { color: #7fb2f0; }
 
+
+/* Weather at a ground (from the forecast for the ground's own location) */
+.gw { margin: 0.75rem 0; }
+.gw-now { margin: 0 0 0.5rem; }
+.gw-now b { display: block; margin-bottom: 0.15rem; }
+.gw-days { border-collapse: collapse; font-size: 0.88rem; width: 100%; max-width: 36rem; }
+.gw-days caption { text-align: left; font-size: 0.8rem; color: var(--muted); padding-bottom: 0.3rem; }
+.gw-days th, .gw-days td { text-align: left; padding: 0.35rem 0.75rem 0.35rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gw-days thead th { font-weight: 600; color: var(--muted); font-size: 0.78rem; }
+.gw-days tbody th { font-weight: 600; }
+@media (max-width: 600px) {
+  .gw-days th, .gw-days td { white-space: normal; padding-right: 0.45rem; font-size: 0.8rem; }
+  .gw-days caption { font-size: 0.76rem; }
+}

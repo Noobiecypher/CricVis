@@ -18,6 +18,7 @@ import { useStatus } from '../site/useStatus';
 import { usePlayer } from '../site/auth';
 import { pinFavourites, useFavourites } from '../site/account';
 import { StarButton } from '../components/StarButton';
+import { GroundWeather } from '../components/GroundWeather';
 import { kmText, useNearMe, type NearStatus } from '../nearMe';
 import { haversineKm } from '../../shared/geo';
 
@@ -581,6 +582,7 @@ function GroundCarousel({ grounds, distances, signedIn, nearStatus, onNear, onNe
                 <p className="gcard-pm"><b>{fmt(g.estimate.pm25)}</b> µg/m³ now
                   <span>likely {fmt(g.estimate.low)}–{fmt(g.estimate.high)}, {g.estimate.confidenceLabel} confidence</span>
                 </p>
+                <GroundWeather g={g} compact />
                 <p className="gcard-win">{win ? `Best window: ${dayIST(win.start)}, ${hourIST(win.start)}–${hourIST(win.end)}, about ${Math.round(win.avgPm25)}` : 'No clean window in the next 72 hours'}</p>
                 {NEAREST_METRO[g.id]?.[0] && (() => { const m = NEAREST_METRO[g.id][0]; return (
                   <p className="gcard-metro"><LineDots stop={m} /> <span>Metro: <b>{m.name}</b>, {m.km.toFixed(1)} km, {lastLeg(m.km).replace(/, or .*$/, '').replace(/^too far.*$/, 'then an auto or cab')}

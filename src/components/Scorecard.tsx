@@ -7,6 +7,7 @@ import { RangeBar } from './RangeBar';
 import { GroundTravel } from './GroundTravel';
 import { kmText } from '../nearMe';
 import { StarButton } from './StarButton';
+import { GroundWeather } from './GroundWeather';
 
 const CONF_TEXT = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'None' } as const;
 
@@ -56,6 +57,7 @@ export const Scorecard = memo(function Scorecard({ grounds, distances = null, se
               {selected === g.id && (
                 <div className="score-detail">
                   <p>{e.confidenceReason} {g.advice}</p>
+                  <GroundWeather g={g} />
                   {g.contact && (
                     <p className="contact">
                       {g.contact.phone

@@ -39,7 +39,9 @@ The forecast runs **72 hours** ahead. Three more things shape it:
 - **Weather.** Open-Meteo's free weather forecast adds hourly visibility, wind, gusts, rain chance and
   temperature for each ground. The best window skips hours with fog (visibility under 1 km), rain
   likely (60% or more) or strong gusts (45 km/h or more); if every cleaner slot is ruled out, it falls
-  back to air alone and says so.
+  back to air alone and says so. Each ground's weather comes from the forecast for its own spot (a
+  ~5 km cell around the field) and is shown with the ground: now and per day of practice hours in the
+  planner's ground details, and "Weather here now" on the landing page cards.
 - **Festivals.** CAMS has no firework emissions, so for Diwali, Gurpurab, Dussehra, New Year's Eve and
   Lohri the affected hours are raised by a cautious factor (`shared/festivals.ts`, dates to update yearly).
 - **Indian AQI.** Every PM2.5 value also shows CPCB's PM2.5 sub-index. It is hourly and PM2.5-only,

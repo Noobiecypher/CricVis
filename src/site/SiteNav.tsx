@@ -53,13 +53,11 @@ export function SiteNav({ page }: { page: 'home' | 'planner' }) {
   );
 }
 
-/** Landing page: a rail of section dots on the right edge, filled as you read; click a dot to jump. */
+/** Landing page: a compact stack of section dashes on the right edge; the current one is long and green. Click to jump. */
 export function ProgressRail() {
   const active = useActiveSection(HOME_SECTIONS.map((s) => s.id));
-  const fill = useScrollProgress<HTMLSpanElement>('Y');
   return (
     <nav className="rail" aria-label="Sections">
-      <span className="rail-track" aria-hidden="true"><span className="rail-fill" ref={fill} /></span>
       <ol>
         {HOME_SECTIONS.map((s) => (
           <li key={s.id}>

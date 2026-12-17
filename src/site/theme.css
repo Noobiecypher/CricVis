@@ -81,25 +81,26 @@ h3 { font-size: 1.6rem; }
   background: var(--pitch); transform: scaleX(0); transform-origin: left; pointer-events: none; will-change: transform;
 }
 
-/* Section rail on wide screens (landing page) */
-.rail { position: fixed; right: 1.1rem; top: 50%; z-index: 40; transform: translateY(-50%); display: none; }
-.rail-track { position: absolute; top: 0.4rem; bottom: 0.4rem; right: 0.43rem; width: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.rail-fill { position: absolute; inset: 0; background: var(--pitch); transform: scaleY(0); transform-origin: top; will-change: transform; }
-.rail ol { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem; }
-.rail a { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; text-decoration: none; color: var(--ink); }
+/* Section index on wide screens (landing page): a small stack of dashes; the current section's dash is long and green. */
+.rail { position: fixed; right: 0.9rem; top: 50%; z-index: 40; transform: translateY(-50%); display: none;
+  padding: 0.55rem 0.45rem; border-radius: 999px; background: rgba(243, 244, 239, 0.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(15, 28, 24, 0.08); }
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.rail a { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 0.75rem; width: 1.4rem; text-decoration: none; color: var(--ink); }
 .rail a::after {
-  content: ''; width: 0.95rem; height: 0.95rem; border-radius: 50%; flex: none;
-  background: var(--bg); border: 2px solid #aebbb3; transition: transform 140ms, background 140ms, border-color 140ms;
+  content: ''; width: 0.55rem; height: 3px; border-radius: 3px; flex: none; background: #aebbb3;
+  transition: width 160ms ease-out, background 160ms;
 }
-.rail a:hover::after { transform: scale(1.2); }
-.rail a[aria-current]::after { background: var(--pitch); border-color: var(--pitch); transform: scale(1.25); }
+.rail a:hover::after { width: 0.9rem; background: var(--ink); }
+.rail a[aria-current]::after { width: 1.4rem; background: var(--pitch); }
 .rail-label {
+  position: absolute; right: calc(100% + 0.9rem); top: 50%;
   padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--night); color: var(--cream); font-size: 0.8rem; white-space: nowrap;
-  opacity: 0; transform: translateX(6px); transition: opacity 140ms, transform 140ms; pointer-events: none;
+  opacity: 0; transform: translate(6px, -50%); transition: opacity 140ms, transform 140ms; pointer-events: none;
 }
-.rail a:hover .rail-label, .rail a:focus-visible .rail-label { opacity: 1; transform: none; }
+.rail a:hover .rail-label, .rail a:focus-visible .rail-label { opacity: 1; transform: translate(0, -50%); }
 .rail a:focus-visible { outline: none; }
-.rail a:focus-visible::after { outline: 3px solid var(--sky); outline-offset: 2px; }
+.rail a:focus-visible::after { outline: 3px solid var(--sky); outline-offset: 3px; }
 @media (min-width: 1330px) { .rail { display: block; } }
 
 /* Pills: buttons and links */

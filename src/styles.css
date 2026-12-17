@@ -49,9 +49,9 @@ section, .map-wrap, .stations, .alerts, .explainer { margin-top: 2.5rem; }
 .haze-scroll { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); padding: 0.75rem 0.75rem 0.5rem; }
 .haze-grid { border-collapse: separate; border-spacing: 2px; min-width: 100%; }
 .haze-ground-col { text-align: left; white-space: nowrap; padding-right: 0.75rem; font-weight: 500; font-size: 0.9rem; position: sticky; left: 0; background: var(--paper); z-index: 1; }
-.haze-hour { font: 500 0.75rem/1 var(--body); color: var(--muted); text-align: left; height: 2.2rem; vertical-align: bottom; white-space: nowrap; min-width: 1.4rem; }
+.haze-hour { font: 500 0.75rem/1 var(--body); color: var(--muted); text-align: left; height: 2.4rem; vertical-align: bottom; white-space: nowrap; width: 1.4rem; min-width: 1.4rem; max-width: 1.4rem; position: relative; overflow: visible; }
 .haze-day { border-left: 2px solid var(--ink); padding-left: 3px; }
-.haze-daylabel { display: block; color: var(--ink); font-weight: 600; margin-bottom: 0.2rem; }
+.haze-daylabel { position: absolute; top: 0; left: 4px; color: var(--ink); font-weight: 600; }
 .haze-cell { height: 2rem; min-width: 1.4rem; background: var(--cell); border-radius: 2px; position: relative; }
 .haze-off { background: linear-gradient(to bottom, transparent 55%, var(--cell) 55%); opacity: 0.55; }
 .haze-pick { box-shadow: inset 0 0 0 3px var(--ink); }

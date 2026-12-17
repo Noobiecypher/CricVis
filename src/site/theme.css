@@ -112,6 +112,8 @@ h3 { font-size: 1.6rem; }
 /* Press feedback: transform only, quick. */
 .pill:active, .chip-btn:active, .seg button:active, .round-btn:active:not(:disabled), .text-btn:active { transform: scale(0.96); }
 .chip-btn, .seg button, .round-btn { transition: transform 120ms, background 150ms, border-color 150ms; }
+/* The short right padding makes room for an arrow icon; without one, keep the text centred. */
+.pill:not(:has(.pill-icon)) { padding-right: 1.1rem; justify-content: center; }
 .pill-solid { background: var(--night); color: var(--cream); }
 .pill-solid:hover { background: var(--pitch-deep); }
 .pill-light { background: #fff; color: var(--night); }

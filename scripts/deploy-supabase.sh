@@ -20,10 +20,10 @@ set -a; . "$FILLED"; set +a  # config push reads env(…) from here
 
 node scripts/build-functions.mjs
 $SB link --project-ref "$REF"
-$SB db push --yes
-$SB secrets set --project-ref "$REF" --env-file "$FILLED"
-$SB functions deploy api ingest --project-ref "$REF" --use-api
+$SB db push --remote --yes
+$SB secrets set --remote="$REF" --yes --env-file "$FILLED"
+$SB functions deploy api ingest --remote="$REF" --use-api --yes
 if [ "$SIGNIN" = yes ]; then $SB config push --yes; else echo "Skipping sign-in and email settings for now"; fi
-$SB db query --remote "insert into public.kv (pk, sk, data) values ('META', 'projectUrl', to_jsonb('https://$REF.supabase.co'::text)) on conflict (pk, sk) do update set data = excluded.data"
-$SB db query --remote "select public.run_ingest()"
+$SB db query --remote --yes "insert into public.kv (pk, sk, data) values ('META', 'projectUrl', to_jsonb('https://$REF.supabase.co'::text)) on conflict (pk, sk) do update set data = excluded.data"
+$SB db query --remote --yes "select public.run_ingest()"
 echo "Done. First data in about a minute: https://$REF.supabase.co/functions/v1/api/status"

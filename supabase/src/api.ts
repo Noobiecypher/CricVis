@@ -52,14 +52,17 @@ const names = (ids: string[]) => ids.map((id) => VALID.get(id) ?? id).join(', ')
 export function makeApi(d: ApiDeps) {
   let cache: { at: number; until: number; body: string } | null = null;
 
-  async function status() {
+  async function status(req: Request) {
     // Data changes every 15 minutes, so a warm function reads the database again only once a new run is due.
     if (!cache || (Date.now() > cache.until && Date.now() - cache.at > 60_000)) {
       const s = await d.store.loadStatus();
       if (!s) throw new HttpError(503, 'The first readings are still being collected. Try again in a few minutes.');
       cache = { at: Date.now(), until: Date.parse(s.lastRunAt ?? '') + 16 * 60_000 || 0, body: JSON.stringify(s) };
     }
-    return new Response(cache.body, { headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
+    const headers = { ...CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60', vary: 'accept-encoding' };
+    if (!(req.headers.get('accept-encoding') ?? '').includes('gzip')) return new Response(cache.body, { headers });
+    const zipped = new Blob([cache.body]).stream().pipeThrough(new CompressionStream('gzip')); // about a seventh of the size
+    return new Response(zipped, { headers: { ...headers, 'content-encoding': 'gzip' } });
   }
 
   const player = async (req: Request) => {
@@ -93,7 +96,7 @@ export function makeApi(d: ApiDeps) {
     const path = new URL(req.url).pathname.replace(/^(\/functions\/v1)?\/api(?=\/|$)/, '').replace(/\/+$/, '') || '/';
     const { method } = req;
     if (method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (method === 'GET' && (path === '/status' || path === '/')) return status();
+    if (method === 'GET' && (path === '/status' || path === '/')) return status(req);
     if (method === 'GET' && path === '/config') return json(200, { auth: d.auth }, 300);
     if (method === 'POST' && path === '/subscribe') return subscribe(req);
 

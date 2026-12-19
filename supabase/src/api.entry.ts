@@ -1,5 +1,5 @@
 import { makeApi } from './api.js';
-import { publicKey, send, site, store, url } from './env.js';
+import { env, publicKey, send, site, store, url } from './env.js';
 
 declare const Deno: { serve(h: (r: Request) => Promise<Response>): void };
 
@@ -11,4 +11,7 @@ async function playerFrom(token: string) {
   return u.email && u.email_confirmed_at ? { id: u.id, email: u.email.toLowerCase() } : null;
 }
 
-Deno.serve(makeApi({ store, auth: { url: `${url}/auth/v1`, key: publicKey }, site, send, playerFrom }));
+// Google's own button, once the site's address is allowed on the OAuth client (secret GOOGLE_BUTTON=on).
+const googleClientId = env('GOOGLE_BUTTON') === 'on' ? env('GOOGLE_CLIENT_ID') : undefined;
+
+Deno.serve(makeApi({ store, auth: { url: `${url}/auth/v1`, key: publicKey, googleClientId }, site, send, playerFrom }));

@@ -6,7 +6,7 @@ export interface Player { id: string; email: string }
 export interface ApiDeps {
   store: Store;
   /** Public sign-in settings the site needs. */
-  auth: { url: string; key: string };
+  auth: { url: string; key: string; googleClientId?: string };
   site: string;
   send: SendMail | null;
   /** The signed-in player behind a token, or null. Only confirmed emails count. */

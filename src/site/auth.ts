@@ -8,7 +8,8 @@ import { apiUrl } from '../api';
 import { HOME, SESSION_KEY } from '../paths';
 
 export interface Player { email: string; name: string | null }
-interface AuthConfig { url: string; key: string }
+/** googleClientId is there when Google's own button is switched on; otherwise Google goes through Supabase's page. */
+interface AuthConfig { url: string; key: string; googleClientId?: string }
 
 let configPromise: Promise<AuthConfig> | null = null;
 /** The API knows which sign-in service it was deployed with. The key is the public one, made for browsers. */
@@ -196,6 +197,15 @@ export async function googleAvailable() {
     const r = await fetch(`${cfg.url}/settings`, { headers: { apikey: cfg.key } });
     return r.ok && !!(await r.json()).external?.google;
   } catch { return false; }
+}
+
+/** The client id for Google's own button, or null to use the redirect below. */
+export const googleClientId = () => authConfig().then((c) => c.googleClientId ?? null).catch(() => null);
+
+/** Finish a sign-in made with Google's own button. */
+export async function signInWithGoogleToken(token: string, nonce: string) {
+  ok(await (await client()).signInWithIdToken({ provider: 'google', token, nonce }));
+  await refreshPlayer();
 }
 
 /** Off to Google's sign-in page; the player comes back to the landing page, signed in. */

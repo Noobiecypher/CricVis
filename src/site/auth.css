@@ -52,6 +52,7 @@
 .nav-signin svg { flex: none; width: 18px; height: 18px; max-width: none; }
 
 /* Continue with Google */
+.auth-google-box { min-height: 44px; display: flex; justify-content: center; color-scheme: light; }
 .auth-google { display: flex; align-items: center; justify-content: center; gap: 0.6rem; font: 600 1rem var(--body); padding: 0.75rem 1rem; border-radius: 999px; border: 1px solid #9aa8a1; background: #fff; color: #1f1f1f; cursor: pointer; }
 .auth-google:hover:not(:disabled) { background: #f4f6f5; }
 .auth-google:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }

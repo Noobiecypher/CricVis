@@ -13,6 +13,7 @@ export default defineConfig({
       input: {
         landing: resolve(__dirname, 'index.html'),
         planner: resolve(__dirname, 'planner/index.html'),
+        privacy: resolve(__dirname, 'privacy/index.html'),
       },
     },
   },

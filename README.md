@@ -112,6 +112,9 @@ npm run dev                    # open http://localhost:5173/?demo to see that sa
    redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
 3. `npm run supabase:deploy -- <project-ref>` sets up the tables, sign-in, secrets, functions and the 15-minute job.
    Run it again after changing anything in `supabase/`, `shared/` or `amplify/lib/`.
+   Google's own sign-in button (which names this site instead of `<project-ref>.supabase.co`) is switched on with
+   `npx supabase secrets set GOOGLE_BUTTON=on`, after adding the site's address to the OAuth client's authorised
+   JavaScript origins.
 4. On GitHub, set the repository variable `VITE_API_URL` to `https://<project-ref>.supabase.co/functions/v1/api`.
    Every push to `main` then publishes the site ([`pages.yml`](.github/workflows/pages.yml)). Without the variable
    the site shows sample data.

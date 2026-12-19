@@ -1,9 +1,12 @@
+import { HOME } from '../paths';
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="site-footer-brand">
         <span className="site-logo">Clear Air Window</span>
         <p>Cleaner hours for cricket practice in Delhi's winter smog. Not medical advice.</p>
+        <p><a href={`${HOME}privacy/`}>Privacy</a></p>
       </div>
       <dl className="site-credits">
         <div><dt>Live readings</dt><dd><a href="https://openaq.org" target="_blank" rel="noreferrer">OpenAQ</a>, from CPCB, DPCC and IMD monitors</dd></div>

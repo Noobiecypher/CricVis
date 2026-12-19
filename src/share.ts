@@ -27,16 +27,22 @@ export function whatsappLink(g: GroundStatus, start: string, end: string, avgPm2
   const [lat, lon] = fieldOf(g);
   const page = new URL(PLANNER, location.origin);
   page.searchParams.set('ground', g.id);
+  const weather = notes.weather ? [...notes.flags, notes.weather].join(' · ') : null;
+  // No emoji: WhatsApp turns them into � on some computers when they arrive through a link. *Stars* make bold.
   const lines = [
-    `🏏 Practice: ${g.name}, ${g.campus}`,
-    `🕑 ${longDayIST(start)} ${hourIST(start)}–${hourIST(end)} IST`,
-    `🌫️ PM2.5 about ${Math.round(avgPm25)} µg/m³ · AQI ${aqiFromPm25(avgPm25)} (${band.category})`,
-    notes.weather ? `🌤️ ${notes.flags.length ? `${notes.flags.join(', ')} · ` : ''}${notes.weather}` : null,
-    notes.festival ? `🎆 ${notes.festival}` : null,
-    `💡 ${band.advice}`,
-    metro ? `🚇 Nearest metro: ${metro.name} (${lineLabel(metro)} line), ${metro.km.toFixed(1)} km` : null,
-    `📍 https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`,
-    `Checked on Clear Air Window: ${page.toString()}`,
-  ].filter(Boolean);
+    `*Cricket practice: ${g.name}*`,
+    g.campus,
+    '',
+    `*When:* ${longDayIST(start)}, ${hourIST(start)}–${hourIST(end)} IST`,
+    `*Air:* ${band.category}, AQI ${aqiFromPm25(avgPm25)} (PM2.5 about ${Math.round(avgPm25)} µg/m³)`,
+    weather ? `*Weather:* ${weather[0].toUpperCase()}${weather.slice(1)}` : null,
+    notes.festival ? `*Festival:* ${notes.festival}` : null,
+    `*Advice:* ${band.advice}`,
+    metro ? `*Nearest metro:* ${metro.name} (${lineLabel(metro)} line), ${metro.km.toFixed(1)} km` : null,
+    '',
+    // First link in the message, so WhatsApp's preview card is about our page rather than Google Maps.
+    `*Latest air and hours:* ${page.toString()}`,
+    `*Directions:* https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`,
+  ].filter((l) => l != null);
   return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
 }

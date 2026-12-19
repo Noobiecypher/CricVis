@@ -1,5 +1,5 @@
 import { useFavourites } from '../site/account';
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { CityBadge, CityPicker, type CityChoice } from './CityPicker';
 import { aqiFromPm25, bandFor, PM25_BANDS } from '../../shared/aqi';
 import { FESTIVALS, upcomingFestivals } from '../../shared/festivals';
@@ -7,7 +7,7 @@ import { blocksPractice, FLAG_TEXT, weatherFlags, weatherLine, type WeatherFlag 
 import { blockNotes, whatsappLink } from '../share';
 import { WhatsAppButton } from './WhatsAppButton';
 import { PRACTICE_HOURS } from '../../shared/grounds';
-import type { ForecastPoint, GroundStatus, PracticeWindow } from '../../shared/types';
+import type { ForecastPoint, GroundStatus } from '../../shared/types';
 import { axisIST, dayIST, hourIST, localHourIST as localHour, longDayIST as longDay, shortDayIST as shortDay, spokenIST as spokenHour } from '../format';
 import { isScrolling } from '../site/scrolling';
 
@@ -54,6 +54,73 @@ function bestBlock(f: ForecastPoint[], hours: number, now: number) {
 
 type SortKey = 'rank' | 'window' | { hour: string };
 type Probe = { row: number; col: number } | null;
+type Meta = Map<string, { practice: boolean; day: string; hour: number; axis: string; spoken: string }>;
+type Block = ReturnType<typeof blockAt>;
+
+/** Where the pointed-at square is inside the grid, and the edges of the squares area. */
+interface Spot { x: number; y: number; w: number; h: number; left: number; top: number; right: number; bottom: number }
+
+/** Position inside the stage, from layout alone (so a row sliding to its new place doesn't throw it off). */
+function placeIn(stage: HTMLElement, el: HTMLElement) {
+  let x = 0, y = 0;
+  for (let e: HTMLElement | null = el; e && e !== stage; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+  return { x, y };
+}
+
+const cellOf = (e: SyntheticEvent): Probe => {
+  const at = (e.target as HTMLElement).closest<HTMLElement>('[data-cell]')?.dataset.cell?.split('-');
+  return at ? { row: Number(at[0]), col: Number(at[1]) } : null;
+};
+
+/**
+ * One ground's row. Memoised, and it knows nothing about the pointed-at square: with 32 grounds there are 2,300
+ * squares, so touching them on every mouse move made the grid stutter. The highlight is drawn on top instead.
+ */
+const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart, planEnd, selected, hovered, probed, starred, tabCol, onSelect }: {
+  g: GroundStatus; r: number; times: string[]; meta: Meta; win: Block; best: boolean;
+  planStart: string | null; planEnd: string | null; selected: boolean; hovered: boolean; probed: boolean; starred: boolean;
+  /** The column whose square takes keyboard focus, or -1. */
+  tabCol: number; onSelect: (id: string) => void;
+}) {
+  const cells = useMemo(() => {
+    const at = new Map(g.forecast.map((p) => [p.time, p]));
+    return times.map((t, c) => {
+      const p = at.get(t);
+      if (!p) return <td key={t} />;
+      const m = meta.get(t)!;
+      const band = bandFor(Math.round(p.pm25));
+      const inWin = win && t >= win.start && t < win.end;
+      return (
+        <td
+          key={t}
+          data-cell={`${r}-${c}`}
+          tabIndex={tabCol === c ? 0 : -1}
+          className={[
+            'haze-cell',
+            m.practice ? '' : 'haze-off',
+            p.visibilityM != null && p.visibilityM < 1000 ? 'wx-fog' : '',
+            p.festival ? 'fest' : '',
+            inWin ? (best ? 'win win-best' : 'win') : '',
+            inWin && t === win.start ? 'win-start' : '',
+            inWin && Date.parse(t) + HOUR === Date.parse(win.end) ? 'win-end' : '',
+            planStart && planEnd && t >= planStart && t < planEnd ? 'is-plan' : '',
+          ].filter(Boolean).join(' ')}
+          style={{ ['--cell' as string]: band.color }}
+          aria-label={`${g.name}, ${m.spoken}, ${Math.round(p.pm25)} micrograms, AQI ${aqiFromPm25(p.pm25)}, ${band.category}${weatherFlags(p).map((f) => `, ${FLAG_TEXT[f]}`).join('')}${p.festival ? ', festival' : ''}`}
+        />
+      );
+    });
+  }, [g, r, times, meta, win, best, planStart, planEnd, tabCol]);
+  return (
+    <tr data-id={g.id} className={`${probed ? 'is-row' : ''}${selected ? ' is-selected' : ''}${hovered ? ' is-hover' : ''}`}>
+      <th scope="row" className="haze-ground-col">
+        {starred && <span className="haze-star" title="Starred" aria-label="Starred">★</span>}
+        <button type="button" className="link-button" data-name={g.name} aria-pressed={selected} onClick={() => onSelect(g.id)}>{g.name}</button>
+      </th>
+      {cells}
+    </tr>
+  );
+});
 
 /**
  * Grounds × next 72 hours, each cell tinted by the corrected forecast, with fog, wind, rain and festival marks.
@@ -62,7 +129,6 @@ type Probe = { row: number; col: number } | null;
 export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, groundId, selected, onSelect, hovered = null, onHover }: {
   cityChoice: CityChoice;
   grounds: GroundStatus[];
-  window: PracticeWindow | null;
   groundId: string | null;
   selected: string | null;
   onSelect: (id: string) => void;
@@ -75,18 +141,20 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   const [sort, setSort] = useState<SortKey>('rank');
   const [probe, setProbe] = useState<Probe>(null);
   const [cardAt, setCardAt] = useState<{ x: number; y: number } | null>(null);
+  const [spot, setSpot] = useState<Spot | null>(null);
   const [focus, setFocus] = useState({ row: 0, col: 0 });
   const [plan, setPlan] = useState<{ groundId: string; time: string } | null>(null);
   const tableRef = useRef<HTMLTableElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const rowTops = useRef(new Map<string, number>());
 
   const now = Date.now();
   // Festival notes appear only from 3 days before the festival, when it is inside the 72-hour forecast.
   const festivalsAhead = useMemo(() => upcomingFestivals(new Date(), FESTIVAL_NOTICE_DAYS), []);
   const allTimes = grounds.find((g) => g.forecast.length)?.forecast.map((p) => p.time) ?? [];
-  const times = allTimes.filter((t) => !practiceOnly || isPractice(t));
   const timeKey = allTimes.join();
-  const meta = useMemo(() => new Map(allTimes.map((t) => [t, {
+  const times = useMemo(() => allTimes.filter((t) => !practiceOnly || isPractice(t)), [timeKey, practiceOnly]); // eslint-disable-line react-hooks/exhaustive-deps
+  const meta: Meta = useMemo(() => new Map(allTimes.map((t) => [t, {
     practice: isPractice(t), day: dayIST(t), hour: localHour(t), axis: axisIST(t), spoken: `${longDay(t)} ${spokenHour(t)}`,
   }])), [timeKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -130,9 +198,16 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   // Place the detail card after layout, so it follows the square even when the plan bar or row order changes.
   useLayoutEffect(() => {
     const el = probe && tableRef.current?.querySelector<HTMLElement>(`[data-cell="${probe.row}-${probe.col}"]`);
-    if (!el) { setCardAt(null); return; }
+    const stage = stageRef.current;
+    const body = tableRef.current?.tBodies[0];
+    const name = body?.rows[0]?.cells[0];
+    if (!el || !stage || !body || !name) { setCardAt(null); setSpot(null); return; }
     const r = el.getBoundingClientRect();
     setCardAt({ x: r.left + r.width / 2, y: r.top });
+    const last = body.rows[body.rows.length - 1];
+    const lastCell = last.cells[last.cells.length - 1];
+    const at = placeIn(stage, el), end = placeIn(stage, lastCell), first = placeIn(stage, body.rows[0].cells[1]);
+    setSpot({ ...at, w: el.offsetWidth, h: el.offsetHeight, left: first.x, top: first.y, right: end.x + lastCell.offsetWidth, bottom: end.y + lastCell.offsetHeight });
   }, [probe, plan, rows, practiceOnly, hours]);
 
   // A fixed card would drift away from its square when the page scrolls, so hide it instead.
@@ -144,9 +219,14 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     return () => { removeEventListener('scroll', hide); removeEventListener('resize', hide); };
   }, [probe]);
 
+  const selectRef = useRef(onSelect);
+  selectRef.current = onSelect;
+  const select = useCallback((id: string) => selectRef.current(id), []);
+
   if (!allTimes.length) return null;
 
-  const show = (row: number, col: number) => setProbe({ row, col });
+  // Same square as before: keep the same object, so nothing is drawn again.
+  const show = (row: number, col: number) => setProbe((p) => (p?.row === row && p.col === col ? p : { row, col }));
 
   const move = (e: KeyboardEvent, row: number, col: number) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -179,7 +259,6 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     const b = blockAt(g.forecast, i, hours) ?? blockAt(g.forecast, i, 1);
     return b && { g, ...b, band: bandFor(Math.round(b.avg)), notes: blockNotes(g.forecast.filter((p) => p.time >= b.start && p.time < b.end)) };
   })();
-  const inPlan = (g: GroundStatus, t: string) => planned && planned.g.id === g.id && t >= planned.start && t < planned.end;
 
   const card = (() => {
     if (!probe || !cardAt) return null;
@@ -284,8 +363,19 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         </div>
       )}
 
-      <div className="haze-scroll" onMouseLeave={() => setProbe(null)} onScroll={() => setProbe(null)}>
-        <table ref={tableRef} className={`haze-grid${probe ? ' is-probing' : ''}`}>
+      <div className="haze-scroll" onMouseLeave={() => { setProbe(null); onHover?.(null); }} onScroll={() => setProbe(null)}>
+        <div className="haze-stage" ref={stageRef}>
+        <table ref={tableRef} className="haze-grid"
+          onMouseOver={(e) => {
+            if (isScrolling()) return;
+            const at = cellOf(e);
+            if (at) show(at.row, at.col);
+            onHover?.((e.target as HTMLElement).closest<HTMLElement>('tr[data-id]')?.dataset.id ?? null);
+          }}
+          onFocus={(e) => { const at = cellOf(e); if (at) { setFocus(at); show(at.row, at.col); } }}
+          onBlur={(e) => { if (cellOf(e)) setProbe(null); }}
+          onKeyDown={(e) => { const at = cellOf(e); if (at) move(e, at.row, at.col); }}
+          onClick={(e) => { const at = cellOf(e); if (at) { show(at.row, at.col); choose(rows[at.row], times[at.col]); } }}>
           <caption className="sr-only">
             Expected PM2.5 by ground and hour. Arrow keys move between squares, Enter plans a session there, Escape hides the details.
           </caption>
@@ -320,54 +410,25 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
             </tr>
           </thead>
           <tbody>
-            {rows.map((g, r) => {
-              const w = windows.get(g.id);
-              return (
-                <tr key={g.id} data-id={g.id} className={`${probe?.row === r ? 'is-row' : ''}${selected === g.id ? ' is-selected' : ''}${hovered === g.id ? ' is-hover' : ''}`}
-                  onMouseEnter={() => { if (!isScrolling()) onHover?.(g.id); }} onMouseLeave={() => onHover?.(null)}>
-                  <th scope="row" className="haze-ground-col">
-                    {favs.includes(g.id) && <span className="haze-star" title="Starred" aria-label="Starred">★</span>}
-                    <button type="button" className="link-button" aria-pressed={selected === g.id} onClick={() => onSelect(g.id)}>{g.name}</button>
-                  </th>
-                  {times.map((t, c) => {
-                    const p = pmAt(g, t);
-                    if (!p) return <td key={t} />;
-                    const m = meta.get(t)!;
-                    const band = bandFor(Math.round(p.pm25));
-                    const lit = probe && (probe.row === r || probe.col === c);
-                    const win = w && t >= w.start && t < w.end;
-                    const edge = win ? `${t === w!.start ? ' win-start' : ''}${Date.parse(t) + HOUR === Date.parse(w!.end) ? ' win-end' : ''}` : '';
-                    return (
-                      <td
-                        key={t}
-                        data-cell={`${r}-${c}`}
-                        tabIndex={focus.row === r && focus.col === c ? 0 : -1}
-                        className={[
-                          'haze-cell',
-                          m.practice ? '' : 'haze-off',
-                          p.visibilityM != null && p.visibilityM < 1000 ? 'wx-fog' : '',
-                          p.festival ? 'fest' : '',
-                          win ? (g.id === overall ? 'win win-best' : 'win') : '',
-                          edge,
-                          inPlan(g, t) ? 'is-plan' : '',
-                          lit ? 'is-lit' : '',
-                          probe?.row === r && probe?.col === c ? 'is-probe' : '',
-                        ].join(' ').replace(/\s+/g, ' ').trim()}
-                        style={{ ['--cell' as string]: band.color }}
-                        aria-label={`${g.name}, ${m.spoken}, ${Math.round(p.pm25)} micrograms, AQI ${aqiFromPm25(p.pm25)}, ${band.category}${weatherFlags(p).map((f) => `, ${FLAG_TEXT[f]}`).join('')}${p.festival ? ', festival' : ''}`}
-                        onMouseEnter={() => { if (!isScrolling()) show(r, c); }}
-                        onFocus={(e) => { setFocus({ row: r, col: c }); show(r, c); }}
-                        onBlur={() => setProbe(null)}
-                        onKeyDown={(e) => move(e, r, c)}
-                        onClick={(e) => { show(r, c); choose(g, t); }}
-                      />
-                    );
-                  })}
-                </tr>
-              );
-            })}
+            {rows.map((g, r) => (
+              <HazeRow key={g.id} g={g} r={r} times={times} meta={meta} win={windows.get(g.id) ?? null} best={g.id === overall}
+                planStart={planned?.g.id === g.id ? planned.start : null} planEnd={planned?.g.id === g.id ? planned.end : null}
+                selected={selected === g.id} hovered={hovered === g.id} probed={probe?.row === r} starred={favs.includes(g.id)}
+                tabCol={focus.row === r ? focus.col : -1} onSelect={select} />
+            ))}
           </tbody>
         </table>
+        {spot && (
+          <div aria-hidden="true">
+            {/* Four veils fade everything except the pointed-at row and column. */}
+            <span className="haze-veil" style={{ left: spot.left, top: spot.top, width: spot.x - spot.left, height: spot.y - spot.top }} />
+            <span className="haze-veil" style={{ left: spot.x + spot.w, top: spot.top, width: spot.right - spot.x - spot.w, height: spot.y - spot.top }} />
+            <span className="haze-veil" style={{ left: spot.left, top: spot.y + spot.h, width: spot.x - spot.left, height: spot.bottom - spot.y - spot.h }} />
+            <span className="haze-veil" style={{ left: spot.x + spot.w, top: spot.y + spot.h, width: spot.right - spot.x - spot.w, height: spot.bottom - spot.y - spot.h }} />
+            <span className="haze-ring" style={{ left: spot.x, top: spot.y, width: spot.w - 2, height: spot.h }} />
+          </div>
+        )}
+        </div>
       </div>
 
       <ul className="haze-legend" aria-label="PM2.5 bands, India National AQI">

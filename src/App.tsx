@@ -216,7 +216,7 @@ export default function App() {
         <p className="empty">No ground matches. Clear the search or pick another band to see grounds again.</p>
       ) : (
         <>
-          <HazeTimeline cityChoice={cityChoice} grounds={shown} window={rec.window} groundId={rec.groundId} selected={selected} onSelect={setSelected}
+          <HazeTimeline cityChoice={cityChoice} grounds={shown} groundId={rec.groundId} selected={selected} onSelect={setSelected}
             hovered={hovered} onHover={setHovered} />
           <Scorecard grounds={shown} distances={distances} selected={selected} onSelect={setSelected} hovered={hovered} onHover={setHovered} />
         </>

@@ -44,7 +44,6 @@
 :root[data-theme='dark'] .travel, :root[data-theme='dark'] .field input, :root[data-theme='dark'] .field select { background: var(--surface); color: var(--ink); }
 :root[data-theme='dark'] .field input, :root[data-theme='dark'] .field select { border-color: #3d5049; }
 :root[data-theme='dark'] .haze-festival { background: #2a2012; border-color: #6b4d1d; color: #f3d9a8; }
-:root[data-theme='dark'] .haze-cell.is-probe { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
 :root[data-theme='dark'] .haze-cell.win { box-shadow: inset 0 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
 :root[data-theme='dark'] .haze-cell.win.win-start { box-shadow: inset 2px 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
 :root[data-theme='dark'] .haze-cell.win.win-end { box-shadow: inset -2px 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }

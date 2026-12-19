@@ -9,6 +9,9 @@ import { prefersReducedMotion } from './scrolling';
  */
 export function startSmoothScroll() {
   if (typeof window === 'undefined' || prefersReducedMotion() || matchMedia('(pointer: coarse)').matches) return;
+  // Safari scrolls smoothly by itself, off the main thread. Driving it from script is what stutters there: it limits
+  // animation frames (to 30 a second in Low Power Mode). Only Safari's engine has GestureEvent.
+  if ('GestureEvent' in window) return;
   new Lenis({
     autoRaf: true,
     lerp: 0.12,

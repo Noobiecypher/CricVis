@@ -1,5 +1,5 @@
 import { useFavourites } from '../site/account';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type Ref, type SyntheticEvent } from 'react';
 import { CityBadge, CityPicker, type CityChoice } from './CityPicker';
 import { aqiFromPm25, bandFor, PM25_BANDS } from '../../shared/aqi';
 import { FESTIVALS, upcomingFestivals } from '../../shared/festivals';
@@ -57,9 +57,6 @@ type Probe = { row: number; col: number } | null;
 type Meta = Map<string, { practice: boolean; day: string; hour: number; axis: string; spoken: string }>;
 type Block = ReturnType<typeof blockAt>;
 
-/** Where the pointed-at square is inside the grid, and the edges of the squares area. */
-interface Spot { x: number; y: number; w: number; h: number; left: number; top: number; right: number; bottom: number }
-
 /** Position inside the stage, from layout alone (so a row sliding to its new place doesn't throw it off). */
 function placeIn(stage: HTMLElement, el: HTMLElement) {
   let x = 0, y = 0;
@@ -76,9 +73,9 @@ const cellOf = (e: SyntheticEvent): Probe => {
  * One ground's row. Memoised, and it knows nothing about the pointed-at square: with 32 grounds there are 2,300
  * squares, so touching them on every mouse move made the grid stutter. The highlight is drawn on top instead.
  */
-const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart, planEnd, selected, hovered, probed, starred, tabCol, onSelect }: {
+const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart, planEnd, selected, hovered, starred, tabCol, onSelect }: {
   g: GroundStatus; r: number; times: string[]; meta: Meta; win: Block; best: boolean;
-  planStart: string | null; planEnd: string | null; selected: boolean; hovered: boolean; probed: boolean; starred: boolean;
+  planStart: string | null; planEnd: string | null; selected: boolean; hovered: boolean; starred: boolean;
   /** The column whose square takes keyboard focus, or -1. */
   tabCol: number; onSelect: (id: string) => void;
 }) {
@@ -112,7 +109,7 @@ const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart,
     });
   }, [g, r, times, meta, win, best, planStart, planEnd, tabCol]);
   return (
-    <tr data-id={g.id} className={`${probed ? 'is-row' : ''}${selected ? ' is-selected' : ''}${hovered ? ' is-hover' : ''}`}>
+    <tr data-id={g.id} className={`${selected ? 'is-selected' : ''}${hovered ? ' is-hover' : ''}`}>
       <th scope="row" className="haze-ground-col">
         {starred && <span className="haze-star" title="Starred" aria-label="Starred">★</span>}
         <button type="button" className="link-button" data-name={g.name} aria-pressed={selected} onClick={() => onSelect(g.id)}>{g.name}</button>
@@ -121,6 +118,39 @@ const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart,
     </tr>
   );
 });
+
+interface CardInfo { g: GroundStatus; p: ForecastPoint; x: number; y: number }
+
+/** The details of the pointed-at square. It holds its own state, so moving the pointer redraws this and nothing else. */
+const HazeCard = memo(function HazeCard({ ref }: { ref: Ref<(c: CardInfo | null) => void> }) {
+  const [info, setInfo] = useState<CardInfo | null>(null);
+  useImperativeHandle(ref, () => setInfo, []);
+  if (!info) return null;
+  const { g, p, x, y } = info;
+  const band = bandFor(Math.round(p.pm25));
+  const flags = weatherFlags(p);
+  const wx = weatherLine(p);
+  const fest = p.festival ? FESTIVALS.find((f) => f.id === p.festival) : null;
+  const W = 300;
+  const left = Math.max(8, Math.min(x - W / 2, window.innerWidth - W - 8));
+  return (
+    <div className="haze-card" role="tooltip" style={{ left, width: W, ...(y > 220 ? { bottom: window.innerHeight - y + 10 } : { top: y + 42 }) }}>
+      <strong className="haze-card-title">{g.name}</strong>
+      <span className="haze-card-time">{dayIST(p.time)}, {hourIST(p.time)} IST</span>
+      <span className="haze-card-value">
+        <span className="haze-swatch" style={{ background: band.color }} aria-hidden="true" />
+        <b>{Math.round(p.pm25)}</b> µg/m³ <span className="haze-card-aqi">AQI {aqiFromPm25(p.pm25)}</span> <span className="haze-card-cat">{band.category}</span>
+      </span>
+      {wx && <span className="haze-card-wx">{flags.length ? <b>{flags.map((f) => `${WX_ICON[f]} ${FLAG_TEXT[f]}`).join(', ')} · </b> : null}{wx}</span>}
+      {fest && <span className="haze-card-fest">🎆 {fest.name}: {fest.why} We raised this hour by {Math.round(((p.festivalFactor ?? 1) - 1) * 100)}%.</span>}
+      <span className="haze-card-model">Model said {Math.round(p.modelPm25)}; corrected against live readings{fest ? ' and the festival' : ''}.</span>
+      <span className="haze-card-advice">{band.advice}</span>
+    </div>
+  );
+});
+
+/** The map and the list follow the pointer only once it rests this long, so sweeping across the grid stays smooth. */
+const HOVER_REST_MS = 90;
 
 /**
  * Grounds × next 72 hours, each cell tinted by the corrected forecast, with fog, wind, rain and festival marks.
@@ -139,13 +169,15 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   const [hours, setHours] = useState(2);
   const [practiceOnly, setPracticeOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>('rank');
-  const [probe, setProbe] = useState<Probe>(null);
-  const [cardAt, setCardAt] = useState<{ x: number; y: number } | null>(null);
-  const [spot, setSpot] = useState<Spot | null>(null);
   const [focus, setFocus] = useState({ row: 0, col: 0 });
   const [plan, setPlan] = useState<{ groundId: string; time: string } | null>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<(c: CardInfo | null) => void>(null);
+  const probe = useRef<Probe>(null);
+  const frame = useRef(0);
+  const rest = useRef(0);
   const rowTops = useRef(new Map<string, number>());
 
   const now = Date.now();
@@ -195,29 +227,69 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     });
   }, [rows]);
 
-  // Place the detail card after layout, so it follows the square even when the plan bar or row order changes.
-  useLayoutEffect(() => {
-    const el = probe && tableRef.current?.querySelector<HTMLElement>(`[data-cell="${probe.row}-${probe.col}"]`);
-    const stage = stageRef.current;
-    const body = tableRef.current?.tBodies[0];
-    const name = body?.rows[0]?.cells[0];
-    if (!el || !stage || !body || !name) { setCardAt(null); setSpot(null); return; }
-    const r = el.getBoundingClientRect();
-    setCardAt({ x: r.left + r.width / 2, y: r.top });
-    const last = body.rows[body.rows.length - 1];
-    const lastCell = last.cells[last.cells.length - 1];
-    const at = placeIn(stage, el), end = placeIn(stage, lastCell), first = placeIn(stage, body.rows[0].cells[1]);
-    setSpot({ ...at, w: el.offsetWidth, h: el.offsetHeight, left: first.x, top: first.y, right: end.x + lastCell.offsetWidth, bottom: end.y + lastCell.offsetHeight });
-  }, [probe, plan, rows, practiceOnly, hours]);
+  // Pointing at a square: move the highlight and the card directly, at most once per frame, without going through
+  // React. The rows and column heading are marked with data-on, which React leaves alone.
+  const rowsRef = useRef(rows);
+  const timesRef = useRef(times);
+  rowsRef.current = rows;
+  timesRef.current = times;
+  const paint = useCallback(() => {
+    const stage = stageRef.current, light = lightRef.current, table = tableRef.current;
+    if (!stage || !light || !table) return;
+    const at = probe.current;
+    const body = table.tBodies[0];
+    const tr = at && body.rows[at.row];
+    const td = at && tr ? tr.cells[at.col + 1] : null;
+    const g = at && rowsRef.current[at.row];
+    const p = at && g ? g.forecast.find((f) => f.time === timesRef.current[at.col]) : null;
+    const marks = (on: Element[]) => {
+      table.querySelectorAll('[data-on]').forEach((e) => { if (!on.includes(e)) e.removeAttribute('data-on'); });
+      on.forEach((e) => e.setAttribute('data-on', ''));
+    };
+    if (!at || !tr || !td || !g || !p) { light.hidden = true; marks([]); cardRef.current?.(null); return; }
+    // All measuring first, then all changes, so the browser lays the page out only once.
+    const lastRow = body.rows[body.rows.length - 1];
+    const lastCell = lastRow.cells[lastRow.cells.length - 1];
+    const a = placeIn(stage, td), from = placeIn(stage, body.rows[0].cells[1]), to = placeIn(stage, lastCell);
+    const w = td.offsetWidth, h = td.offsetHeight, W = to.x + lastCell.offsetWidth - from.x, H = to.y + lastCell.offsetHeight - from.y;
+    const r = td.getBoundingClientRect();
+    const x = a.x - from.x, y = a.y - from.y;
+    const [veils, ring] = light.children as unknown as [HTMLElement, HTMLElement];
+    veils.style.cssText = `left:${from.x}px;top:${from.y}px;width:${W}px;height:${H}px`;
+    // Four sheets as big as the grid, slid so that only the pointed-at row and column show between them.
+    [[x - W, y - H], [x + w, y - H], [x - W, y + h], [x + w, y + h]].forEach(([dx, dy], i) => {
+      (veils.children[i] as HTMLElement).style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    });
+    ring.style.cssText = `width:${w - 2}px;height:${h}px;transform:translate3d(${a.x}px, ${a.y}px, 0)`;
+    light.hidden = false;
+    marks([tr, table.tHead!.rows[0].cells[at.col + 1]]);
+    cardRef.current?.({ g, p, x: r.left + r.width / 2, y: r.top });
+  }, []);
+  const setProbe = useCallback((next: Probe) => {
+    const was = probe.current;
+    if (was === next || (was && next && was.row === next.row && was.col === next.col)) return;
+    probe.current = next;
+    if (!frame.current) frame.current = requestAnimationFrame(() => { frame.current = 0; paint(); });
+  }, [paint]);
+
+  // Follow the square when the plan bar appears or the rows change order.
+  useLayoutEffect(() => { if (probe.current) paint(); }, [paint, plan, rows, times, hours]);
 
   // A fixed card would drift away from its square when the page scrolls, so hide it instead.
   useEffect(() => {
-    if (!probe) return;
     const hide = () => setProbe(null);
     addEventListener('scroll', hide, { passive: true });
     addEventListener('resize', hide);
-    return () => { removeEventListener('scroll', hide); removeEventListener('resize', hide); };
-  }, [probe]);
+    return () => {
+      removeEventListener('scroll', hide); removeEventListener('resize', hide);
+      cancelAnimationFrame(frame.current); frame.current = 0; clearTimeout(rest.current);
+    };
+  }, [setProbe]);
+
+  const pointAt = (id: string) => {
+    clearTimeout(rest.current);
+    rest.current = window.setTimeout(() => onHover?.(id), HOVER_REST_MS);
+  };
 
   const selectRef = useRef(onSelect);
   selectRef.current = onSelect;
@@ -225,8 +297,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
 
   if (!allTimes.length) return null;
 
-  // Same square as before: keep the same object, so nothing is drawn again.
-  const show = (row: number, col: number) => setProbe((p) => (p?.row === row && p.col === col ? p : { row, col }));
+  const show = (row: number, col: number) => setProbe({ row, col });
 
   const move = (e: KeyboardEvent, row: number, col: number) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -258,34 +329,6 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     if (!g || i < 0) return null;
     const b = blockAt(g.forecast, i, hours) ?? blockAt(g.forecast, i, 1);
     return b && { g, ...b, band: bandFor(Math.round(b.avg)), notes: blockNotes(g.forecast.filter((p) => p.time >= b.start && p.time < b.end)) };
-  })();
-
-  const card = (() => {
-    if (!probe || !cardAt) return null;
-    const g = rows[probe.row];
-    const p = g && pmAt(g, times[probe.col]);
-    if (!p) return null;
-    const band = bandFor(Math.round(p.pm25));
-    const flags = weatherFlags(p);
-    const wx = weatherLine(p);
-    const fest = p.festival ? FESTIVALS.find((f) => f.id === p.festival) : null;
-    const W = 300;
-    const left = Math.max(8, Math.min(cardAt.x - W / 2, window.innerWidth - W - 8));
-    const above = cardAt.y > 220;
-    return (
-      <div className="haze-card" role="tooltip" style={{ left, width: W, ...(above ? { bottom: window.innerHeight - cardAt.y + 10 } : { top: cardAt.y + 42 }) }}>
-        <strong className="haze-card-title">{g.name}</strong>
-        <span className="haze-card-time">{dayIST(p.time)}, {hourIST(p.time)} IST</span>
-        <span className="haze-card-value">
-          <span className="haze-swatch" style={{ background: band.color }} aria-hidden="true" />
-          <b>{Math.round(p.pm25)}</b> µg/m³ <span className="haze-card-aqi">AQI {aqiFromPm25(p.pm25)}</span> <span className="haze-card-cat">{band.category}</span>
-        </span>
-        {wx && <span className="haze-card-wx">{flags.length ? <b>{flags.map((f) => `${WX_ICON[f]} ${FLAG_TEXT[f]}`).join(', ')} · </b> : null}{wx}</span>}
-        {fest && <span className="haze-card-fest">🎆 {fest.name}: {fest.why} We raised this hour by {Math.round(((p.festivalFactor ?? 1) - 1) * 100)}%.</span>}
-        <span className="haze-card-model">Model said {Math.round(p.modelPm25)}; corrected against live readings{fest ? ' and the festival' : ''}.</span>
-        <span className="haze-card-advice">{band.advice}</span>
-      </div>
-    );
   })();
 
   const sortValue = typeof sort === 'object' ? 'hour' : sort;
@@ -363,14 +406,15 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         </div>
       )}
 
-      <div className="haze-scroll" onMouseLeave={() => { setProbe(null); onHover?.(null); }} onScroll={() => setProbe(null)}>
+      <div className="haze-scroll" onMouseLeave={() => { setProbe(null); clearTimeout(rest.current); onHover?.(null); }} onScroll={() => setProbe(null)}>
         <div className="haze-stage" ref={stageRef}>
         <table ref={tableRef} className="haze-grid"
           onMouseOver={(e) => {
             if (isScrolling()) return;
             const at = cellOf(e);
             if (at) show(at.row, at.col);
-            onHover?.((e.target as HTMLElement).closest<HTMLElement>('tr[data-id]')?.dataset.id ?? null);
+            const id = (e.target as HTMLElement).closest<HTMLElement>('tr[data-id]')?.dataset.id;
+            if (id) pointAt(id); // the thin gaps between rows don't count as leaving
           }}
           onFocus={(e) => { const at = cellOf(e); if (at) { setFocus(at); show(at.row, at.col); } }}
           onBlur={(e) => { if (cellOf(e)) setProbe(null); }}
@@ -398,7 +442,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                 return (
                   <th key={t} scope="col" aria-sort={sorted ? 'ascending' : undefined}
                     style={{ zIndex: dayAtEnd ? 4 + times.length : 3 + times.length - c }} /* labels overhang to the right: earlier columns paint on top */
-                    className={`haze-hour${newDay && dayFits ? ' haze-day' : ''}${dayAtEnd ? ' is-end' : ''}${probe?.col === c ? ' is-col' : ''}${sorted ? ' is-sorted' : ''}`}>
+                    className={`haze-hour${newDay && dayFits ? ' haze-day' : ''}${dayAtEnd ? ' is-end' : ''}${sorted ? ' is-sorted' : ''}`}>
                     {newDay && dayFits ? <span className="haze-daylabel">{m.day}</span> : null}
                     <button type="button" className="haze-hour-btn" onClick={() => setSort({ hour: t })}
                       aria-label={`Rank grounds by air at ${m.spoken}`}>
@@ -413,21 +457,15 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
             {rows.map((g, r) => (
               <HazeRow key={g.id} g={g} r={r} times={times} meta={meta} win={windows.get(g.id) ?? null} best={g.id === overall}
                 planStart={planned?.g.id === g.id ? planned.start : null} planEnd={planned?.g.id === g.id ? planned.end : null}
-                selected={selected === g.id} hovered={hovered === g.id} probed={probe?.row === r} starred={favs.includes(g.id)}
+                selected={selected === g.id} hovered={hovered === g.id} starred={favs.includes(g.id)}
                 tabCol={focus.row === r ? focus.col : -1} onSelect={select} />
             ))}
           </tbody>
         </table>
-        {spot && (
-          <div aria-hidden="true">
-            {/* Four veils fade everything except the pointed-at row and column. */}
-            <span className="haze-veil" style={{ left: spot.left, top: spot.top, width: spot.x - spot.left, height: spot.y - spot.top }} />
-            <span className="haze-veil" style={{ left: spot.x + spot.w, top: spot.top, width: spot.right - spot.x - spot.w, height: spot.y - spot.top }} />
-            <span className="haze-veil" style={{ left: spot.left, top: spot.y + spot.h, width: spot.x - spot.left, height: spot.bottom - spot.y - spot.h }} />
-            <span className="haze-veil" style={{ left: spot.x + spot.w, top: spot.y + spot.h, width: spot.right - spot.x - spot.w, height: spot.bottom - spot.y - spot.h }} />
-            <span className="haze-ring" style={{ left: spot.x, top: spot.y, width: spot.w - 2, height: spot.h }} />
-          </div>
-        )}
+        <div ref={lightRef} hidden aria-hidden="true">
+          <div className="haze-veils"><span /><span /><span /><span /></div>
+          <span className="haze-ring" />
+        </div>
         </div>
       </div>
 
@@ -444,7 +482,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         <li>🎆 Festival (fireworks, bonfires)</li>
       </ul>
       <p className="haze-aqi-note">AQI here is India's scale worked out from each hour's PM2.5. The official AQI averages a whole day and several pollutants, so it can differ.</p>
-      {card}
+      <HazeCard ref={cardRef} />
     </section>
   );
 });

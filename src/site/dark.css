@@ -48,7 +48,7 @@
 :root[data-theme='dark'] .haze-cell.win.win-start { box-shadow: inset 2px 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
 :root[data-theme='dark'] .haze-cell.win.win-end { box-shadow: inset -2px 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
 :root[data-theme='dark'] .haze-cell.win.win-start.win-end { box-shadow: inset 0 0 0 2px var(--ink); }
-:root[data-theme='dark'] .haze-day { border-color: var(--ink); }
+:root[data-theme='dark'] .haze-day { border-left-color: var(--ink); }
 :root[data-theme='dark'] .city-badge { background: #1f3a30; }
 :root[data-theme='dark'] .seg-cityselect.is-set { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 :root[data-theme='dark'] .seg button[aria-pressed='true'], :root[data-theme='dark'] .chip-btn[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }

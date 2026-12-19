@@ -104,13 +104,13 @@ section, .map-wrap, .stations { margin-top: 3rem; }
 .haze-grid { border-collapse: separate; border-spacing: 2px; min-width: 100%; }
 .haze-grid tbody tr { position: relative; }
 .haze-ground-col { text-align: left; white-space: nowrap; padding-right: 0.75rem; font-weight: 400; font-size: 0.9rem; position: sticky; left: 0; background: var(--chalk); z-index: 2; }
-tr.is-row .haze-ground-col, tr.is-selected .haze-ground-col { font-weight: 700; }
+tr[data-on] .haze-ground-col, tr.is-selected .haze-ground-col { font-weight: 700; }
 tr.is-selected .haze-ground-col { box-shadow: inset 4px 0 0 var(--turf); padding-left: 0.6rem; }
 .haze-hour { font: 400 0.75rem/1 var(--body); color: var(--muted); text-align: left; height: 2.4rem; vertical-align: bottom; white-space: nowrap; width: 1.4rem; min-width: 1.4rem; max-width: 1.4rem; position: relative; overflow: visible; padding: 0; }
 .haze-hour-btn { all: unset; cursor: pointer; display: block; width: 100%; min-height: 1.1rem; padding-bottom: 2px; border-bottom: 3px solid transparent; }
 .haze-hour-btn:hover { border-bottom-color: var(--line); }
 .haze-hour-btn:focus-visible { outline: 2px solid var(--turf); }
-.haze-hour.is-col { color: var(--ink); }
+.haze-hour[data-on] { color: var(--ink); }
 .haze-hour.is-sorted { color: var(--ink); font-weight: 700; }
 .haze-hour.is-sorted .haze-hour-btn { border-bottom-color: var(--board); }
 .haze-hour.is-end .haze-daylabel { left: auto; right: calc(100% + 5px); } /* ends just before the day line */
@@ -120,8 +120,9 @@ tr.is-selected .haze-ground-col { box-shadow: inset 4px 0 0 var(--turf); padding
 .haze-cell:active { transform: scale(0.92); }
 /* The highlight is a few shapes over the grid, not a change to every square: that kept Safari from keeping up. */
 .haze-stage { position: relative; width: max-content; min-width: 100%; }
-.haze-veil { position: absolute; z-index: 1; pointer-events: none; background: var(--chalk); opacity: 0.68; }
-.haze-ring { position: absolute; z-index: 1; pointer-events: none; border-radius: 2px; box-shadow: 0 0 0 2px var(--chalk), 0 0 0 4px var(--ink); }
+.haze-veils { position: absolute; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0.68; }
+.haze-veils span { position: absolute; inset: 0; background: var(--chalk); will-change: transform; }
+.haze-ring { position: absolute; left: 0; top: 0; z-index: 1; will-change: transform; pointer-events: none; border-radius: 2px; box-shadow: 0 0 0 2px var(--chalk), 0 0 0 4px var(--ink); }
 /* Names turn bold when pointed at: keep room for that, or the column widens and the whole grid jumps sideways. */
 .haze-ground-col .link-button { display: inline-grid; }
 .haze-ground-col .link-button::after { content: attr(data-name); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }

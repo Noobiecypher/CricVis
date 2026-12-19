@@ -14,7 +14,9 @@ has OPENAQ_API_KEY || { echo "supabase/.env has no OPENAQ_API_KEY"; exit 1; }
 SIGNIN=yes
 for k in GMAIL_USER GMAIL_APP_PASSWORD GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do has "$k" || { SIGNIN=no; echo "supabase/.env has no $k yet"; }; done
 FILLED="$(mktemp)"; trap 'rm -f "$FILLED"' EXIT
-grep -E '^[A-Z_]+=.+' supabase/.env > "$FILLED"
+# Google shows app passwords with spaces; none of these values should contain any.
+grep -E '^[A-Z_]+=.+' supabase/.env | tr -d ' \r' > "$FILLED"
+set -a; . "$FILLED"; set +a  # config push reads env(…) from here
 
 node scripts/build-functions.mjs
 $SB link --project-ref "$REF"

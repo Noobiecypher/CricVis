@@ -3,6 +3,7 @@ import { FESTIVALS } from '../shared/festivals';
 import type { ForecastPoint, GroundStatus } from '../shared/types';
 import { FLAG_TEXT, weatherFlags, weatherLine } from '../shared/weather';
 import { hourIST, longDayIST } from './format';
+import { PLANNER } from './paths';
 import { fieldOf, lineLabel, NEAREST_METRO } from './metro';
 
 /** Weather and festival notes across a block of forecast hours, worst first. */
@@ -24,7 +25,7 @@ export function whatsappLink(g: GroundStatus, start: string, end: string, avgPm2
   const notes = blockNotes(points);
   const metro = NEAREST_METRO[g.id]?.[0];
   const [lat, lon] = fieldOf(g);
-  const page = new URL('/planner/', location.origin);
+  const page = new URL(PLANNER, location.origin);
   page.searchParams.set('ground', g.id);
   const lines = [
     `🏏 Practice: ${g.name}, ${g.campus}`,

@@ -3,6 +3,7 @@ import { onScrollFrame } from './scrolling';
 import { useActiveSection } from './useInView';
 import { ThemeToggle } from './ThemeToggle';
 import { AccountButton } from './AccountButton';
+import { HOME, PLANNER } from '../paths';
 
 type Link = { id: string; label: string };
 export const HOME_SECTIONS: Link[] = [
@@ -37,7 +38,7 @@ export function SiteNav({ page }: { page: 'home' | 'planner' }) {
   const bar = useScrollProgress<HTMLSpanElement>('X');
   return (
     <nav className={`site-nav${page === 'planner' ? ' has-sections' : ''}`} aria-label="Main">
-      <a className="site-logo" href="/">Clear Air Window</a>
+      <a className="site-logo" href={HOME}>Clear Air Window</a>
       <ul className="site-links">
         {sections.map((s) => (
           <li key={s.id}><a href={`#${s.id}`} aria-current={active === s.id ? 'location' : undefined}>{s.label}</a></li>
@@ -46,11 +47,11 @@ export function SiteNav({ page }: { page: 'home' | 'planner' }) {
       <ThemeToggle />
       <AccountButton />
       {page === 'home' ? (
-        <a className="pill pill-solid" href="/planner/">
+        <a className="pill pill-solid" href={PLANNER}>
           <span className="nav-long">Open planner</span><span className="nav-short">Planner</span> <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span>
         </a>
       ) : (
-        <a className="pill pill-ghost" href="/">Home</a>
+        <a className="pill pill-ghost" href={HOME}>Home</a>
       )}
       <span className="nav-progress" ref={bar} aria-hidden="true" />
     </nav>

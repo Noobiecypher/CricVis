@@ -54,7 +54,7 @@ export function AuthDialog({ open, onClose, start = 'signin', reason = null }: {
       if (password !== password2) { setError('The two passwords don\'t match.'); return; }
       run(async () => { await signUp(email, password, name); go('confirm'); setNote(`We've emailed a 6-digit code to ${email.trim()}. It can take a minute; check spam too.`); });
     }
-    if (mode === 'confirm') run(async () => { await confirmSignUp(email, code, password || undefined); finish(); });
+    if (mode === 'confirm') run(async () => { await confirmSignUp(email, code); finish(); });
     if (mode === 'forgot') run(async () => { await sendResetCode(email); setCode(''); go('forgot-code'); setNote(`If there's an account for ${email.trim()}, a 6-digit code is on its way. It can take a minute; check spam too.`); });
     if (mode === 'forgot-code') {
       if (!/^\d{6}$/.test(code.trim())) { setError('Enter the 6-digit code from the email.'); return; }
@@ -65,11 +65,9 @@ export function AuthDialog({ open, onClose, start = 'signin', reason = null }: {
       if (password !== password2) { setError('The two passwords don\'t match.'); return; }
       run(async () => {
         try { await setNewPassword(email, code, password); } catch (e) {
-          const n = (e as { name?: string })?.name;
-          if (n === 'CodeMismatchException' || n === 'ExpiredCodeException') { setMode('forgot-code'); }
+          if ((e as { code?: string })?.code === 'otp_expired') { setMode('forgot-code'); }
           throw e;
         }
-        await signIn(email, password);
         finish();
       });
     }

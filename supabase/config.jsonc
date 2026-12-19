@@ -1,0 +1,43 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "cricvis",
+
+  // Both functions check callers themselves: "api" reads the player's token, "ingest" wants the scheduled job's key.
+  "functions": {
+    "api": { "verify_jwt": false, "entrypoint": "./functions/api/index.js" },
+    "ingest": { "verify_jwt": false, "entrypoint": "./functions/ingest/index.js" }
+  },
+
+  // Anything in env(…) comes from supabase/.env, which stays on your machine.
+  "auth": {
+    "site_url": "https://noobiecypher.github.io/cricvis/",
+    "additional_redirect_urls": ["http://localhost:4317/", "http://localhost:5173/", "http://localhost:4317/cricvis/"],
+    "enable_signup": true,
+    "minimum_password_length": 8,
+    "password_requirements": "letters_digits",
+    "rate_limit": { "email_sent": 30 },
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "max_frequency": "30s",
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      "smtp": {
+        "enabled": true,
+        "host": "smtp.gmail.com",
+        "port": 465,
+        "user": "env(GMAIL_USER)",
+        "pass": "env(GMAIL_APP_PASSWORD)",
+        "admin_email": "env(GMAIL_USER)",
+        "sender_name": "Clear Air Window"
+      },
+      "template": {
+        "confirmation": { "subject": "{{ .Token }} is your Clear Air Window code", "content_path": "./supabase/email/confirm.html" },
+        "recovery": { "subject": "{{ .Token }} is your password reset code", "content_path": "./supabase/email/reset.html" }
+      }
+    },
+    "external": {
+      "google": { "enabled": true, "client_id": "env(GOOGLE_CLIENT_ID)", "secret": "env(GOOGLE_CLIENT_SECRET)" }
+    }
+  }
+}

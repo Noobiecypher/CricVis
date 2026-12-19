@@ -5,7 +5,8 @@ It compares live PM2.5 readings around 16 university and club grounds, shows whe
 last reported, and emails the captain when a ground clears. Each ground links to an official
 contact number or website for booking.
 
-Built for AWS WinterHacks with EventBridge, Lambda, DynamoDB, SNS and Amplify.
+Built for AWS WinterHacks. It first ran on EventBridge, Lambda, DynamoDB, SNS, Cognito and Amplify; that code is still
+in [`amplify/`](amplify) (and the git tag `aws-version`). It now runs on Supabase and GitHub Pages.
 
 ## The hard part: near vs far, fresh vs stale
 
@@ -54,33 +55,34 @@ All of this lives in [`shared/`](shared) as plain TypeScript with tests in [`tes
 
 ## Architecture
 
-![Architecture](docs/architecture.svg)
-
 ```
-EventBridge Scheduler (every 15 min)
+Supabase cron (every 15 min)
         │
         ▼
-  ingest Lambda ──► OpenAQ v3  (CPCB, DPCC, IMD, US Embassy monitors)
-        │       └─► Open-Meteo (CAMS hourly PM2.5 forecast)
-        ├─► DynamoDB  (ground scores, station readings, 3-day history, alert state)
-        └─► SNS topic ──► captains' email (filtered per ground and threshold)
+  ingest function ──► OpenAQ v3  (CPCB, DPCC, IMD, US Embassy monitors)
+        │         └─► Open-Meteo (CAMS hourly PM2.5 forecast, weather)
+        ├─► Postgres  (latest status, 3-day history, forecast accuracy, alert state)
+        └─► Gmail     (alert emails, per ground and threshold)
 
-Amplify Hosting (React + Vite)
+GitHub Pages (React + Vite)
         │
         ▼
-  api Lambda (Function URL)  GET /status  ·  POST /subscribe  ·  GET /config  ·  /me (signed in)
+  api function  GET /status · GET /config · POST /subscribe · POST /alerts/confirm|stop · /me (signed in)
         │
-  Cognito user pool  (player sign-in: email + password, emailed codes)
+  Supabase Auth  (Google, or email + password with emailed codes)
 ```
 
-Everything is defined in code in [`amplify/backend.ts`](amplify/backend.ts) (Amplify Gen 2 + CDK).
+The tables and the schedule are in [`supabase/migrations`](supabase/migrations), the functions in
+[`supabase/src`](supabase/src) and the sign-in settings in [`supabase/config.jsonc`](supabase/config.jsonc).
+The tables are closed to browsers; the site only talks to the `api` function. [`docs/architecture.svg`](docs/architecture.svg)
+shows the AWS version.
 
 ### Accounts and "nearest grounds first"
 
-- **Sign in** (top right on both pages) uses an Amazon Cognito user pool defined in [`amplify/auth/resource.ts`](amplify/auth/resource.ts): **Continue with Google** (through Cognito's hosted sign-in; the Google OAuth client id and secret are sandbox secrets), or email and password, a 6-digit emailed code to confirm a new account, and **Forgot password?** emails a one-time code, checks it, then lets the player choose a new password. Passwords need 8+ characters with a letter and a number. The sign-in code ([`src/site/auth.ts`](src/site/auth.ts)) loads only when someone opens the box or already has a session, so the pages stay light.
+- **Sign in** (top right on both pages) uses Supabase Auth: **Continue with Google**, or email and password, a 6-digit emailed code to confirm a new account, and **Forgot password?** emails a one-time code, checks it, then lets the player choose a new password. Passwords need 8+ characters with a letter and a number. The sign-in code ([`src/site/auth.ts`](src/site/auth.ts)) loads only when someone opens the box or already has a session, so the pages stay light.
 - **Nearest grounds first.** Right after signing in, the browser asks for the player's location; the landing page's ground carousel then opens on the closest grounds with "2.5 km away" on each, and the planner sorts its list and 72-hour grid by distance, picks the best bet among grounds within 10 km and zooms the map to the player. The **📍 Near me** button on the planner does the same without an account. The location stays in the browser and is never sent to the server.
-- **Signed in, players can also** star grounds (☆ on each ground in the planner list and the landing cards; starred grounds are pinned to the top of the list, the 72-hour grid and the carousel) and manage their alert emails (**Your alert emails**: see each alert, change its grounds or level, or turn it off). Both are stored per account (`USER#<id>` in DynamoDB, and the SNS subscriptions for the account's verified email), so they follow the player to every device. The API checks the Cognito ID token on every `/me` call and only touches subscriptions for that player's own email.
-- Everything still works without an account.
+- **Signed in, players can also** star grounds (☆ on each ground in the planner list and the landing cards; starred grounds are pinned to the top of the list, the 72-hour grid and the carousel) and manage their alert emails (**Your alert emails**: see each alert, change its grounds or level, or turn it off). Both are stored on the server, so they follow the player to every device. The API checks the player's token on every `/me` call and only touches alerts for that player's own email.
+- Everything still works without an account. Signed out, an alert sign-up has to be confirmed from a link in an email, and every alert email has a link to stop it.
 
 ## Data sources
 
@@ -92,36 +94,35 @@ Everything is defined in code in [`amplify/backend.ts`](amplify/backend.ts) (Amp
 
 ## Run it
 
-Requirements: Node 20+, an AWS account, an OpenAQ API key.
+Requirements: Node 20+ and an OpenAQ API key.
 
 ```bash
 npm install
 npm test                       # scoring, calibration and alert tests
 cp .env.example .env           # add your OpenAQ key
-npm run pipeline:local         # run the real pipeline without AWS, writes public/sample-status.json
+npm run pipeline:local         # run the real pipeline on this machine, writes public/sample-status.json
 npm run dev                    # open http://localhost:5173/?demo to see that sample
 ```
 
-### Deploy to your AWS account
+### Deploy
 
-1. Push this repo to GitHub.
-2. In the AWS console, open **Amplify > Create new app > GitHub**, pick this repo and branch.
-   Amplify detects `amplify.yml` and deploys the backend and the site together.
-3. In the Amplify app, go to **Hosting > Secrets** and add `OPENAQ_API_KEY`.
-   Redeploy once so the ingest Lambda picks it up.
-4. The first data appears within 15 minutes (or invoke the `ingest` Lambda once from the console).
-
-For a personal cloud sandbox instead: `npx ampx sandbox secret set OPENAQ_API_KEY`, then
-`npx ampx sandbox`, then `node scripts/write-config.mjs && npm run dev`.
+1. Create a free project at [supabase.com](https://supabase.com) and run `npx supabase login` once.
+2. Copy `supabase/.env.example` to `supabase/.env` and fill it in: the OpenAQ key, a Gmail address with an
+   [app password](https://myaccount.google.com/apppasswords), and a Google OAuth client. The client's authorised
+   redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. `npm run supabase:deploy -- <project-ref>` sets up the tables, sign-in, secrets, functions and the 15-minute job.
+   Run it again after changing anything in `supabase/`, `shared/` or `amplify/lib/`.
+4. On GitHub, set the repository variable `VITE_API_URL` to `https://<project-ref>.supabase.co/functions/v1/api`.
+   Every push to `main` then publishes the site ([`pages.yml`](.github/workflows/pages.yml)). Without the variable
+   the site shows sample data.
 
 ## Project layout
 
 ```
-amplify/            backend (Amplify Gen 2): Lambdas, DynamoDB, SNS, schedule
-  functions/ingest  scheduled data pull, scoring and alerts
-  functions/api     dashboard API and alert sign-up
-  lib/              OpenAQ, Open-Meteo and DynamoDB clients
-shared/             scoring logic shared by Lambdas and the web app
+supabase/           backend: tables, schedule, sign-in settings
+  src/              the api and ingest functions (bundled by scripts/build-functions.mjs)
+amplify/            the earlier AWS backend; amplify/lib holds the OpenAQ and Open-Meteo clients both use
+shared/             scoring logic shared by the functions and the web app
 src/                React dashboard
 tests/              unit tests
 docs/               architecture diagram and demo video script

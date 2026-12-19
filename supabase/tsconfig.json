@@ -1,0 +1,4 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["./src", "../shared", "../amplify/lib/collect.ts"]
+}

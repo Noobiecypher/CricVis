@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { GroundStatus } from '../../shared/types';
 import { subscribe } from '../api';
-import { usePlayer } from '../site/auth';
+import { idToken, usePlayer } from '../site/auth';
 import { useFavourites } from '../site/account';
 import { MyAlerts } from './MyAlerts';
 
@@ -30,7 +30,7 @@ export function AlertForm({ grounds }: { grounds: GroundStatus[] }) {
     setBusy(true);
     setStatus(null);
     try {
-      setStatus({ kind: 'ok', text: await subscribe(email, picked, level) });
+      setStatus({ kind: 'ok', text: await subscribe(email, picked, level, await idToken().catch(() => null)) });
       window.dispatchEvent(new Event('cav-alerts-changed'));
     } catch (err) {
       setStatus({ kind: 'error', text: (err as Error).message });

@@ -4,6 +4,8 @@ dist/
 amplify_outputs.json
 public/config.json
 .env
+supabase/functions/
+supabase/.temp/
 .env.*
 !.env.example
 .DS_Store

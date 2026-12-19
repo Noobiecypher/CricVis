@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SESSION_KEY } from './paths';
 
 export type NearStatus = 'off' | 'asking' | 'on' | 'denied' | 'unavailable';
 export interface Here { lat: number; lon: number }
@@ -49,7 +50,7 @@ export function useNearMe() {
     let wanted = false;
     try {
       wanted = localStorage.getItem(KEY) === '1'
-        || Object.keys(localStorage).some((k) => k.startsWith('CognitoIdentityServiceProvider.') && k.endsWith('.LastAuthUser'));
+        || localStorage.getItem(SESSION_KEY) != null;
     } catch { /* ignore */ }
     if (!wanted || !navigator.permissions) return;
     navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') ask(); }).catch(() => {});

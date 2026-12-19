@@ -1,52 +1,46 @@
 /**
- * Player sign-in with Amazon Cognito (through Amplify). The library is loaded only when it is needed (opening the
- * sign-in box, or checking a session that this browser already has), so the pages stay as light as before.
+ * Player sign-in with Supabase Auth. The library is loaded only when it is needed (opening the sign-in box, or
+ * checking a session that this browser already has), so the pages stay as light as before.
  */
 import { useSyncExternalStore } from 'react';
+import type { AuthClient, User } from '@supabase/auth-js';
 import { apiUrl } from '../api';
+import { HOME, SESSION_KEY } from '../paths';
 
 export interface Player { email: string; name: string | null }
-interface AuthConfig { region: string; userPoolId: string; userPoolClientId: string; oauth: { domain: string; providers: string[] } | null }
+interface AuthConfig { url: string; key: string }
 
-let configPromise: Promise<AuthConfig | null> | null = null;
-export function authConfig(): Promise<AuthConfig | null> {
-  // /config.json when the build wrote one; otherwise ask the API, which knows the user pool it was deployed with.
-  configPromise ??= fetch('/config.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
-    .then(async (c) => c?.auth ?? (async () => {
-      const base = await apiUrl();
-      if (!base) return null;
-      const r = await fetch(`${base}/config`);
-      return r.ok ? ((await r.json()).auth ?? null) : null;
-    })())
-    .catch(() => null);
+let configPromise: Promise<AuthConfig> | null = null;
+/** The API knows which sign-in service it was deployed with. The key is the public one, made for browsers. */
+function authConfig(): Promise<AuthConfig> {
+  configPromise ??= (async () => {
+    const base = await apiUrl();
+    const r = base ? await fetch(`${base}/config`) : null;
+    const auth = r?.ok ? (await r.json()).auth : null;
+    if (!auth) throw new Error('Sign-in is not set up on this site yet.');
+    return auth;
+  })();
+  configPromise.catch(() => { configPromise = null; });
   return configPromise;
 }
 
-let libPromise: Promise<typeof import('aws-amplify/auth')> | null = null;
-/** Amplify's auth functions, configured once. */
-async function lib() {
-  libPromise ??= (async () => {
-    const cfg = await authConfig();
-    if (!cfg) throw new Error('Sign-in is not set up on this site yet.');
-    const [{ Amplify }, { Hub }, auth] = await Promise.all([import('aws-amplify'), import('aws-amplify/utils'), import('aws-amplify/auth'), import('aws-amplify/auth/enable-oauth-listener')]);
-    const home = `${location.origin}/`;
-    Amplify.configure({ Auth: { Cognito: {
-      userPoolId: cfg.userPoolId, userPoolClientId: cfg.userPoolClientId,
-      loginWith: {
-        email: true,
-        ...(cfg.oauth ? { oauth: { domain: cfg.oauth.domain, scopes: ['email', 'profile', 'openid'], redirectSignIn: [home], redirectSignOut: [home], responseType: 'code' as const } } : {}),
-      },
-    } } });
-    // Back from Google: finish signing in, then tell the page (which puts the nearest grounds first).
-    Hub.listen('auth', ({ payload }) => {
-      if (payload.event === 'signInWithRedirect') refreshPlayer().then((p) => { if (p) window.dispatchEvent(new Event('cav-signed-in')); });
-      if (payload.event === 'signInWithRedirect_failure') redirectError = 'Google sign-in didn\'t finish. Try again, or use email.';
+type Client = InstanceType<typeof AuthClient>;
+let clientPromise: Promise<Client> | null = null;
+function client(): Promise<Client> {
+  clientPromise ??= (async () => {
+    const [cfg, { AuthClient }] = await Promise.all([authConfig(), import('@supabase/auth-js')]);
+    return new AuthClient({
+      url: cfg.url, headers: { apikey: cfg.key }, storageKey: SESSION_KEY,
+      flowType: 'pkce', persistSession: true, autoRefreshToken: true,
+      detectSessionInUrl: false, // finishGoogle() does this, so it can report problems
     });
-    return auth;
   })();
-  libPromise.catch(() => { libPromise = null; });
-  return libPromise;
+  clientPromise.catch(() => { clientPromise = null; });
+  return clientPromise;
 }
+
+/** Supabase returns errors instead of throwing them. */
+function ok<T extends { error: unknown }>(r: T): T { if (r.error) throw r.error; return r; }
 
 // A tiny store so every part of the page sees the same signed-in player.
 let player: Player | null = null;
@@ -58,12 +52,12 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.
 export const currentPlayer = () => player;
 export const onPlayer = subscribe;
 
-/** The ID token for calls to our own API (null when signed out). */
+/** The token for calls to our own API (null when signed out); renewed by itself when it runs out. */
 export async function idToken(): Promise<string | null> {
   if (!player) return null;
-  const a = await lib();
-  const s = await a.fetchAuthSession();
-  return s.tokens?.idToken?.toString() ?? null;
+  const { data } = await (await client()).getSession();
+  if (!data.session) set(null);
+  return data.session?.access_token ?? null;
 }
 
 /** Ask the page to open the sign-in box (from anywhere, e.g. a star tapped while signed out). */
@@ -76,24 +70,40 @@ export function usePlayer() {
   return { player: p, checked: c };
 }
 
-/** Cognito leaves this key in localStorage while a session exists; only then is the library worth loading. */
-const hasSession = () => {
-  try { return Object.keys(localStorage).some((k) => k.startsWith('CognitoIdentityServiceProvider.') && k.endsWith('.LastAuthUser')); } catch { return false; }
-};
+const hasSession = () => { try { return localStorage.getItem(SESSION_KEY) != null; } catch { return false; } };
+
+const asPlayer = (u: User): Player => ({ email: u.email ?? '', name: u.user_metadata?.name || u.user_metadata?.full_name || null });
 
 /** Set when coming back from Google failed, so the sign-in box can say so. */
 export let redirectError: string | null = null;
 
-/** Landing on the site with ?code=…&state=… means Google just sent the player back. */
-const backFromGoogle = () => { const q = new URLSearchParams(location.search); return q.has('code') && q.has('state'); };
+let finishing: Promise<void> | null = null;
+/** Google sends the player back with ?code=… (or ?error=…): swap the code for a session and tidy the address. */
+function finishGoogle(): Promise<void> {
+  finishing ??= (async () => {
+    const url = new URL(location.href);
+    const code = url.searchParams.get('code');
+    if (!code && !url.searchParams.has('error')) return;
+    for (const k of ['code', 'error', 'error_code', 'error_description', 'state']) url.searchParams.delete(k);
+    history.replaceState(history.state, '', url);
+    try {
+      if (!code) throw new Error('refused');
+      ok(await (await client()).exchangeCodeForSession(code));
+      setTimeout(() => window.dispatchEvent(new Event('cav-signed-in'))); // after the player is set: nearest grounds first
+    } catch {
+      redirectError = 'Google sign-in didn\'t finish. Try again, or use email.';
+      askToSignIn();
+    }
+  })();
+  return finishing;
+}
 
 export async function refreshPlayer() {
-  if (backFromGoogle()) { await lib().catch(() => {}); }
+  await finishGoogle();
   if (!hasSession()) { set(null); return null; }
   try {
-    const a = await lib();
-    const attrs = await a.fetchUserAttributes();
-    const p = { email: attrs.email ?? '', name: attrs.preferred_username || null };
+    const { data } = ok(await (await client()).getSession());
+    const p = data.session ? asPlayer(data.session.user) : null;
     set(p);
     return p;
   } catch {
@@ -102,91 +112,101 @@ export async function refreshPlayer() {
   }
 }
 
-/** Plain-language versions of Cognito's errors. */
+/** Plain-language versions of Supabase's errors. */
 export function explain(err: unknown): string {
-  const name = (err as { name?: string })?.name ?? '';
+  const code = (err as { code?: string })?.code ?? '';
   const msg = (err as { message?: string })?.message ?? String(err);
+  const tooMany = 'Too many tries. Wait a few minutes and try again.';
   const map: Record<string, string> = {
-    NotAuthorizedException: 'That email and password don\'t match.',
-    UserNotFoundException: 'There\'s no account with that email.',
-    UsernameExistsException: 'There\'s already an account with that email. Sign in, or reset the password.',
-    CodeMismatchException: 'That code isn\'t right. Check the latest email and try again.',
-    ExpiredCodeException: 'That code has expired. Ask for a new one.',
-    InvalidPasswordException: 'The password needs at least 8 characters, with a letter and a number.',
-    LimitExceededException: 'Too many tries. Wait a few minutes and try again.',
-    TooManyRequestsException: 'Too many tries. Wait a few minutes and try again.',
-    InvalidParameterException: msg.includes('email') ? 'Enter a valid email address.' : msg,
-    EmptySignInUsername: 'Enter your email.',
-    EmptySignInPassword: 'Enter your password.',
+    invalid_credentials: 'That email and password don\'t match.',
+    user_already_exists: 'There\'s already an account with that email. Sign in, or reset the password.',
+    email_exists: 'There\'s already an account with that email. Sign in, or reset the password.',
+    otp_expired: 'That code is wrong or has expired. Check the latest email, or ask for a new one.',
+    weak_password: 'The password needs at least 8 characters, with a letter and a number.',
+    email_address_invalid: 'Enter a valid email address.',
+    email_address_not_authorized: 'We can\'t send emails to that address yet. Try Continue with Google.',
+    over_email_send_rate_limit: tooMany,
+    over_request_rate_limit: tooMany,
   };
-  return map[name] ?? msg;
+  if (code === 'validation_failed' && /email/i.test(msg)) return 'Enter a valid email address.';
+  return map[code] ?? (msg === 'Failed to fetch' ? 'Can\'t reach the sign-in service. Check your connection and try again.' : msg);
 }
+
+const clean = (email: string) => {
+  const e = email.trim().toLowerCase();
+  if (!e) throw new Error('Enter your email.');
+  return e;
+};
 
 export type SignInResult = 'done' | 'confirm';
 
 export async function signIn(email: string, password: string): Promise<SignInResult> {
-  const a = await lib();
-  const r = await a.signIn({ username: email.trim().toLowerCase(), password });
-  if (r.nextStep.signInStep === 'CONFIRM_SIGN_UP') {
-    await a.resendSignUpCode({ username: email.trim().toLowerCase() });
-    return 'confirm';
-  }
-  if (!r.isSignedIn) throw new Error('Sign-in needs another step we do not support yet.');
+  const e = clean(email);
+  if (!password) throw new Error('Enter your password.');
+  const r = await (await client()).signInWithPassword({ email: e, password });
+  if (r.error?.code === 'email_not_confirmed') { await resendCode(e); return 'confirm'; }
+  ok(r);
   await refreshPlayer();
   return 'done';
 }
 
 export async function signUp(email: string, password: string, name: string) {
-  const a = await lib();
-  await a.signUp({
-    username: email.trim().toLowerCase(), password,
-    options: { userAttributes: { email: email.trim().toLowerCase(), ...(name.trim() ? { preferred_username: name.trim() } : {}) }, autoSignIn: true },
-  });
+  const { data } = ok(await (await client()).signUp({ email: clean(email), password, options: { data: name.trim() ? { name: name.trim() } : {} } }));
+  // For an address that already has an account, Supabase answers as if it worked but with no identities.
+  if (data.user && !data.user.identities?.length) throw Object.assign(new Error('exists'), { code: 'user_already_exists' });
 }
 
-/** Check the emailed code; signs the player in straight after. */
-export async function confirmSignUp(email: string, code: string, password?: string) {
-  const a = await lib();
-  const r = await a.confirmSignUp({ username: email.trim().toLowerCase(), confirmationCode: code.trim() });
-  if (r.nextStep.signUpStep === 'COMPLETE_AUTO_SIGN_IN') await a.autoSignIn();
-  else if (password) await a.signIn({ username: email.trim().toLowerCase(), password });
+/** Check the emailed code; a right one also signs the player in. */
+export async function confirmSignUp(email: string, code: string) {
+  ok(await (await client()).verifyOtp({ email: clean(email), token: code.trim(), type: 'signup' }));
   await refreshPlayer();
 }
 
 export async function resendCode(email: string) {
-  const a = await lib();
-  await a.resendSignUpCode({ username: email.trim().toLowerCase() });
+  ok(await (await client()).resend({ type: 'signup', email: clean(email) }));
 }
 
 /** Forgot password, step 1: email a one-time code. */
 export async function sendResetCode(email: string) {
-  const a = await lib();
-  await a.resetPassword({ username: email.trim().toLowerCase() });
+  verified = null;
+  ok(await (await client()).resetPasswordForEmail(clean(email)));
 }
 
-/** Forgot password, step 2: the code and the new password together (Cognito checks both at once). */
+/** A code works once, so remember that it was right in case the new password is refused and tried again. */
+let verified: string | null = null;
+
+/** Forgot password, step 2: check the code, then save the new password. This also signs the player in. */
 export async function setNewPassword(email: string, code: string, password: string) {
-  const a = await lib();
-  await a.confirmResetPassword({ username: email.trim().toLowerCase(), confirmationCode: code.trim(), newPassword: password });
+  const a = await client();
+  const key = `${clean(email)} ${code.trim()}`;
+  if (verified !== key) {
+    ok(await a.verifyOtp({ email: clean(email), token: code.trim(), type: 'recovery' }));
+    verified = key;
+  }
+  const r = await a.updateUser({ password });
+  if (r.error && r.error.code !== 'same_password') throw r.error;
+  verified = null;
+  await refreshPlayer();
 }
 
 /** Whether this site offers "Continue with Google". */
 export async function googleAvailable() {
-  const cfg = await authConfig();
-  return !!cfg?.oauth?.providers?.includes('Google');
+  try {
+    const cfg = await authConfig();
+    const r = await fetch(`${cfg.url}/settings`, { headers: { apikey: cfg.key } });
+    return r.ok && !!(await r.json()).external?.google;
+  } catch { return false; }
 }
 
 /** Off to Google's sign-in page; the player comes back to the landing page, signed in. */
 export async function signInWithGoogle() {
-  const a = await lib();
-  await a.signInWithRedirect({ provider: 'Google' });
+  ok(await (await client()).signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}${HOME}` } }));
 }
 
 export async function signOut() {
-  const a = await lib();
-  await a.signOut();
+  await (await client()).signOut({ scope: 'local' });
   set(null);
 }
 
 /** Load the library ahead of time when the player shows interest (hovering the button), so the box opens instantly. */
-export const warmUp = () => { lib().catch(() => {}); };
+export const warmUp = () => { client().catch(() => {}); };

@@ -5,6 +5,7 @@ import { distanceFactor, freshnessFactor, labelFor, PARAMS } from '../../shared/
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { GroundStatus, StatusResponse } from '../../shared/types';
 import { AlertForm } from '../components/AlertForm';
+import { AlertLink } from '../components/AlertLink';
 import { ago, dayIST, fmt, freshness, hourIST, localHourIST as localHour, longDayIST, shortDayIST, spokenIST } from '../format';
 import { NEAREST_METRO, fieldOf, lastLeg, mapsLinks } from '../metro';
 import { LineDots } from '../components/GroundTravel';
@@ -19,11 +20,12 @@ import { usePlayer } from '../site/auth';
 import { pinFavourites, useFavourites } from '../site/account';
 import { StarButton } from '../components/StarButton';
 import { GroundWeather } from '../components/GroundWeather';
+import { PLANNER } from '../paths';
 import { kmText, useNearMe, type NearStatus } from '../nearMe';
 import { haversineKm } from '../../shared/geo';
 
 const isPractice = (iso: string) => { const h = localHour(iso); return h >= PRACTICE_HOURS.start && h < PRACTICE_HOURS.end; };
-const plannerLink = (id: string) => `/planner/?ground=${encodeURIComponent(id)}`;
+const plannerLink = (id: string) => `${PLANNER}?ground=${encodeURIComponent(id)}`;
 const initials = (name: string) => name.replace(/\b(Ground|Stadium|Sports|Club|Campus|Cricket)\b/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
 
 export function Landing() {
@@ -46,6 +48,7 @@ export function Landing() {
     <>
       <SiteNav page="home" />
       <ProgressRail />
+      <AlertLink />
       <main>
         <Hero data={data} ranked={ranked} demo={state?.demo ?? false} error={error} />
         <Intro />
@@ -63,7 +66,7 @@ export function Landing() {
               <span className="tag tag-dark">Alerts</span>
               <h2 id="alerts-title">We'll tell you when the air clears.</h2>
               <p>Pick your grounds and how clean the air has to be. We check every 15 minutes and email you once, during practice hours, when a ground gets there.</p>
-              <a className="pill pill-light" href="/planner/">See every ground first <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span></a>
+              <a className="pill pill-light" href={PLANNER}>See every ground first <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span></a>
             </div>
             <div className="alerts-form-wrap">
               {ranked.length ? <AlertForm grounds={ranked} /> : <p className="muted-on-dark">Loading grounds…</p>}
@@ -243,7 +246,7 @@ function Hero({ data, ranked, demo, error }: { data: StatusResponse | null; rank
             cleanest two hours to train in the next three days.
           </p>
           <div className="hero-ctas">
-            <a className="pill pill-light" href={focus ? plannerLink(focus.id) : '/planner/'}>
+            <a className="pill pill-light" href={focus ? plannerLink(focus.id) : PLANNER}>
               Plan today's session <span className="pill-icon" aria-hidden="true"><ArrowIcon /></span>
             </a>
             <a className="pill pill-outline-light" href="#how">How we compare grounds</a>

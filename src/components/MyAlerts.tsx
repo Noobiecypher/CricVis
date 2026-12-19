@@ -61,7 +61,7 @@ export function MyAlerts({ grounds }: { grounds: GroundStatus[] }) {
         ))}
         {pending > 0 && (
           <li className="my-alert-pending">
-            {pending === 1 ? 'One sign-up is' : `${pending} sign-ups are`} waiting for you to confirm: click the link in the email from AWS Notifications. You can change it here after that.
+            {pending === 1 ? 'One sign-up is' : `${pending} sign-ups are`} waiting for you to confirm: click the link in the email from Clear Air Window. You can change it here after that.
           </li>
         )}
       </ul>

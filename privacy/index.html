@@ -9,14 +9,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/src/site/theme.css" />
-    <link rel="stylesheet" href="/src/site/dark.css" />
+    <!-- Own styles on purpose: sharing theme.css with a third page makes the build split it out and load it after
+         each page's own styles, which undoes their spacing. -->
     <style>
+      :root { --bg: #f1f4f1; --ink: #12201b; --muted: #55635d; --link: #2a5f96; color-scheme: light; }
+      :root[data-theme='dark'] { --bg: #0b1311; --ink: #e4eae3; --muted: #9aaba3; --link: #9fd0ff; color-scheme: dark; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Onest', system-ui, sans-serif; }
       .legal { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; line-height: 1.6; }
-      .legal h1 { font: 900 clamp(2.6rem, 8vw, 3.6rem)/1 var(--display); margin: 1.5rem 0 0.5rem; }
-      .legal h2 { font: 800 1.6rem/1.1 var(--display); margin: 2rem 0 0.4rem; }
-      .legal a { color: var(--sky-deep); }
-      :root[data-theme='dark'] .legal a { color: #9fd0ff; }
+      .legal h1 { font: 900 clamp(2.6rem, 8vw, 3.6rem)/1 'Big Shoulders Display', 'Arial Narrow', sans-serif; margin: 1.5rem 0 0.5rem; }
+      .legal h2 { font: 800 1.6rem/1.1 'Big Shoulders Display', 'Arial Narrow', sans-serif; margin: 2rem 0 0.4rem; }
+      .legal a { color: var(--link); }
       .legal li { margin: 0.35rem 0; }
       .legal .when { color: var(--muted); margin: 0; }
     </style>

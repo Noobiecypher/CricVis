@@ -15,7 +15,7 @@ export const url = env('SUPABASE_URL');
 export const publicKey = key('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
 export const store = new Store(url, key('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'));
 /** The site's address, ending in a slash. */
-export const site = env('SITE_URL') || 'https://noobiecypher.github.io/cricvis/';
+export const site = env('SITE_URL') || 'https://noobiecypher.github.io/CricVis/';
 
 const user = env('GMAIL_USER');
 const pass = env('GMAIL_APP_PASSWORD').replace(/\s/g, '');

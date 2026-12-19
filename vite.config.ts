@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 // Two pages: the landing page at / and the planner at /planner/.
 // Each is a real HTML file in the build, so static hosting needs no rewrite rules.
 export default defineConfig({
-  // GitHub Pages serves the site from /cricvis/; everywhere else it is at the root.
+  // GitHub Pages serves the site from /CricVis/; everywhere else it is at the root.
   base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
   build: {

@@ -10,8 +10,8 @@
 
   // Anything in env(…) comes from supabase/.env, which stays on your machine.
   "auth": {
-    "site_url": "https://noobiecypher.github.io/cricvis/",
-    "additional_redirect_urls": ["http://localhost:4317/", "http://localhost:5173/", "http://localhost:4317/cricvis/"],
+    "site_url": "https://noobiecypher.github.io/CricVis/",
+    "additional_redirect_urls": ["http://localhost:4317/", "http://localhost:5173/", "http://localhost:4317/CricVis/"],
     "enable_signup": true,
     "minimum_password_length": 8,
     "password_requirements": "letters_digits",

@@ -8,16 +8,20 @@ REF="${1:?Give the project ref, e.g. npm run supabase:deploy -- abcdefghijklmnop
 [[ "$REF" =~ ^[a-z]{20}$ ]] || { echo "That doesn't look like a project ref"; exit 1; }
 SB="npx --yes supabase@3.7.0"
 [ -f supabase/.env ] || { echo "supabase/.env is missing"; exit 1; }
-for k in OPENAQ_API_KEY GMAIL_USER GMAIL_APP_PASSWORD GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do
-  grep -qE "^$k=.+" supabase/.env || { echo "supabase/.env has no $k"; exit 1; }
-done
+has() { grep -qE "^$1=.+" supabase/.env; }
+has OPENAQ_API_KEY || { echo "supabase/.env has no OPENAQ_API_KEY"; exit 1; }
+# Live data needs only the OpenAQ key. Sign-in and emails are switched on once the other four are filled in.
+SIGNIN=yes
+for k in GMAIL_USER GMAIL_APP_PASSWORD GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do has "$k" || { SIGNIN=no; echo "supabase/.env has no $k yet"; }; done
+FILLED="$(mktemp)"; trap 'rm -f "$FILLED"' EXIT
+grep -E '^[A-Z_]+=.+' supabase/.env > "$FILLED"
 
 node scripts/build-functions.mjs
 $SB link --project-ref "$REF"
 $SB db push --yes
-$SB secrets set --project-ref "$REF" --env-file supabase/.env
+$SB secrets set --project-ref "$REF" --env-file "$FILLED"
 $SB functions deploy api ingest --project-ref "$REF" --use-api
-$SB config push --yes
+if [ "$SIGNIN" = yes ]; then $SB config push --yes; else echo "Skipping sign-in and email settings for now"; fi
 $SB db query --remote "insert into public.kv (pk, sk, data) values ('META', 'projectUrl', to_jsonb('https://$REF.supabase.co'::text)) on conflict (pk, sk) do update set data = excluded.data"
 $SB db query --remote "select public.run_ingest()"
 echo "Done. First data in about a minute: https://$REF.supabase.co/functions/v1/api/status"

@@ -11,7 +11,7 @@ import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
 import { AccuracyPanel } from './components/AccuracyPanel';
 import { kmText, useNearMe } from './nearMe';
-import { prefersReducedMotion } from './site/scrolling';
+import { glideTo } from './site/smoothScroll';
 import { pinFavourites, useFavourites } from './site/account';
 import { haversineKm } from '../shared/geo';
 import { fieldOf } from './metro';
@@ -104,7 +104,7 @@ export default function App() {
   useEffect(() => {
     const row = goTo && document.getElementById(`score-${goTo.id}`);
     if (!row) return;
-    row.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    glideTo(row);
     row.querySelector<HTMLElement>('.score-hit')?.focus({ preventScroll: true });
   }, [goTo]);
 
@@ -265,7 +265,7 @@ export default function App() {
                 : t('{pm} µg/m³ now', { pm: fmt(sel.estimate.pm25) })}
             </span>
           </span>
-          <a className="pill pill-light selbar-btn" href={`#score-${sel.id}`}>{t('Details')}</a>
+          <a className="pill pill-light selbar-btn" href={`#score-${sel.id}`} onClick={(e) => { e.preventDefault(); openGround(sel.id); }}>{t('Details')}</a>
           <a className="pill pill-light selbar-btn" href="#map">{t('Map')}</a>
           <button type="button" className="selbar-close" onClick={() => setSelected(null)} aria-label={t('Clear selection')}>×</button>
         </aside>

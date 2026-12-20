@@ -58,4 +58,6 @@ we correct it for each ground against what the nearest monitor measured."
 
 ## 2:35 to 2:45. Close
 
-**Say:** "Clear Air Window: a safer hour and a better ground, for any team in Delhi this winter."
+**Show:** click **हिन्दी** in the top bar.
+
+**Say:** "And it all works in Hindi. Clear Air Window: a safer hour and a better ground, for any team in Delhi this winter."

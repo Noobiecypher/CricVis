@@ -177,3 +177,9 @@ docs/               architecture diagram and demo video script
 
 To add a ground, append it to `GROUNDS` in [`shared/grounds.ts`](shared/grounds.ts) with its
 coordinates. Coordinates there are approximate ground centres.
+
+## Writeup, credits and licence
+
+- Hackathon writeup (problem, approach, build): [`docs/WRITEUP.md`](docs/WRITEUP.md)
+- Data sources, libraries and AI tools used: [`docs/CREDITS.md`](docs/CREDITS.md)
+- Licence: [MIT](LICENSE)

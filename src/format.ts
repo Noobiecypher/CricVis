@@ -42,7 +42,8 @@ export function ago(iso: string, now = Date.now()): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   if (h < 24) return m ? t('{h} h {m} min ago', { h, m }) : t('{h} h ago', { h });
-  return t('{n} days ago', { n: Math.round(h / 24) });
+  const d = Math.round(h / 24);
+  return d === 1 ? t('1 day ago') : t('{n} days ago', { n: d });
 }
 
 /** A length of time: "1 h", "2.5 h". */

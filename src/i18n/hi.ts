@@ -33,6 +33,7 @@ export const HI: Record<string, string> = {
   '{n} min ago': '{n} मिनट पहले',
   '{h} h {m} min ago': '{h} घंटे {m} मिनट पहले',
   '{h} h ago': '{h} घंटे पहले',
+  '1 day ago': '1 दिन पहले',
   '{n} days ago': '{n} दिन पहले',
   'today': 'आज',
   'tomorrow': 'कल',

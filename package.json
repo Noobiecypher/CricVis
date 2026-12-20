@@ -13,6 +13,7 @@
     "pipeline:local": "tsx scripts/run-pipeline-local.ts",
     "functions:build": "node scripts/build-functions.mjs",
     "supabase:deploy": "bash scripts/deploy-supabase.sh",
+    "aws:local": "bash scripts/aws-local.sh",
     "sandbox": "ampx sandbox"
   },
   "dependencies": {

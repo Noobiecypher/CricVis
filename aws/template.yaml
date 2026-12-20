@@ -1,0 +1,85 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Clear Air Window backend. Runs on one computer with AWS SAM CLI and DynamoDB Local (npm run aws:local),
+  with no AWS account. The same template describes the cloud version.
+
+Parameters:
+  OpenaqApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    Handler: index.handler
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Table
+        ALERT_TOPIC_ARN: !Ref Alerts # empty locally: there is no email service here
+        # scripts/aws-local.sh points this at DynamoDB Local.
+        AWS_ENDPOINT_URL_DYNAMODB: !Sub 'https://dynamodb.${AWS::Region}.amazonaws.com'
+
+Resources:
+  # Every 15 minutes: read OpenAQ and Open-Meteo, score all grounds, store the result, send alerts.
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/ingest/
+      Timeout: 300
+      MemorySize: 512
+      Environment:
+        Variables:
+          OPENAQ_API_KEY: !Ref OpenaqApiKey
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - SNSPublishMessagePolicy: { TopicName: !GetAtt Alerts.TopicName }
+      Events:
+        Every15Minutes:
+          Type: ScheduleV2
+          Properties: { ScheduleExpression: rate(15 minutes) }
+
+  # What the website reads.
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/api/
+      Timeout: 15
+      MemorySize: 256
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref Table }
+        - Statement:
+            - { Effect: Allow, Action: 'sns:Subscribe', Resource: !Ref Alerts }
+      Events:
+        Status: { Type: HttpApi, Properties: { ApiId: !Ref Http, Path: /status, Method: GET } }
+        Config: { Type: HttpApi, Properties: { ApiId: !Ref Http, Path: /config, Method: GET } }
+        Subscribe: { Type: HttpApi, Properties: { ApiId: !Ref Http, Path: /subscribe, Method: POST } }
+
+  Http:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type, authorization]
+
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties: { DisplayName: Clear Air Window }
+
+Outputs:
+  ApiUrl: { Value: !Sub 'https://${Http}.execute-api.${AWS::Region}.amazonaws.com' }

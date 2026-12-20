@@ -1,12 +1,17 @@
 # Clear Air Window
 
 Helps a campus cricket captain in Delhi pick **when** and **where** to practise during winter smog.
-It compares live PM2.5 readings around 16 university and club grounds, shows when every station
+It compares live PM2.5 readings around 32 university and club grounds, shows when every station
 last reported, and emails the captain when a ground clears. Each ground links to an official
 contact number or website for booking.
 
-Built for AWS WinterHacks. It first ran on EventBridge, Lambda, DynamoDB, SNS, Cognito and Amplify; that code is still
-in [`amplify/`](amplify) (and the git tag `aws-version`). It now runs on Supabase and GitHub Pages.
+Built for AWS WinterHacks. The backend is two **AWS Lambda** functions and a **DynamoDB** table, defined in an
+[AWS SAM template](aws/template.yaml). It runs on one computer with **AWS SAM CLI** and **DynamoDB Local**, with no AWS
+account: `npm run aws:local` ([how](#run-the-aws-backend)).
+
+The [public website](https://noobiecypher.github.io/CricVis/) shows the same planner but is hosted on GitHub Pages with a
+Supabase backend, because the AWS account it was first deployed to was closed pending review. Both backends share the
+scoring code in [`shared/`](shared) and the data clients in [`amplify/lib`](amplify/lib).
 
 ## The hard part: near vs far, fresh vs stale
 
@@ -55,6 +60,26 @@ All of this lives in [`shared/`](shared) as plain TypeScript with tests in [`tes
 
 ## Architecture
 
+### AWS backend
+
+```
+every 15 min (EventBridge Scheduler in the cloud, a loop in scripts/aws-local.sh locally)
+        │
+        ▼
+  ingest Lambda ──► OpenAQ v3  (CPCB, DPCC, IMD, US Embassy monitors)
+        │       └─► Open-Meteo (CAMS hourly PM2.5 forecast, weather)
+        ▼
+  DynamoDB  (latest status, 3-day history, forecast accuracy)
+        ▲
+        │
+  api Lambda  ◄── HTTP API: GET /status ◄── React + Vite website
+```
+
+AWS SAM CLI runs both functions in Amazon's own Lambda container image. Locally there are no accounts and no alert emails:
+those used Cognito and SNS, which SAM doesn't run. The public website has both, through Supabase.
+
+### Public website
+
 ```
 Supabase cron (every 15 min)
         │
@@ -75,7 +100,7 @@ GitHub Pages (React + Vite)
 The tables and the schedule are in [`supabase/migrations`](supabase/migrations), the functions in
 [`supabase/src`](supabase/src) and the sign-in settings in [`supabase/config.jsonc`](supabase/config.jsonc).
 The tables are closed to browsers; the site only talks to the `api` function. [`docs/architecture.svg`](docs/architecture.svg)
-shows the AWS version.
+shows the first version, deployed on AWS.
 
 ### Accounts and "nearest grounds first"
 
@@ -104,7 +129,19 @@ npm run pipeline:local         # run the real pipeline on this machine, writes p
 npm run dev                    # open http://localhost:5173/?demo to see that sample
 ```
 
-### Deploy
+### Run the AWS backend
+
+Also needs [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html),
+the AWS CLI and Docker (or Colima). It needs no AWS account.
+
+```bash
+npm run aws:local              # then open http://localhost:5173/planner/
+```
+
+This builds the Lambda functions, starts DynamoDB Local, runs `ingest` for live data, serves the `api` function on
+port 3000 and starts the website. Ctrl+C stops all of it and keeps the data.
+
+### Deploy the public website
 
 1. Create a free project at [supabase.com](https://supabase.com) and run `npx supabase login` once.
 2. Copy `supabase/.env.example` to `supabase/.env` and fill it in: the OpenAQ key, a Gmail address with an
@@ -122,9 +159,10 @@ npm run dev                    # open http://localhost:5173/?demo to see that sa
 ## Project layout
 
 ```
-supabase/           backend: tables, schedule, sign-in settings
+supabase/           public website's backend: tables, schedule, sign-in settings
   src/              the api and ingest functions (bundled by scripts/build-functions.mjs)
-amplify/            the earlier AWS backend; amplify/lib holds the OpenAQ and Open-Meteo clients both use
+aws/                AWS SAM template for the Lambda functions and DynamoDB table
+amplify/            the Lambda functions' code; amplify/lib holds the OpenAQ and Open-Meteo clients both backends use
 shared/             scoring logic shared by the functions and the web app
 src/                React dashboard
 tests/              unit tests

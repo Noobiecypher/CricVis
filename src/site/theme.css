@@ -72,7 +72,7 @@ h3 { font-size: 1.6rem; }
   border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d9473e, var(--ball) 60%, #7c1812);
 }
 .site-links { display: flex; gap: 0.25rem; list-style: none; margin: 0 auto; padding: 0; }
-.site-links a { display: block; padding: 0.4rem 0.85rem; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.site-links a { display: block; white-space: nowrap; padding: 0.4rem 0.85rem; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
 .site-links a { transition: background 150ms, color 150ms; }
 .site-links a:hover { background: #e7ede8; }
 .site-links a[aria-current] { background: var(--night); color: var(--cream); }
@@ -166,7 +166,7 @@ h3 { font-size: 1.6rem; }
 .site-credits dd { margin: 0.15rem 0 0; }
 
 /* Phones and tablets: the bar has no room for the section links beside the buttons. */
-@media (max-width: 1010px) {
+@media (max-width: 1120px) {
   .site-links { display: none; }
   .site-nav { justify-content: space-between; margin: 0.5rem 0.5rem 0; top: 0.5rem; padding-left: 1rem; }
   /* Planner: the section links become a swipeable second row. */

@@ -22,7 +22,7 @@
 :root[lang='hi'] :is(.travel h4, .acc-label, .mp-kicker, .haze-city-head, .score-aqi, .showcase-watermark) { letter-spacing: 0; }
 :root[lang='hi'] :is(.pill, .tag, .haze-hour) { line-height: 1.25; }
 
-@media (max-width: 1010px) {
+@media (max-width: 1120px) {
   .site-nav .lang-toggle { margin-left: auto; }
 }
 @media (max-width: 560px) {

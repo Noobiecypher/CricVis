@@ -69,7 +69,6 @@ GitHub Pages and Supabase with the same scoring code. Sign-in and alert emails w
 
 - **Claude Code** (Anthropic): helped write, test and review the code, translate the site into Hindi, and draft the
   documentation, including this writeup.
-- **ECC (Everything Claude Code)**: a collection of add-ons for Claude Code.
 
 ## Credits and licence
 

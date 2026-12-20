@@ -28,5 +28,3 @@
 - **Claude Code** (Anthropic) was the AI coding assistant used throughout the build: it helped write and refactor
   the TypeScript in `shared/`, `src/`, `supabase/` and `amplify/`, write the unit tests in `tests/`, fix
   browser-specific layout issues, set up the local AWS version, translate the site into Hindi, and draft documentation.
-- **ECC (Everything Claude Code)**, a collection of agents, skills, commands and hooks for Claude Code, was used
-  alongside it by the team member who wrote most of the code.

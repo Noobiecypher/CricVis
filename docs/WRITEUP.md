@@ -1,70 +1,77 @@
 # Clear Air Window: writeup
 
+Pick a cleaner time and ground for cricket practice in Delhi's winter smog.
+
+- **Live site:** https://noobiecypher.github.io/CricVis/
+- **Code:** https://github.com/Noobiecypher/CricVis
+
 ## The problem
 
-Every December, Delhi's air turns hazardous, and a college cricket captain has to decide each evening whether
-the team practises tomorrow, when, and on which ground. The tools they have are AQI apps that show one number
-per monitoring station. Some stations sit next to a ground; others are 8 km away and last reported hours ago.
-Treating those numbers as equal is how a team ends up running fitness drills in 250 µg/m³ of PM2.5.
+Every December, Delhi's air turns hazardous, and a college cricket captain has to decide each evening whether the team
+practises tomorrow, when, and on which ground. AQI apps show one number per monitoring station. Some stations sit next to
+a ground; others are 8 km away and last reported hours ago. Treating those numbers as equal is how a team ends up running
+fitness drills in 250 µg/m³ of PM2.5.
 
-**Who it's for:** campus and club cricket captains (and coaches) across Delhi NCR, during the winter smog season.
-**Why they'd use it this season:** it answers the actual question, "which ground, which two hours", in one line,
-says how far to trust that answer, and emails them when a ground clears, so they don't have to keep checking.
+**Who it's for:** campus and club cricket captains and coaches across Delhi NCR.
+
+**Why this season:** smog is at its worst in the same months that teams train. The app answers the question they actually
+have, which ground and which two hours, and says how far to trust the answer.
 
 ## What it does
 
-- **One-line answer.** "Best bet for practice: <ground>, tomorrow 2:30 to 4:30 pm", with what kind of session
-  is sensible (skills only vs. full fitness work).
-- **Grounds right now.** Every ground across Delhi, Noida, Gurugram, Ghaziabad and Faridabad gets an estimate,
-  a confidence level and a range, plus each station's share of that estimate and when it last reported.
-- **72-hour planner.** An hour-by-hour grid per ground, with the cleanest 2-hour practice window outlined.
-- **Alerts.** "Email me when it clears": one email per improvement, per ground and threshold, with a stop link.
-- **Accounts (optional).** Google or email sign-in; starred grounds and alert settings sync across devices.
-- **Nearest grounds first.** Location stays in the browser and is never sent to the server.
-- **Share to the team.** A planned session goes to WhatsApp with the details filled in.
-- **Booking.** Each ground links to an official phone number or website.
+- **One answer first:** the best ground and two-hour window, and what kind of session is sensible in that air.
+- **32 grounds right now:** for each one an estimate, a likely range, how solid the data is, and when every station behind
+  it last reported.
+- **The next 72 hours:** an hour-by-hour grid for every ground. Hours with fog, likely rain or strong gusts are skipped.
+- **For the whole team:** send a plan on WhatsApp, see the nearest metro station, and use the site in English or Hindi.
+- **On the public site:** optional sign-in to star grounds, and an email when a ground clears.
 
-## What's new in our approach
+## The hard part: near or far, fresh or stale
 
-The idea comes from the event's list, so here is what we built beyond the brief:
+The idea comes from the event's list. This is how we handled its hard part:
 
-1. **Near vs far, fresh vs stale.** Each reading is weighted by distance, `1 / (1 + (d / 2 km)²)`, and by age,
-   `0.5 ^ (age / 90 min)`. A reading 2 km away counts half as much as one next door, and a reading loses half its
-   weight every 90 minutes.
-2. **Honest uncertainty.** Confidence grows with total evidence and falls when nearby stations disagree. The range
-   widens as confidence drops (±12% at best, about ±70% at worst).
-3. **Rank by the worst plausible case.** Grounds are ranked by the top of their range, not the best guess, so a
-   ground with one stale, distant reading cannot win by luck.
-4. **Forecast recalibrated every run.** The Copernicus CAMS forecast gets Delhi's daily rhythm right but badly
-   underestimates the peaks. Each run fits `log(observed) = a + b·log(model)` against the nearest monitor's last
-   48 hours, then nudges the current hour toward the live estimate (the nudge fades over about 6 hours).
-5. **Weather-aware windows.** Hours with fog (visibility under 1 km), likely rain (60%+) or strong gusts
-   (45 km/h+) are skipped. If nothing cleaner is left, the app falls back to air alone and says so.
-6. **Festival fireworks.** CAMS models no firework emissions, so hours around Diwali, Gurpurab, Dussehra, New
-   Year's Eve and Lohri are raised by a cautious factor.
-7. **An accuracy record that doesn't mark its own homework.** Each hour, forecasts at lead times from 1 to 72 hours
-   are saved and later compared with what a monitor within 3 km actually measured. Our own estimate is never used
-   as the truth.
-8. **Indian AQI.** Every PM2.5 value also shows CPCB's PM2.5 sub-index, labelled as hourly and PM2.5-only.
+1. **Weigh every reading.** A station 2 km away counts half as much as one next door, and a reading loses half its weight
+   every 90 minutes.
+2. **Admit uncertainty.** Less evidence, or stations that disagree, gives a wider range: about ±12% at best and ±70% at worst.
+3. **Rank by the worst plausible case.** Grounds are ranked by the top of their range, so one old, distant reading cannot
+   win by luck.
+4. **Correct the forecast.** The Copernicus CAMS forecast gets the rhythm of a Delhi day right but exaggerates its swing. On
+   every run, each ground's forecast is refitted to the nearest monitor's last two days and nudged towards the live estimate.
+5. **Check ourselves.** Every hour, past forecasts are compared with what a monitor within 3 km then measured. In the first
+   day of checks (20 December, 1,178 forecast hours at 21 grounds), our average miss was 46 µg/m³ for the next 6 hours
+   against 71 for the raw forecast, and 29 against 72 for 6 to 24 hours ahead. It is early data, and the site keeps the
+   score updated.
 
-## How it's built
+## The build
 
-- **Frontend:** React 19 + Vite, Leaflet maps, a two-page site (landing page and planner), light and dark themes.
-- **Scoring logic:** plain TypeScript in `shared/`, used by both the backend and the web app, with unit tests in
-  `tests/` (35 tests across estimation, forecasting, accuracy, festivals and weather, sharing and the API).
-- **Data:** OpenAQ v3 (reference-grade CPCB, DPCC, IMD and US Embassy monitors only), the Open-Meteo Air Quality
-  API (CAMS forecast) and the Open-Meteo Forecast API (visibility, wind, rain chance, temperature).
-- **Pipeline:** a scheduled job every 15 minutes pulls readings and forecasts, scores every ground, stores the
-  latest status, 3 days of history, the accuracy record and the alert state, and sends alert emails.
+- **Website:** React 19, Vite and Leaflet, with light and dark themes.
+- **Scoring:** plain TypeScript in `shared/`, used by the backend and the website, with 38 automated tests in the project.
+- **Data:** OpenAQ (CPCB, DPCC, IMD and US Embassy monitors) and Open-Meteo (air-quality and weather forecasts).
 
 ## Where AWS fits
 
-<!-- TODO: describe the AWS services used and how they appear in the demo video. -->
+The backend shown in our demo video is built with **AWS SAM**, **AWS Lambda** and **Amazon DynamoDB**, defined in
+[`aws/template.yaml`](../aws/template.yaml):
+
+- The **`ingest` Lambda** runs every 15 minutes. It reads the monitors and forecasts, scores every ground and saves the result.
+- **DynamoDB** holds the latest scores, three days of history and the accuracy record.
+- The **`api` Lambda**, behind an HTTP API, serves the scores to the website.
+
+It runs on one computer with no AWS account: AWS SAM CLI runs both functions in Amazon's Lambda container image, and
+DynamoDB Local stores the data. `npm run aws:local` starts everything. The same template describes the cloud version, where
+EventBridge Scheduler starts `ingest`; locally, a loop in the start script does that.
+
+**What runs where.** We first deployed the project on AWS, with Lambda, DynamoDB, EventBridge, SNS, Cognito and Amplify.
+During the event that AWS account was closed pending review, so the AWS backend now runs locally. The public site runs on
+GitHub Pages and Supabase with the same scoring code. Sign-in and alert emails work only there, not in the local AWS version.
 
 ## AI tools used
 
-Claude Code (Anthropic) as the AI coding assistant, with the ECC (Everything Claude Code) plugin collection. See [`CREDITS.md`](CREDITS.md).
+- **Claude Code** (Anthropic): helped write, test and review the code, translate the site into Hindi, and draft the
+  documentation, including this writeup.
+- **ECC (Everything Claude Code)**: a collection of add-ons for Claude Code.
 
-## Run it
+## Credits and licence
 
-See the [README](../README.md#run-it). `npm test` runs the test suite; `npm run dev` with `?demo` shows sample data.
+Our code is under the [MIT licence](../LICENSE). Data, maps, fonts and libraries are credited in [`CREDITS.md`](CREDITS.md).
+To run the project, see the [README](../README.md#run-it).

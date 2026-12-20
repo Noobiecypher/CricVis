@@ -39,7 +39,8 @@ export function ago(iso: string, now = Date.now()): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   if (h < 24) return m ? `${h} h ${m} min ago` : `${h} h ago`;
-  return `${Math.round(h / 24)} days ago`;
+  const d = Math.round(h / 24);
+  return d === 1 ? '1 day ago' : `${d} days ago`;
 }
 
 export type Freshness = 'fresh' | 'ageing' | 'stale';

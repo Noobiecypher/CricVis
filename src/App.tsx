@@ -11,6 +11,7 @@ import { Explainer } from './components/Explainer';
 import { HazeTimeline } from './components/HazeTimeline';
 import { AccuracyPanel } from './components/AccuracyPanel';
 import { kmText, useNearMe } from './nearMe';
+import { prefersReducedMotion } from './site/scrolling';
 import { pinFavourites, useFavourites } from './site/account';
 import { haversineKm } from '../shared/geo';
 import { fieldOf } from './metro';
@@ -95,6 +96,17 @@ export default function App() {
     if (!id || !data) return;
     requestAnimationFrame(() => document.getElementById(`score-${id}`)?.scrollIntoView({ block: 'center' }));
   }, [data]);
+
+  // A ground's name in the 72-hour grid: open its details in the list below and scroll there. The scroll waits for
+  // the render, because opening one ground closes another and moves the rows.
+  const [goTo, setGoTo] = useState<{ id: string } | null>(null);
+  const openGround = (id: string) => { setSelected(id); setGoTo({ id }); };
+  useEffect(() => {
+    const row = goTo && document.getElementById(`score-${goTo.id}`);
+    if (!row) return;
+    row.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    row.querySelector<HTMLElement>('.score-hit')?.focus({ preventScroll: true });
+  }, [goTo]);
 
   // Keep the address in step with the selection so it can be shared.
   useEffect(() => {
@@ -223,7 +235,7 @@ export default function App() {
         <p className="empty">{t('No ground matches. Clear the search or pick another band to see grounds again.')}</p>
       ) : (
         <>
-          <HazeTimeline cityChoice={cityChoice} grounds={shown} groundId={rec.groundId} selected={selected} onSelect={setSelected}
+          <HazeTimeline cityChoice={cityChoice} grounds={shown} groundId={rec.groundId} selected={selected} onSelect={setSelected} onOpen={openGround}
             hovered={hovered} onHover={setHovered} />
           <Scorecard grounds={shown} distances={distances} selected={selected} onSelect={setSelected} hovered={hovered} onHover={setHovered} />
         </>

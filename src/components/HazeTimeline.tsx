@@ -75,11 +75,11 @@ const cellOf = (e: SyntheticEvent): Probe => {
  * One ground's row. Memoised, and it knows nothing about the pointed-at square: with 32 grounds there are 2,300
  * squares, so touching them on every mouse move made the grid stutter. The highlight is drawn on top instead.
  */
-const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart, planEnd, selected, hovered, starred, tabCol, onSelect }: {
+const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart, planEnd, selected, hovered, starred, tabCol, onOpen }: {
   g: GroundStatus; r: number; times: string[]; meta: Meta; win: Block; best: boolean;
   planStart: string | null; planEnd: string | null; selected: boolean; hovered: boolean; starred: boolean;
   /** The column whose square takes keyboard focus, or -1. */
-  tabCol: number; onSelect: (id: string) => void;
+  tabCol: number; onOpen: (id: string) => void;
 }) {
   const name = tr(g.name);
   const cells = useMemo(() => {
@@ -115,7 +115,7 @@ const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart,
     <tr data-id={g.id} className={`${selected ? 'is-selected' : ''}${hovered ? ' is-hover' : ''}`}>
       <th scope="row" className="haze-ground-col">
         {starred && <span className="haze-star" title={tr('Starred')} aria-label={tr('Starred')}>★</span>}
-        <button type="button" className="link-button" data-name={name} aria-pressed={selected} onClick={() => onSelect(g.id)}>{name}</button>
+        <button type="button" className="link-button" data-name={name} aria-pressed={selected} onClick={() => onOpen(g.id)}>{name}</button>
       </th>
       {cells}
     </tr>
@@ -159,12 +159,14 @@ const HOVER_REST_MS = 90;
  * Grounds × next 72 hours, each cell tinted by the corrected forecast, with fog, wind, rain and festival marks.
  * Point at, tap or arrow-key through a cell to read it; click it to plan a session there.
  */
-export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, groundId, selected, onSelect, hovered = null, onHover }: {
+export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, groundId, selected, onSelect, onOpen, hovered = null, onHover }: {
   cityChoice: CityChoice;
   grounds: GroundStatus[];
   groundId: string | null;
   selected: string | null;
   onSelect: (id: string) => void;
+  /** A ground's name was clicked: select it and go to its details. */
+  onOpen: (id: string) => void;
   hovered?: string | null;
   onHover?: (id: string | null) => void;
 }) {
@@ -294,9 +296,9 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
     rest.current = window.setTimeout(() => onHover?.(id), HOVER_REST_MS);
   };
 
-  const selectRef = useRef(onSelect);
-  selectRef.current = onSelect;
-  const select = useCallback((id: string) => selectRef.current(id), []);
+  const openRef = useRef(onOpen);
+  openRef.current = onOpen;
+  const open = useCallback((id: string) => openRef.current(id), []);
 
   if (!allTimes.length) return null;
 
@@ -459,7 +461,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
               <HazeRow key={g.id} g={g} r={r} times={times} meta={meta} win={windows.get(g.id) ?? null} best={g.id === overall}
                 planStart={planned?.g.id === g.id ? planned.start : null} planEnd={planned?.g.id === g.id ? planned.end : null}
                 selected={selected === g.id} hovered={hovered === g.id} starred={favs.includes(g.id)}
-                tabCol={focus.row === r ? focus.col : -1} onSelect={select} />
+                tabCol={focus.row === r ? focus.col : -1} onOpen={open} />
             ))}
           </tbody>
         </table>

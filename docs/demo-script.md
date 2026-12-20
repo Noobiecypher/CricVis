@@ -46,12 +46,17 @@ data from DynamoDB."
 **Show, in this order:**
 
 1. VS Code, `shared/estimate.ts`: the comment at the top, lines 6 to 9.
-2. Chrome tab 1, **Grounds**: click a ground with **Solid data**, such as JNU Sports Ground, and show its station table.
-3. Click a ground with **Thin data** that reads lower but ranks worse, such as Jawaharlal Nehru Stadium, Ghaziabad.
+2. Chrome tab 1, **Grounds**: find Sir Chhotu Ram Stadium, which usually has **Thin data**. Just above it in the list, click a
+   ground with **Solid data** and a higher PM2.5 number, such as IIIT Delhi Ground, and show its station table.
+3. Click Sir Chhotu Ram Stadium.
 
 **Say:** "Every reading is weighted by distance and age. A station two kilometres away counts half as much as one next door, and
-a reading loses half its weight every 90 minutes. Compare these two. [This Ghaziabad stadium] shows cleaner air than [JNU], but
-its data is thin, so its range is much wider. We rank by the worst likely case, so it comes lower. Weak data can't win by luck."
+a reading loses half its weight every 90 minutes. Compare these two. [Sir Chhotu Ram Stadium] shows cleaner air than [IIIT
+Delhi], but its data is thin, so its range is much wider. We rank by the worst likely case, so it comes lower. Weak data can't win
+by luck."
+
+**If no pair fits when you record,** replace the middle with: "This ground has solid data, so its range is narrow. This one has
+thin data, so its range is much wider. We rank by the worst likely case."
 
 ## 5. Picking the time (1:55 to 2:15)
 

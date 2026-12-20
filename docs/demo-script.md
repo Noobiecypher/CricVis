@@ -1,63 +1,74 @@
-# Demo video script (about 2 minutes 45 seconds)
+# Demo video script (about 2 minutes 40 seconds)
 
-The video must be under three minutes, and it must show AWS being used. Record your screen with Cmd+Shift+5.
-Live numbers change every 15 minutes, so read the real figures off the screen.
+The video must be under three minutes and must show AWS being used. Live numbers change every 15 minutes, so read the
+figures in [brackets] off your screen.
 
-## Before recording
+## Have these open before recording
 
-1. In Terminal: `cd ~/Desktop/cricVis && npm run aws:local`, and wait for `Local: http://localhost:5173/`.
-2. Open `http://localhost:5173/planner/` in the browser. Record this address, not the public website: this is the one
-   that runs on the Lambda functions.
-3. Open a second tab at `http://127.0.0.1:3000/status`, and open `aws/template.yaml` in an editor.
+1. **Terminal**, running `cd ~/Desktop/cricVis && npm run aws:local`. Wait for `Local: http://localhost:5173/`.
+2. **Chrome, tab 1:** `http://localhost:5173/planner/`. Record this address, not the public website: this one runs on the
+   Lambda functions.
+3. **Chrome, tab 2:** `http://127.0.0.1:3000/status`.
+4. **VS Code**, with `aws/template.yaml` and `shared/estimate.ts` open. Never open `.env` while recording: it holds a
+   private key.
 
-## 0:00 to 0:20. The problem
+## 1. The problem (0:00 to 0:18)
 
-**Show:** the top of the planner.
+**Show:** Chrome tab 1, top of the planner. Keep still.
 
-**Say:** "It's December in Delhi. A college cricket captain has to decide whether to practise, when, and on which ground.
-AQI apps show one number per station. Some stations are next to the ground. Others are eight kilometres away and last
-reported hours ago."
+**Say:** "It's winter in Delhi. A college cricket captain has to decide if the team practises tomorrow, when, and on which
+ground. Air quality apps show one number per station. But some stations are next to the ground, and others are kilometres
+away and haven't reported for hours."
 
-## 0:20 to 0:45. The answer, first
+## 2. The answer (0:18 to 0:38)
 
-**Show:** the "Best bet for practice" panel.
+**Show:** the "Best bet for practice" panel. Move the mouse over the ground, then the time, then the WhatsApp button.
 
-**Say:** "Clear Air Window answers in one line: which ground, and which two hours. It also says how far to trust that, and
-what kind of session is safe. One tap sends it to the team on WhatsApp."
+**Say:** "Clear Air Window answers in one line. Right now it says [Tau Devi Lal Cricket Stadium], [Tuesday, 2:30 to 4:30].
+It says how far to trust that, and what kind of practice is sensible. One tap sends the plan to the team on WhatsApp."
 
-## 0:45 to 1:20. Built on AWS
+## 3. Built on AWS (0:38 to 1:15)
 
-**Show:** Terminal, where `Invoking index.handler (nodejs22.x)` and `"stations": 56` appear. Reload the planner so a new
-`GET /status 200` line appears. Then show `aws/template.yaml`, and the `/status` tab.
+**Show, in this order:**
 
-**Say:** "The backend is two AWS Lambda functions and a DynamoDB table, defined in an AWS SAM template. They're running
-on this computer with AWS SAM CLI, which uses Amazon's own Lambda image, and DynamoDB Local. The ingest function reads 56
-government monitors and a forecast, scores 32 grounds and saves them. When I reload the page, you can see the API function
-answer. The same template is written for the AWS cloud, where EventBridge would run it every 15 minutes."
+1. VS Code, `aws/template.yaml`: point at `IngestFunction`, `ApiFunction` and `Table`.
+2. Terminal: point at `Invoking index.handler (nodejs22.x)` and `{"stations": 56, "alerts": 0}`.
+3. Put Terminal beside Chrome and reload the planner, so a new `GET /status HTTP/1.1" 200` line appears.
+4. Chrome tab 2, for two seconds.
 
-## 1:20 to 1:55. The hard part: near or far, fresh or stale
+**Say:** "The backend is built on AWS: two Lambda functions and a DynamoDB table, defined in this AWS SAM template. They run on
+my computer with AWS SAM CLI, in Amazon's own Lambda image, with DynamoDB Local. This is the ingest function, reading [56] air
+monitors and the forecast, then scoring 32 grounds. Now I reload the page, and here the second Lambda function answers it, with
+data from DynamoDB."
 
-**Show:** the list of grounds. Click one with **Solid data**, then one with **Patchy** or **Thin data**.
+## 4. The hard part: near or far, fresh or stale (1:15 to 1:55)
 
-**Say:** "Every reading is weighted by distance and by age. A station two kilometres away counts half as much as one next
-door, and a reading loses half its weight every 90 minutes. With less evidence the range gets wider, and we rank by the
-top of the range. So a ground with one old, distant reading can't reach the top by luck."
+**Show, in this order:**
 
-## 1:55 to 2:20. Picking the time
+1. VS Code, `shared/estimate.ts`: the comment at the top, lines 6 to 9.
+2. Chrome tab 1, **Grounds**: click a ground with **Solid data**, such as JNU Sports Ground, and show its station table.
+3. Click a ground with **Thin data** that reads lower but ranks worse, such as Jawaharlal Nehru Stadium, Ghaziabad.
 
-**Show:** the 72-hour grid. Move over a few squares, then click one to plan a session.
+**Say:** "Every reading is weighted by distance and age. A station two kilometres away counts half as much as one next door, and
+a reading loses half its weight every 90 minutes. Compare these two. [This Ghaziabad stadium] shows cleaner air than [JNU], but
+its data is thin, so its range is much wider. We rank by the worst likely case, so it comes lower. Weak data can't win by luck."
 
-**Say:** "Each square is one ground in one hour, for the next three days. The raw forecast often misses Delhi's smog, so
-we correct it for each ground against what the nearest monitor measured."
+## 5. Picking the time (1:55 to 2:15)
 
-## 2:20 to 2:35. Where the data came from
+**Show:** **72 hours**. Move slowly over a few squares, then click one so "Planned" appears.
 
-**Show:** the map and the list of when each station last reported.
+**Say:** "This grid shows every ground for the next 72 hours. We correct the forecast for each ground against real monitor
+readings, and skip hours with fog, rain or strong gusts. I click an hour, and the session is planned."
 
-**Say:** "Faded dots are stations that have gone quiet. The app shows when each one last reported, instead of hiding it."
+## 6. Where the data came from (2:15 to 2:27)
 
-## 2:35 to 2:45. Close
+**Show:** **Map**, then the list beside it, "When each station last reported".
 
-**Show:** click **हिन्दी** in the top bar.
+**Say:** "The map shows every station, and the list shows when each one last reported. Nothing old is hidden."
 
-**Say:** "And it all works in Hindi. Clear Air Window: a safer hour and a better ground, for any team in Delhi this winter."
+## 7. Close (2:27 to 2:40)
+
+**Show:** click **हिन्दी** in the top bar, then scroll to the top.
+
+**Say:** "And it all works in Hindi too. Clear Air Window: a better hour and a better ground, for any team in Delhi this
+winter."

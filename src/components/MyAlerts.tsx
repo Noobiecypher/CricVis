@@ -3,8 +3,12 @@ import type { GroundStatus } from '../../shared/types';
 import { deleteMyAlert, listMyAlerts, updateMyAlert, type MyAlert } from '../site/account';
 import { usePlayer } from '../site/auth';
 import { LEVELS } from './AlertForm';
+import { t } from '../i18n';
 
-const levelText = (v: number | null) => LEVELS.find((l) => l.value === v)?.label ?? (v != null ? `PM2.5 ${v} or lower` : '');
+const levelText = (v: number | null) => {
+  const known = LEVELS.find((l) => l.value === v);
+  return known ? t(known.label) : v != null ? t('PM2.5 {n} or lower', { n: v }) : '';
+};
 
 /** Signed in: the player's own alert emails, to change or turn off. */
 export function MyAlerts({ grounds }: { grounds: GroundStatus[] }) {
@@ -26,17 +30,17 @@ export function MyAlerts({ grounds }: { grounds: GroundStatus[] }) {
   }, [load]);
 
   if (!player) return null;
-  const name = (id: string) => grounds.find((g) => g.id === id)?.name ?? id;
+  const name = (id: string) => t(grounds.find((g) => g.id === id)?.name ?? id);
   const active = alerts?.filter((a) => a.status === 'active') ?? [];
   const pending = alerts?.filter((a) => a.status === 'pending').length ?? 0;
 
   return (
     <section className="my-alerts" aria-labelledby="my-alerts-title">
-      <h3 id="my-alerts-title">Your alert emails</h3>
-      <p className="my-alerts-who">Sent to {player.email}</p>
+      <h3 id="my-alerts-title">{t('Your alert emails')}</h3>
+      <p className="my-alerts-who">{t('Sent to {email}', { email: player.email })}</p>
       {error && <p className="notice notice-error">{error}</p>}
-      {!alerts && !error && <p className="my-alerts-empty">Loading…</p>}
-      {alerts && !active.length && !pending && <p className="my-alerts-empty">None yet. Sign up below and they'll show here, on any device you sign in on.</p>}
+      {!alerts && !error && <p className="my-alerts-empty">{t('Loading…')}</p>}
+      {alerts && !active.length && !pending && <p className="my-alerts-empty">{t("None yet. Sign up below and they'll show here, on any device you sign in on.")}</p>}
       <ul>
         {active.map((a) => (
           <li key={a.id}>
@@ -49,11 +53,11 @@ export function MyAlerts({ grounds }: { grounds: GroundStatus[] }) {
                   <span>{levelText(a.maxPm25)}</span>
                 </div>
                 <div className="my-alert-actions">
-                  <button type="button" onClick={() => setEditing(a.id)}>Change</button>
+                  <button type="button" onClick={() => setEditing(a.id)}>{t('Change')}</button>
                   <button type="button" onClick={async () => {
-                    if (!confirm('Stop these alert emails?')) return;
+                    if (!confirm(t('Stop these alert emails?'))) return;
                     try { await deleteMyAlert(a.id!); setAlerts((list) => list?.filter((x) => x.id !== a.id) ?? null); } catch (e) { setError((e as Error).message); }
-                  }}>Turn off</button>
+                  }}>{t('Turn off')}</button>
                 </div>
               </>
             )}
@@ -61,7 +65,8 @@ export function MyAlerts({ grounds }: { grounds: GroundStatus[] }) {
         ))}
         {pending > 0 && (
           <li className="my-alert-pending">
-            {pending === 1 ? 'One sign-up is' : `${pending} sign-ups are`} waiting for you to confirm: click the link in the email from Clear Air Window. You can change it here after that.
+            {pending === 1 ? t('One sign-up is waiting for you to confirm: click the link in the email from Clear Air Window. You can change it here after that.')
+              : t('{n} sign-ups are waiting for you to confirm: click the link in the email from Clear Air Window. You can change it here after that.', { n: pending })}
           </li>
         )}
       </ul>
@@ -81,26 +86,26 @@ function AlertEditor({ alert, grounds, onDone }: { alert: MyAlert; grounds: Grou
       try { onDone(await updateMyAlert(alert.id!, picked, level)); } catch (err) { setError((err as Error).message); setBusy(false); }
     }}>
       <fieldset>
-        <legend>Grounds</legend>
+        <legend>{t('Grounds')}</legend>
         <div className="chips chips-scroll">
           {grounds.map((g) => (
             <label key={g.id} className="chip">
               <input type="checkbox" checked={picked.includes(g.id)} onChange={() => toggle(g.id)} />
-              <span>{g.name}</span>
+              <span>{t(g.name)}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <label className="field">
-        <span>Alert me at</span>
+        <span>{t('Alert me at')}</span>
         <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-          {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+          {LEVELS.map((l) => <option key={l.value} value={l.value}>{t(l.label)}</option>)}
         </select>
       </label>
       {error && <p className="notice notice-error">{error}</p>}
       <div className="my-alert-actions">
-        <button type="submit" className="is-primary" disabled={busy || !picked.length}>{busy ? 'Saving…' : 'Save'}</button>
-        <button type="button" onClick={() => onDone(null)}>Cancel</button>
+        <button type="submit" className="is-primary" disabled={busy || !picked.length}>{busy ? t('Saving…') : t('Save')}</button>
+        <button type="button" onClick={() => onDone(null)}>{t('Cancel')}</button>
       </div>
     </form>
   );

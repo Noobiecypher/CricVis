@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../i18n';
 
 const KEY = 'cav-theme';
 type Theme = 'light' | 'dark';
@@ -17,7 +18,7 @@ export function ThemeToggle() {
   };
   const dark = theme === 'dark';
   return (
-    <button type="button" role="switch" aria-checked={dark} aria-label="Dark mode" title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+    <button type="button" role="switch" aria-checked={dark} aria-label={t('Dark mode')} title={dark ? t('Switch to light mode') : t('Switch to dark mode')}
       className="theme-toggle" onClick={flip}>
       <span className="theme-toggle-knob" aria-hidden="true">
         {dark ? (

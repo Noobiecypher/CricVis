@@ -79,7 +79,7 @@
 /* Phones: make room for the switch beside the logo and the main button. */
 @media (max-width: 480px) {
   .site-nav { gap: 0.5rem; }
-  .site-nav .theme-toggle { margin-left: auto; width: 2.7rem; }
+  .site-nav .theme-toggle { width: 2.7rem; }
   .theme-toggle[aria-checked='true'] .theme-toggle-knob { transform: translateX(1rem); }
   .site-nav .pill-solid .pill-icon { display: none; }
   .site-nav .pill-solid { padding: 0.5rem 0.9rem; }

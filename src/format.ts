@@ -1,12 +1,15 @@
+import { lang, t } from './i18n';
+
 const IST = 'Asia/Kolkata';
+const LOCALE = lang === 'hi' ? 'hi-IN-u-nu-latn' : 'en-IN';
 
 // Formatters are built once: constructing an Intl.DateTimeFormat costs far more than using one,
 // and the 72-hour grid formats hundreds of times per render.
 const TIME = new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true });
-const DAY = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'short', day: 'numeric', month: 'short' });
+const DAY = new Intl.DateTimeFormat(LOCALE, { timeZone: IST, weekday: 'short', day: 'numeric', month: lang === 'hi' ? 'long' : 'short' });
 const HOUR24 = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: 'numeric', hour12: false });
-const WEEKDAY = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'long' });
-const WEEKDAY_SHORT = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday: 'short' });
+const WEEKDAY = new Intl.DateTimeFormat(LOCALE, { timeZone: IST, weekday: 'long' });
+const WEEKDAY_SHORT = new Intl.DateTimeFormat(LOCALE, { timeZone: IST, weekday: 'short' });
 const SPOKEN = new Intl.DateTimeFormat('en-US', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true });
 
 export function timeIST(iso: string): string {
@@ -34,13 +37,16 @@ export function dayIST(iso: string): string {
 
 export function ago(iso: string, now = Date.now()): string {
   const min = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min} min ago`;
+  if (min < 1) return t('just now');
+  if (min < 60) return t('{n} min ago', { n: min });
   const h = Math.floor(min / 60);
   const m = min % 60;
-  if (h < 24) return m ? `${h} h ${m} min ago` : `${h} h ago`;
-  return `${Math.round(h / 24)} days ago`;
+  if (h < 24) return m ? t('{h} h {m} min ago', { h, m }) : t('{h} h ago', { h });
+  return t('{n} days ago', { n: Math.round(h / 24) });
 }
+
+/** A length of time: "1 h", "2.5 h". */
+export const hoursText = (n: number | string) => (Number(n) === 1 ? t('1 h') : t('{n} h', { n }));
 
 export type Freshness = 'fresh' | 'ageing' | 'stale';
 export function freshness(iso: string, now = Date.now()): Freshness {

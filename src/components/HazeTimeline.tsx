@@ -3,12 +3,14 @@ import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, use
 import { CityBadge, CityPicker, type CityChoice } from './CityPicker';
 import { aqiFromPm25, bandFor, PM25_BANDS } from '../../shared/aqi';
 import { FESTIVALS, upcomingFestivals } from '../../shared/festivals';
-import { blocksPractice, FLAG_TEXT, weatherFlags, weatherLine, type WeatherFlag } from '../../shared/weather';
+import { blocksPractice, weatherFlags, type WeatherFlag } from '../../shared/weather';
+import { t as tr } from '../i18n';
+import { flagText, practiceHoursText, weatherText } from '../wording';
 import { blockNotes, whatsappLink } from '../share';
 import { WhatsAppButton } from './WhatsAppButton';
 import { PRACTICE_HOURS } from '../../shared/grounds';
 import type { ForecastPoint, GroundStatus } from '../../shared/types';
-import { axisIST, dayIST, hourIST, localHourIST as localHour, longDayIST as longDay, shortDayIST as shortDay, spokenIST as spokenHour } from '../format';
+import { axisIST, dayIST, hourIST, localHourIST as localHour, longDayIST as longDay, shortDayIST as shortDay, spokenIST as spokenHour, hoursText } from '../format';
 import { isScrolling } from '../site/scrolling';
 
 const isPractice = (iso: string) => {
@@ -79,6 +81,7 @@ const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart,
   /** The column whose square takes keyboard focus, or -1. */
   tabCol: number; onSelect: (id: string) => void;
 }) {
+  const name = tr(g.name);
   const cells = useMemo(() => {
     const at = new Map(g.forecast.map((p) => [p.time, p]));
     return times.map((t, c) => {
@@ -103,16 +106,16 @@ const HazeRow = memo(function HazeRow({ g, r, times, meta, win, best, planStart,
             planStart && planEnd && t >= planStart && t < planEnd ? 'is-plan' : '',
           ].filter(Boolean).join(' ')}
           style={{ ['--cell' as string]: band.color }}
-          aria-label={`${g.name}, ${m.spoken}, ${Math.round(p.pm25)} micrograms, AQI ${aqiFromPm25(p.pm25)}, ${band.category}${weatherFlags(p).map((f) => `, ${FLAG_TEXT[f]}`).join('')}${p.festival ? ', festival' : ''}`}
+          aria-label={`${name}, ${m.spoken}, ${tr('{n} micrograms', { n: Math.round(p.pm25) })}, AQI ${aqiFromPm25(p.pm25)}, ${tr(band.category)}${weatherFlags(p).map((f) => `, ${flagText(f)}`).join('')}${p.festival ? `, ${tr('festival')}` : ''}`}
         />
       );
     });
-  }, [g, r, times, meta, win, best, planStart, planEnd, tabCol]);
+  }, [g, name, r, times, meta, win, best, planStart, planEnd, tabCol]);
   return (
     <tr data-id={g.id} className={`${selected ? 'is-selected' : ''}${hovered ? ' is-hover' : ''}`}>
       <th scope="row" className="haze-ground-col">
-        {starred && <span className="haze-star" title="Starred" aria-label="Starred">★</span>}
-        <button type="button" className="link-button" data-name={g.name} aria-pressed={selected} onClick={() => onSelect(g.id)}>{g.name}</button>
+        {starred && <span className="haze-star" title={tr('Starred')} aria-label={tr('Starred')}>★</span>}
+        <button type="button" className="link-button" data-name={name} aria-pressed={selected} onClick={() => onSelect(g.id)}>{name}</button>
       </th>
       {cells}
     </tr>
@@ -129,22 +132,22 @@ const HazeCard = memo(function HazeCard({ ref }: { ref: Ref<(c: CardInfo | null)
   const { g, p, x, y } = info;
   const band = bandFor(Math.round(p.pm25));
   const flags = weatherFlags(p);
-  const wx = weatherLine(p);
+  const wx = weatherText(p);
   const fest = p.festival ? FESTIVALS.find((f) => f.id === p.festival) : null;
   const W = 300;
   const left = Math.max(8, Math.min(x - W / 2, window.innerWidth - W - 8));
   return (
     <div className="haze-card" role="tooltip" style={{ left, width: W, ...(y > 220 ? { bottom: window.innerHeight - y + 10 } : { top: y + 42 }) }}>
-      <strong className="haze-card-title">{g.name}</strong>
+      <strong className="haze-card-title">{tr(g.name)}</strong>
       <span className="haze-card-time">{dayIST(p.time)}, {hourIST(p.time)} IST</span>
       <span className="haze-card-value">
         <span className="haze-swatch" style={{ background: band.color }} aria-hidden="true" />
-        <b>{Math.round(p.pm25)}</b> µg/m³ <span className="haze-card-aqi">AQI {aqiFromPm25(p.pm25)}</span> <span className="haze-card-cat">{band.category}</span>
+        <b>{Math.round(p.pm25)}</b> µg/m³ <span className="haze-card-aqi">AQI {aqiFromPm25(p.pm25)}</span> <span className="haze-card-cat">{tr(band.category)}</span>
       </span>
-      {wx && <span className="haze-card-wx">{flags.length ? <b>{flags.map((f) => `${WX_ICON[f]} ${FLAG_TEXT[f]}`).join(', ')} · </b> : null}{wx}</span>}
-      {fest && <span className="haze-card-fest">🎆 {fest.name}: {fest.why} We raised this hour by {Math.round(((p.festivalFactor ?? 1) - 1) * 100)}%.</span>}
-      <span className="haze-card-model">Model said {Math.round(p.modelPm25)}; corrected against live readings{fest ? ' and the festival' : ''}.</span>
-      <span className="haze-card-advice">{band.advice}</span>
+      {wx && <span className="haze-card-wx">{flags.length ? <b>{flags.map((f) => `${WX_ICON[f]} ${flagText(f)}`).join(', ')} · </b> : null}{wx}</span>}
+      {fest && <span className="haze-card-fest">🎆 {tr(fest.name)}: {tr(fest.why)} {tr('We raised this hour by {n}%.', { n: Math.round(((p.festivalFactor ?? 1) - 1) * 100) })}</span>}
+      <span className="haze-card-model">{fest ? tr('Model said {n}; corrected against live readings and the festival.', { n: Math.round(p.modelPm25) }) : tr('Model said {n}; corrected against live readings.', { n: Math.round(p.modelPm25) })}</span>
+      <span className="haze-card-advice">{tr(band.advice)}</span>
     </div>
   );
 });
@@ -337,28 +340,26 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
   return (
     <section className="haze" id="hours" aria-labelledby="haze-title">
       <div className="section-head">
-        <h2 id="haze-title">The next 72 hours{cityChoice.city ? <span className="h2-city"> in {cityChoice.city}</span> : null}</h2>
+        <h2 id="haze-title">{tr('The next 72 hours')}{cityChoice.city ? <span className="h2-city"> {tr('in {city}', { city: tr(cityChoice.city) })}</span> : null}</h2>
         <p>
-          Each square is one hour of expected PM2.5. Outlines mark each ground's cleanest {hours}-hour session in practice hours
-          ({PRACTICE_HOURS.start} am to {PRACTICE_HOURS.end - 12} pm), skipping hours with fog, rain or strong gusts; the heavy one is the best
-          of them. Hatched squares are foggy. Point at or tap a square to read it, click it to plan a session there, or click an hour to rank grounds by it.
+          {tr("Each square is one hour of expected PM2.5. Outlines mark each ground's cleanest {n}-hour session in practice hours ({hours}), skipping hours with fog, rain or strong gusts; the heavy one is the best of them. Hatched squares are foggy. Point at or tap a square to read it, click it to plan a session there, or click an hour to rank grounds by it.", { n: hours, hours: practiceHoursText() })}
         </p>
       </div>
 
       <div className="haze-controls">
         <CityPicker {...cityChoice} />
-        <div className="seg" role="group" aria-label="Session length">
-          <span className="seg-label">Session</span>
+        <div className="seg" role="group" aria-label={tr('Session length')}>
+          <span className="seg-label">{tr('Session')}</span>
           {[1, 2, 3].map((h) => (
-            <button key={h} type="button" aria-pressed={hours === h} onClick={() => setHours(h)}>{h} h</button>
+            <button key={h} type="button" aria-pressed={hours === h} onClick={() => setHours(h)}>{hoursText(h)}</button>
           ))}
         </div>
-        <div className="seg" role="group" aria-label="Hours to show">
-          <button type="button" aria-pressed={!practiceOnly} onClick={() => setPracticeOnly(false)}>All hours</button>
-          <button type="button" aria-pressed={practiceOnly} onClick={() => setPracticeOnly(true)}>Practice hours only</button>
+        <div className="seg" role="group" aria-label={tr('Hours to show')}>
+          <button type="button" aria-pressed={!practiceOnly} onClick={() => setPracticeOnly(false)}>{tr('All hours')}</button>
+          <button type="button" aria-pressed={practiceOnly} onClick={() => setPracticeOnly(true)}>{tr('Practice hours only')}</button>
         </div>
         <label className="seg seg-select">
-          <span className="seg-label">Sort by</span>
+          <span className="seg-label">{tr('Sort by')}</span>
           <select
             value={sortValue}
             onChange={(e) => {
@@ -367,9 +368,9 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
               else setSort(v as SortKey);
             }}
           >
-            <option value="rank">Rank right now</option>
-            <option value="window">Best {hours}-hour session</option>
-            <option value="hour">{typeof sort === 'object' ? `Air at ${shortDay(sort.hour)} ${hourIST(sort.hour)}` : 'Air at a chosen hour'}</option>
+            <option value="rank">{tr('Rank right now')}</option>
+            <option value="window">{tr('Best {n}-hour session', { n: hours })}</option>
+            <option value="hour">{typeof sort === 'object' ? tr('Air at {when}', { when: `${shortDay(sort.hour)} ${hourIST(sort.hour)}` }) : tr('Air at a chosen hour')}</option>
           </select>
         </label>
       </div>
@@ -379,11 +380,11 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
           <span aria-hidden="true">🎆</span>
           <span>
             {festivalsAhead.map(({ festival: f, starts }, i) => (
-              <span key={f.id}>{i ? '; ' : ''}<b>{f.name}</b>, {dayIST(starts)}: {f.why.replace(/\.$/, '').toLowerCase()}</span>
-            ))}.{' '}
+              <span key={f.id}>{i ? '; ' : ''}<b>{tr(f.name)}</b>, {dayIST(starts)}: {tr(f.why).replace(/[.।]$/, '').toLowerCase()}</span>
+            ))}{tr('.')}{' '}
             {festivalsAhead.some((x) => Date.parse(x.starts) < Date.parse(allTimes[allTimes.length - 1]))
-              ? 'Those hours are raised in the forecast below (marked 🎆), because the air model does not include fireworks or bonfires.'
-              : 'Once it is within 72 hours, we raise the forecast for those hours, because the air model does not include fireworks or bonfires.'}
+              ? tr('Those hours are raised in the forecast below (marked 🎆), because the air model does not include fireworks or bonfires.')
+              : tr('Once it is within 72 hours, we raise the forecast for those hours, because the air model does not include fireworks or bonfires.')}
           </span>
         </div>
       )}
@@ -392,17 +393,17 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         <div className="haze-plan" role="status">
           <span className="haze-swatch" style={{ background: planned.band.color }} aria-hidden="true" />
           <span>
-            Planned: <strong>{planned.g.name}, {shortDay(planned.start)} {hourIST(planned.start)} to {hourIST(planned.end)}</strong>, about{' '}
-            {Math.round(planned.avg)} µg/m³, AQI {aqiFromPm25(planned.avg)} ({planned.band.category}).{!planned.practice && ' Part of this is outside practice hours.'}
-            {planned.notes.flags.length > 0 && <> <b className="haze-plan-wx">{planned.notes.flags.join(', ')}.</b></>}
+            {tr('Planned:')} <strong>{tr(planned.g.name)}, {tr('{day} {from} to {to}', { day: shortDay(planned.start), from: hourIST(planned.start), to: hourIST(planned.end) })}</strong>,{' '}
+            {tr('about {pm} µg/m³, AQI {aqi} ({band}).', { pm: Math.round(planned.avg), aqi: aqiFromPm25(planned.avg), band: tr(planned.band.category) })}{!planned.practice && ` ${tr('Part of this is outside practice hours.')}`}
+            {planned.notes.flags.length > 0 && <> <b className="haze-plan-wx">{planned.notes.flags.join(', ')}{tr('.')}</b></>}
             {planned.notes.festival && <> 🎆 {planned.notes.festival}</>}
           </span>
-          <WhatsAppButton className="haze-plan-wa" href={whatsappLink(planned.g, planned.start, planned.end, planned.avg)} label="Send on WhatsApp" />
-          <button type="button" className="haze-plan-clear" onClick={() => setPlan(null)}>Clear</button>
+          <WhatsAppButton className="haze-plan-wa" href={whatsappLink(planned.g, planned.start, planned.end, planned.avg)} label={tr('Send on WhatsApp')} />
+          <button type="button" className="haze-plan-clear" onClick={() => setPlan(null)}>{tr('Clear')}</button>
         </div>
       ) : (
         <div className="haze-plan haze-plan-empty" role="status">
-          Click or tap a square to plan a {hours}-hour session starting at that hour.
+          {tr('Click or tap a square to plan a {n}-hour session starting at that hour.', { n: hours })}
         </div>
       )}
 
@@ -421,11 +422,11 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
           onKeyDown={(e) => { const at = cellOf(e); if (at) move(e, at.row, at.col); }}
           onClick={(e) => { const at = cellOf(e); if (at) { show(at.row, at.col); choose(rows[at.row], times[at.col]); } }}>
           <caption className="sr-only">
-            Expected PM2.5 by ground and hour. Arrow keys move between squares, Enter plans a session there, Escape hides the details.
+            {tr('Expected PM2.5 by ground and hour. Arrow keys move between squares, Enter plans a session there, Escape hides the details.')}
           </caption>
           <thead>
             <tr>
-              <th scope="col" className="haze-ground-col">{cityChoice.city ? <span className="haze-city-head">{cityChoice.city} grounds</span> : <span className="sr-only">Ground</span>}</th>
+              <th scope="col" className="haze-ground-col">{cityChoice.city ? <span className="haze-city-head">{tr('{city} grounds', { city: tr(cityChoice.city) })}</span> : <span className="sr-only">{tr('Ground')}</span>}</th>
               {times.map((t, c) => {
                 const m = meta.get(t)!;
                 const h = m.hour;
@@ -445,7 +446,7 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
                     className={`haze-hour${newDay && dayFits ? ' haze-day' : ''}${dayAtEnd ? ' is-end' : ''}${sorted ? ' is-sorted' : ''}`}>
                     {newDay && dayFits ? <span className="haze-daylabel">{m.day}</span> : null}
                     <button type="button" className="haze-hour-btn" onClick={() => setSort({ hour: t })}
-                      aria-label={`Rank grounds by air at ${m.spoken}`}>
+                      aria-label={tr('Rank grounds by air at {when}', { when: m.spoken })}>
                       {showHour ? m.axis : ''}
                     </button>
                   </th>
@@ -469,19 +470,19 @@ export const HazeTimeline = memo(function HazeTimeline({ cityChoice, grounds, gr
         </div>
       </div>
 
-      <ul className="haze-legend" aria-label="PM2.5 bands, India National AQI">
+      <ul className="haze-legend" aria-label={tr('PM2.5 bands, India National AQI')}>
         {legend.map((b) => (
           <li key={b.category}>
             <span className="haze-swatch" style={{ background: b.color }} aria-hidden="true" />
-            {b.category} <span className="haze-legend-range">{Number.isFinite(b.max) ? `${b.from}–${b.max}` : `${b.from}+`} µg/m³ · AQI {aqiFromPm25(b.from)}–{Number.isFinite(b.max) ? aqiFromPm25(b.max) : 500}</span>
+            {tr(b.category)} <span className="haze-legend-range">{Number.isFinite(b.max) ? `${b.from}–${b.max}` : `${b.from}+`} µg/m³ · AQI {aqiFromPm25(b.from)}–{Number.isFinite(b.max) ? aqiFromPm25(b.max) : 500}</span>
           </li>
         ))}
-        <li><span className="haze-swatch wx-fog-swatch" aria-hidden="true" />Fog (under 1 km)</li>
-        <li>🌧️ Rain likely</li>
-        <li>💨 Strong gusts · 🍃 Windy</li>
-        <li>🎆 Festival (fireworks, bonfires)</li>
+        <li><span className="haze-swatch wx-fog-swatch" aria-hidden="true" />{tr('Fog (under 1 km)')}</li>
+        <li>🌧️ {flagText('rain')}</li>
+        <li>💨 {flagText('gusts')} · 🍃 {flagText('windy')}</li>
+        <li>🎆 {tr('Festival (fireworks, bonfires)')}</li>
       </ul>
-      <p className="haze-aqi-note">AQI here is India's scale worked out from each hour's PM2.5. The official AQI averages a whole day and several pollutants, so it can differ.</p>
+      <p className="haze-aqi-note">{tr("AQI here is India's scale worked out from each hour's PM2.5. The official AQI averages a whole day and several pollutants, so it can differ.")}</p>
       <HazeCard ref={cardRef} />
     </section>
   );

@@ -6,6 +6,7 @@ apps show station numbers, but not whether a reading is close enough or recent e
 **What it does.** Clear Air Window compares 32 grounds across Delhi NCR and recommends one ground and one two-hour window.
 It shows a 72-hour grid for every ground, how strong the evidence is, when each station last reported, and what kind of
 practice is sensible at that level. A plan can be sent to the team on WhatsApp.
+The whole site works in English and Hindi.
 
 **The hard part.** Readings are weighted by distance and age. Less evidence gives a wider range, and grounds are ranked by the
 top of that range, so an old or distant reading cannot win by luck. The forecast is corrected for each ground against the

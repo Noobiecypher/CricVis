@@ -4,18 +4,19 @@
  */
 import { useSyncExternalStore } from 'react';
 import { apiUrl } from '../api';
+import { fromServer, t } from '../i18n';
 import { askToSignIn, currentPlayer, idToken, onPlayer } from './auth';
 
 export async function accountFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const [base, token] = await Promise.all([apiUrl(), idToken()]);
-  if (!base) throw new Error('Accounts work once the app is deployed.');
-  if (!token) throw new Error('Sign in first.');
+  if (!base) throw new Error(t('Accounts work once the app is deployed.'));
+  if (!token) throw new Error(t('Sign in first.'));
   const res = await fetch(`${base}${path}`, {
     ...init,
     headers: { ...(init.body ? { 'content-type': 'application/json' } : {}), authorization: `Bearer ${token}`, ...init.headers },
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `Request failed (${res.status}).`);
+  if (!res.ok) throw new Error(body.error ? fromServer(body.error) : t('Request failed ({code}).', { code: res.status }));
   return body as T;
 }
 
@@ -50,7 +51,7 @@ if (typeof document !== 'undefined') {
 
 let saving: Promise<unknown> = Promise.resolve();
 export function toggleFavourite(id: string) {
-  if (!currentPlayer()) { askToSignIn('Sign in to star grounds. Your stars are pinned to the top and follow you to every device.'); return; }
+  if (!currentPlayer()) { askToSignIn(t('Sign in to star grounds. Your stars are pinned to the top and follow you to every device.')); return; }
   const before = favs;
   const next = favs.includes(id) ? favs.filter((x) => x !== id) : [...favs, id];
   edits++; pendingSaves++;

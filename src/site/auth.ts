@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react';
 import type { AuthClient, User } from '@supabase/auth-js';
 import { apiUrl } from '../api';
 import { HOME, SESSION_KEY } from '../paths';
+import { t } from '../i18n';
 
 export interface Player { email: string; name: string | null }
 /** googleClientId is there when Google's own button is switched on; otherwise Google goes through Supabase's page. */
@@ -18,7 +19,7 @@ function authConfig(): Promise<AuthConfig> {
     const base = await apiUrl();
     const r = base ? await fetch(`${base}/config`) : null;
     const auth = r?.ok ? (await r.json()).auth : null;
-    if (!auth) throw new Error('Sign-in is not set up on this site yet.');
+    if (!auth) throw new Error(t('Sign-in is not set up on this site yet.'));
     return auth;
   })();
   configPromise.catch(() => { configPromise = null; });
@@ -92,7 +93,7 @@ function finishGoogle(): Promise<void> {
       ok(await (await client()).exchangeCodeForSession(code));
       setTimeout(() => window.dispatchEvent(new Event('cav-signed-in'))); // after the player is set: nearest grounds first
     } catch {
-      redirectError = 'Google sign-in didn\'t finish. Try again, or use email.';
+      redirectError = t("Google sign-in didn't finish. Try again, or use email.");
       askToSignIn();
     }
   })();
@@ -117,25 +118,25 @@ export async function refreshPlayer() {
 export function explain(err: unknown): string {
   const code = (err as { code?: string })?.code ?? '';
   const msg = (err as { message?: string })?.message ?? String(err);
-  const tooMany = 'Too many tries. Wait a few minutes and try again.';
+  const tooMany = t('Too many tries. Wait a few minutes and try again.');
   const map: Record<string, string> = {
-    invalid_credentials: 'That email and password don\'t match.',
-    user_already_exists: 'There\'s already an account with that email. Sign in, or reset the password.',
-    email_exists: 'There\'s already an account with that email. Sign in, or reset the password.',
-    otp_expired: 'That code is wrong or has expired. Check the latest email, or ask for a new one.',
-    weak_password: 'The password needs at least 8 characters, with a letter and a number.',
-    email_address_invalid: 'Enter a valid email address.',
-    email_address_not_authorized: 'We can\'t send emails to that address yet. Try Continue with Google.',
+    invalid_credentials: t("That email and password don't match."),
+    user_already_exists: t("There's already an account with that email. Sign in, or reset the password."),
+    email_exists: t("There's already an account with that email. Sign in, or reset the password."),
+    otp_expired: t('That code is wrong or has expired. Check the latest email, or ask for a new one.'),
+    weak_password: t('The password needs at least 8 characters, with a letter and a number.'),
+    email_address_invalid: t('Enter a valid email address.'),
+    email_address_not_authorized: t("We can't send emails to that address yet. Try Continue with Google."),
     over_email_send_rate_limit: tooMany,
     over_request_rate_limit: tooMany,
   };
-  if (code === 'validation_failed' && /email/i.test(msg)) return 'Enter a valid email address.';
-  return map[code] ?? (msg === 'Failed to fetch' ? 'Can\'t reach the sign-in service. Check your connection and try again.' : msg);
+  if (code === 'validation_failed' && /email/i.test(msg)) return t('Enter a valid email address.');
+  return map[code] ?? (msg === 'Failed to fetch' ? t("Can't reach the sign-in service. Check your connection and try again.") : msg);
 }
 
 const clean = (email: string) => {
   const e = email.trim().toLowerCase();
-  if (!e) throw new Error('Enter your email.');
+  if (!e) throw new Error(t('Enter your email.'));
   return e;
 };
 
@@ -143,7 +144,7 @@ export type SignInResult = 'done' | 'confirm';
 
 export async function signIn(email: string, password: string): Promise<SignInResult> {
   const e = clean(email);
-  if (!password) throw new Error('Enter your password.');
+  if (!password) throw new Error(t('Enter your password.'));
   const r = await (await client()).signInWithPassword({ email: e, password });
   if (r.error?.code === 'email_not_confirmed') { await resendCode(e); return 'confirm'; }
   ok(r);

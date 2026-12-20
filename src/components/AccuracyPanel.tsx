@@ -1,10 +1,11 @@
 import type { AccuracySummary } from '../../shared/accuracy';
 import { ACTUAL_MAX_KM, BUCKETS, MIN_PAIRS, type BucketScore } from '../../shared/accuracy';
 import { ago } from '../format';
+import { k, t } from '../i18n';
 import './accuracy.css';
 
 /** The day we started keeping score, for the "still collecting" message. */
-const STARTED = '17 Dec 2026';
+const STARTED = k('17 Dec 2026');
 
 /**
  * How close past forecasts came to what the nearest monitor then measured, ours against the raw model,
@@ -17,38 +18,37 @@ export function AccuracyPanel({ accuracy, variant = 'light' }: { accuracy: Accur
   return (
     <section className={`acc acc-${variant}`} aria-labelledby="acc-title" id="accuracy">
       <div className="section-head acc-head">
-        <h2 id="acc-title">How accurate we've been</h2>
+        <h2 id="acc-title">{t("How accurate we've been")}</h2>
         <p>
-          Every hour we save what we forecast for each ground, then check it against the nearest air monitor
-          (within {ACTUAL_MAX_KM} km) when that hour comes. A forecast counts as close if it was within ±{within} µg/m³.
+          {t('Every hour we save what we forecast for each ground, then check it against the nearest air monitor (within {km} km) when that hour comes. A forecast counts as close if it was within ±{within} µg/m³.', { km: ACTUAL_MAX_KM, within })}
         </p>
       </div>
       {!scored.length ? (
         <p className="acc-collecting">
           <span className="live-dot" aria-hidden="true" />
-          Collecting: we started keeping score on {STARTED}.{' '}
-          {accuracy?.pairs ? `${accuracy.pairs} forecast hours checked so far; ` : ''}
-          the first numbers show once there are enough forecast hours to judge, starting with the next 6 hours.
+          {t('Collecting: we started keeping score on {date}.', { date: t(STARTED) })}{' '}
+          {accuracy?.pairs ? `${t('{n} forecast hours checked so far;', { n: accuracy.pairs })} ` : ''}
+          {t('the first numbers show once there are enough forecast hours to judge, starting with the next 6 hours.')}
         </p>
       ) : null}
       <ul className="acc-grid">
         {buckets.map((b) => (
           <li key={b.id} className={`acc-card${b.close == null ? ' is-empty' : ''}`}>
-            <span className="acc-label">{b.label}</span>
+            <span className="acc-label">{t(b.label)}</span>
             {b.close == null ? (
               <>
                 <b className="acc-big">–</b>
-                <span className="acc-sub">{b.pairs ? `${b.pairs} of ${MIN_PAIRS} hours checked` : 'Not enough yet'}</span>
+                <span className="acc-sub">{b.pairs ? t('{n} of {min} hours checked', { n: b.pairs, min: MIN_PAIRS }) : t('Not enough yet')}</span>
               </>
             ) : (
               <>
                 <b className="acc-big">{b.close}%</b>
-                <span className="acc-sub">of hours within ±{within} µg/m³</span>
-                <span className="acc-bars" aria-label={`Ours ${b.close}%, raw model ${b.modelClose}%`}>
-                  <span className="acc-bar"><i style={{ width: `${b.close}%` }} /><em>Ours</em></span>
-                  <span className="acc-bar acc-bar-model"><i style={{ width: `${b.modelClose ?? 0}%` }} /><em>Model alone {b.modelClose}%</em></span>
+                <span className="acc-sub">{t('of hours within ±{within} µg/m³', { within })}</span>
+                <span className="acc-bars" aria-label={t('Ours {a}%, raw model {b}%', { a: b.close, b: b.modelClose })}>
+                  <span className="acc-bar"><i style={{ width: `${b.close}%` }} /><em>{t('Ours')}</em></span>
+                  <span className="acc-bar acc-bar-model"><i style={{ width: `${b.modelClose ?? 0}%` }} /><em>{t('Model alone {n}%', { n: b.modelClose })}</em></span>
                 </span>
-                <span className="acc-facts">Right band {b.band}% · typical miss {b.mae} µg/m³ (model {b.modelMae}) · {b.pairs} hours</span>
+                <span className="acc-facts">{t('Right band {band}% · typical miss {mae} µg/m³ (model {model}) · {n} hours', { band: b.band, mae: b.mae, model: b.modelMae, n: b.pairs })}</span>
               </>
             )}
           </li>
@@ -56,8 +56,9 @@ export function AccuracyPanel({ accuracy, variant = 'light' }: { accuracy: Accur
       </ul>
       {accuracy && (
         <p className="acc-foot">
-          Last {accuracy.days} days{accuracy.grounds ? `, ${accuracy.grounds} grounds with a monitor close by` : ''}. Scored {ago(accuracy.updatedAt)}, every hour.
-          Grounds with no monitor within {ACTUAL_MAX_KM} km cannot be checked, so they are left out.
+          {accuracy.grounds ? t('Last {days} days, {n} grounds with a monitor close by.', { days: accuracy.days, n: accuracy.grounds }) : t('Last {days} days.', { days: accuracy.days })}{' '}
+          {t('Scored {ago}, every hour.', { ago: ago(accuracy.updatedAt) })}{' '}
+          {t('Grounds with no monitor within {km} km cannot be checked, so they are left out.', { km: ACTUAL_MAX_KM })}
         </p>
       )}
     </section>

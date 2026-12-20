@@ -102,6 +102,12 @@ The tables and the schedule are in [`supabase/migrations`](supabase/migrations),
 The tables are closed to browsers; the site only talks to the `api` function. [`docs/architecture.svg`](docs/architecture.svg)
 shows the first version, deployed on AWS.
 
+### English and Hindi
+
+The whole site is in English and Hindi, with a switch in the top bar; a link with `?lang=hi` opens in Hindi. The English in
+the code is the key (`t('Near me')`), and `src/i18n/hi.ts` holds the Hindi, downloaded only when it is chosen.
+`tests/i18n.test.ts` fails if any text has no Hindi. Station and metro names, and alert emails, stay in English.
+
 ### Accounts and "nearest grounds first"
 
 - **Sign in** (top right on both pages) uses Supabase Auth: **Continue with Google**, or email and password, a 6-digit emailed code to confirm a new account, and **Forgot password?** emails a one-time code, checks it, then lets the player choose a new password. Passwords need 8+ characters with a letter and a number. The sign-in code ([`src/site/auth.ts`](src/site/auth.ts)) loads only when someone opens the box or already has a session, so the pages stay light.

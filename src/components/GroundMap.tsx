@@ -10,9 +10,10 @@ import { CityBadge, CityPicker, type CityChoice } from './CityPicker';
 import { NEAREST_METRO, fieldOf, mapsLinks } from '../metro';
 import { isScrolling, prefersReducedMotion } from '../site/scrolling';
 import { SmogLayer } from './smogLayer';
+import { k, t } from '../i18n';
 
 const OPACITY = { fresh: 0.95, ageing: 0.6, stale: 0.3 } as const;
-const CONF = { high: 'Solid', medium: 'Patchy', low: 'Thin', none: 'No' } as const;
+const CONF = { high: k('Solid confidence'), medium: k('Patchy confidence'), low: k('Thin confidence'), none: k('No confidence') } as const;
 // On touch screens one finger keeps scrolling the page; two fingers move and zoom the map.
 const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const groundBounds = (grounds: GroundStatus[]) => L.latLngBounds(grounds.map((g) => [g.lat, g.lon] as [number, number]));
@@ -145,8 +146,8 @@ export const GroundMap = memo(function GroundMap({ cityChoice, you = null, groun
   return (
     <div className="map-wrap">
       <div className="section-head">
-        <h2>Where the readings come from{cityChoice?.city ? <span className="h2-city"> in {cityChoice.city}</span> : null}</h2>
-        <p>Numbered pins are the grounds, small dots the monitoring stations (fainter when their last report is older). The wash of colour is the air between them, weighed the same way as the ground estimates. Click anything for details. {coarse ? 'Use two fingers to move and zoom the map.' : 'To zoom with the scroll wheel, click the map first or hold Ctrl/⌘.'}</p>
+        <h2>{t('Where the readings come from')}{cityChoice?.city ? <span className="h2-city"> {t('in {city}', { city: t(cityChoice.city) })}</span> : null}</h2>
+        <p>{t('Numbered pins are the grounds, small dots the monitoring stations (fainter when their last report is older). The wash of colour is the air between them, weighed the same way as the ground estimates. Click anything for details.')} {coarse ? t('Use two fingers to move and zoom the map.') : t('To zoom with the scroll wheel, click the map first or hold Ctrl/⌘.')}</p>
         {cityChoice && (
           <div className="map-citybar">
             <CityPicker {...cityChoice} />
@@ -155,7 +156,7 @@ export const GroundMap = memo(function GroundMap({ cityChoice, you = null, groun
         )}
       </div>
       <div className="map-frame">
-        {cityChoice?.city && <span className="map-city-tag" aria-hidden="true">{cityChoice.city}</span>}
+        {cityChoice?.city && <span className="map-city-tag" aria-hidden="true">{t(cityChoice.city)}</span>}
         <MapContainer bounds={bounds} boundsOptions={{ padding: [36, 36] }} scrollWheelZoom={false} dragging={!coarse} zoomSnap={0.25} className="map" ref={setMap} attributionControl>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -165,7 +166,7 @@ export const GroundMap = memo(function GroundMap({ cityChoice, you = null, groun
           <Controller grounds={grounds} stations={stations} selected={selected} smog={smog} you={you} />
           {you && (
             <CircleMarker center={[you.lat, you.lon]} radius={8} pathOptions={{ color: '#fff', weight: 3, fillColor: '#2f7de1', fillOpacity: 1 }} interactive={false}>
-              <Tooltip permanent direction="right" offset={[10, 0]} className="you-tip">You</Tooltip>
+              <Tooltip permanent direction="right" offset={[10, 0]} className="you-tip">{t('You')}</Tooltip>
             </CircleMarker>
           )}
           {stations.map((s) => {
@@ -174,10 +175,10 @@ export const GroundMap = memo(function GroundMap({ cityChoice, you = null, groun
               <CircleMarker key={s.stationId} center={[s.lat, s.lon]} radius={4.5}
                 pathOptions={{ color: '#ffffff', weight: 1.2, fillColor: colourOf(s.pm25), fillOpacity: OPACITY[f], opacity: OPACITY[f] }}>
                 <Popup className="map-popup" autoPanPaddingTopLeft={[16, 110]}>
-                  <span className="mp-kicker">Monitoring station</span>
+                  <span className="mp-kicker">{t('Monitoring station')}</span>
                   <strong className="mp-title">{s.name}</strong>
                   <span className="mp-value"><i style={{ background: colourOf(s.pm25) }} /> <b>{fmt(s.pm25)}</b> µg/m³ PM2.5</span>
-                  <span className="mp-meta">Last report {ago(s.observedAt)}{s.provider ? ` · ${s.provider}` : ''}</span>
+                  <span className="mp-meta">{t('Last report {ago}', { ago: ago(s.observedAt) })}{s.provider ? ` · ${s.provider}` : ''}</span>
                 </Popup>
               </CircleMarker>
             );
@@ -191,21 +192,21 @@ export const GroundMap = memo(function GroundMap({ cityChoice, you = null, groun
             return (
               <Marker key={g.id} position={[g.lat, g.lon]} icon={pin(g.rank, colourOf(e.pm25), hot, faded)} zIndexOffset={hot ? 1000 : -g.rank}
                 eventHandlers={{ click: () => onSelect(g.id), mouseover: () => { if (!isScrolling()) onHover?.(g.id); }, mouseout: () => onHover?.(null) }}>
-                {hot && <Tooltip permanent direction="top" className="map-label">{g.name}</Tooltip>}
+                {hot && <Tooltip permanent direction="top" className="map-label">{t(g.name)}</Tooltip>}
                 <Popup className="map-popup" autoPanPaddingTopLeft={[16, 110]}>
-                  <span className="mp-kicker">Ground #{g.rank}</span>
-                  <strong className="mp-title">{g.name}</strong>
-                  <span className="mp-meta">{g.campus}</span>
-                  <span className="mp-value"><i style={{ background: colourOf(e.pm25) }} /> <b>{fmt(e.pm25)}</b> µg/m³ <em>{bandFor(e.pm25 == null ? null : Math.round(e.pm25)).category}</em></span>
-                  <span className="mp-meta">Likely {fmt(e.low)}–{fmt(e.high)} · {CONF[e.confidenceLabel]} confidence</span>
-                  {near && <span className="mp-meta">Nearest: {near.name.replace(/, (New )?Delhi.*$/, '')}, {near.distanceKm.toFixed(1)} km{st ? `, reported ${ago(st.observedAt)}` : ''}</span>}
+                  <span className="mp-kicker">{t('Ground #{n}', { n: g.rank })}</span>
+                  <strong className="mp-title">{t(g.name)}</strong>
+                  <span className="mp-meta">{t(g.campus)}</span>
+                  <span className="mp-value"><i style={{ background: colourOf(e.pm25) }} /> <b>{fmt(e.pm25)}</b> µg/m³ <em>{t(bandFor(e.pm25 == null ? null : Math.round(e.pm25)).category)}</em></span>
+                  <span className="mp-meta">{t('Likely {low}–{high}', { low: fmt(e.low), high: fmt(e.high) })} · {t(CONF[e.confidenceLabel])}</span>
+                  {near && <span className="mp-meta">{t('Nearest: {name}, {km} km', { name: near.name.replace(/, (New )?Delhi.*$/, ''), km: near.distanceKm.toFixed(1) })}{st ? t(', reported {ago}', { ago: ago(st.observedAt) }) : ''}</span>}
                   {NEAREST_METRO[g.id]?.[0] && (
-                    <span className="mp-metro"><LineDots stop={NEAREST_METRO[g.id][0]} /> <span><b>Metro:</b> {metroText(NEAREST_METRO[g.id][0])}</span></span>
+                    <span className="mp-metro"><LineDots stop={NEAREST_METRO[g.id][0]} /> <span><b>{t('Metro:')}</b> {metroText(NEAREST_METRO[g.id][0])}</span></span>
                   )}
                   <span className="mp-actions">
-                    <button type="button" className="pill pill-solid mp-btn" onClick={() => planHere(g.id)}>Plan here</button>
-                    <a className="mp-link" href={mapsLinks(g.name, g.campus, ...fieldOf(g)).directions} target="_blank" rel="noreferrer">Directions</a>
-                    <a className="mp-link" href={mapsLinks(g.name, g.campus, ...fieldOf(g)).photos} target="_blank" rel="noreferrer">Photos</a>
+                    <button type="button" className="pill pill-solid mp-btn" onClick={() => planHere(g.id)}>{t('Plan here')}</button>
+                    <a className="mp-link" href={mapsLinks(g.name, g.campus, ...fieldOf(g)).directions} target="_blank" rel="noreferrer">{t('Directions')}</a>
+                    <a className="mp-link" href={mapsLinks(g.name, g.campus, ...fieldOf(g)).photos} target="_blank" rel="noreferrer">{t('Photos')}</a>
                   </span>
                 </Popup>
               </Marker>
@@ -214,18 +215,18 @@ export const GroundMap = memo(function GroundMap({ cityChoice, you = null, groun
         </MapContainer>
 
         <div className="map-legend">
-          <ul aria-label="PM2.5 colours, India National AQI">
-            {PM25_BANDS.map((b) => <li key={b.category}><i style={{ background: b.color }} />{b.category}</li>)}
+          <ul aria-label={t('PM2.5 colours, India National AQI')}>
+            {PM25_BANDS.map((b) => <li key={b.category}><i style={{ background: b.color }} />{t(b.category)}</li>)}
           </ul>
-          <p><span className="map-legend-dots" aria-hidden="true"><i /><i /><i /></span> fainter dot = older report</p>
+          <p><span className="map-legend-dots" aria-hidden="true"><i /><i /><i /></span> {t('fainter dot = older report')}</p>
           <label className="switch switch-light">
             <input type="checkbox" checked={smog} onChange={(ev) => setSmog(ev.target.checked)} />
             <span className="switch-track" aria-hidden="true" />
-            <span>Air between stations</span>
+            <span>{t('Air between stations')}</span>
           </label>
         </div>
         <div className="map-tools">
-          <button type="button" className="map-tool" onClick={() => map?.flyToBounds(bounds, { padding: [36, 36], maxZoom: 13, duration: prefersReducedMotion() ? 0 : 0.8 })}>{cityChoice?.city ? `Fit ${cityChoice.city}` : 'Show all'}</button>
+          <button type="button" className="map-tool" onClick={() => map?.flyToBounds(bounds, { padding: [36, 36], maxZoom: 13, duration: prefersReducedMotion() ? 0 : 0.8 })}>{cityChoice?.city ? t('Fit {city}', { city: t(cityChoice.city) }) : t('Show all')}</button>
         </div>
       </div>
     </div>

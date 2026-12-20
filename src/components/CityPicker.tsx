@@ -1,4 +1,5 @@
 import type { City } from '../cities';
+import { t, tx } from '../i18n';
 
 export interface CityChoice { city: City | null; counts: { c: City; n: number }[]; total: number; onCity: (c: City | null) => void }
 
@@ -6,10 +7,10 @@ export interface CityChoice { city: City | null; counts: { c: City; n: number }[
 export function CityPicker({ city, counts, total, onCity }: CityChoice) {
   return (
     <label className={`seg seg-select seg-cityselect${city ? ' is-set' : ''}`}>
-      <span className="seg-label">City</span>
+      <span className="seg-label">{t('City')}</span>
       <select value={city ?? ''} onChange={(e) => onCity((e.target.value || null) as City | null)}>
-        <option value="">All Delhi NCR ({total})</option>
-        {counts.map(({ c, n }) => <option key={c} value={c}>{c} ({n})</option>)}
+        <option value="">{t('All Delhi NCR ({n})', { n: total })}</option>
+        {counts.map(({ c, n }) => <option key={c} value={c}>{t(c)} ({n})</option>)}
       </select>
     </label>
   );
@@ -21,8 +22,8 @@ export function CityBadge({ city, n, onClear, className = '' }: { city: City | n
   return (
     <span className={`city-badge ${className}`}>
       <span className="city-badge-pin" aria-hidden="true" />
-      Showing <b>{city}</b> · {n} ground{n === 1 ? '' : 's'}
-      <button type="button" onClick={onClear} aria-label={`Stop filtering by ${city}; show all of Delhi NCR`}>Show all NCR</button>
+      {n === 1 ? tx('Showing {city} · 1 ground', { city: <b>{t(city)}</b> }) : tx('Showing {city} · {n} grounds', { city: <b>{t(city)}</b>, n })}
+      <button type="button" onClick={onClear} aria-label={t('Stop filtering by {city}; show all of Delhi NCR', { city: t(city) })}>{t('Show all NCR')}</button>
     </span>
   );
 }

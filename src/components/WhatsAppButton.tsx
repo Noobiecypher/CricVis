@@ -1,5 +1,7 @@
+import { t } from '../i18n';
+
 /** Opens WhatsApp with the session filled in; the player chooses the chat and presses send themselves. */
-export function WhatsAppButton({ href, className = '', label = 'Send to team on WhatsApp' }: { href: string; className?: string; label?: string }) {
+export function WhatsAppButton({ href, className = '', label = t('Send to team on WhatsApp') }: { href: string; className?: string; label?: string }) {
   return (
     <a className={`pill pill-wa ${className}`} href={href} target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="pill-icon-wa">

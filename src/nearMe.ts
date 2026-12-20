@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SESSION_KEY } from './paths';
+import { t } from './i18n';
 
 export type NearStatus = 'off' | 'asking' | 'on' | 'denied' | 'unavailable';
 export interface Here { lat: number; lon: number }
@@ -60,4 +61,4 @@ export function useNearMe() {
 }
 
 /** "850 m" / "3.2 km" / "14 km". */
-export const kmText = (km: number) => (km < 1 ? `${Math.round(km * 20) * 50} m` : km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`);
+export const kmText = (km: number) => (km < 1 ? t('{n} m', { n: Math.round(km * 20) * 50 }) : t('{n} km', { n: km < 10 ? km.toFixed(1) : Math.round(km) }));

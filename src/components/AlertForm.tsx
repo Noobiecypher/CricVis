@@ -4,11 +4,12 @@ import { subscribe } from '../api';
 import { idToken, usePlayer } from '../site/auth';
 import { useFavourites } from '../site/account';
 import { MyAlerts } from './MyAlerts';
+import { k, t } from '../i18n';
 
 export const LEVELS = [
-  { value: 60, label: 'Satisfactory or better (60)' },
-  { value: 90, label: 'Moderate or better (90)' },
-  { value: 120, label: 'Poor or better (120)' },
+  { value: 60, label: k('Satisfactory or better (60)') },
+  { value: 90, label: k('Moderate or better (90)') },
+  { value: 120, label: k('Poor or better (120)') },
 ];
 
 export function AlertForm({ grounds }: { grounds: GroundStatus[] }) {
@@ -44,34 +45,34 @@ export function AlertForm({ grounds }: { grounds: GroundStatus[] }) {
     <MyAlerts grounds={grounds} />
     <form className="alerts" onSubmit={onSubmit}>
       <div className="section-head">
-        <h2>Email me when it clears</h2>
-        <p>We check every 15 minutes and email you once a ground's cautious reading drops to your level during practice hours.</p>
+        <h2>{t('Email me when it clears')}</h2>
+        <p>{t("We check every 15 minutes and email you once a ground's cautious reading drops to your level during practice hours.")}</p>
       </div>
       <fieldset>
-        <legend>Grounds</legend>
+        <legend>{t('Grounds')}</legend>
         <div className="chips chips-scroll">
           {grounds.map((g) => (
             <label key={g.id} className="chip">
               <input type="checkbox" checked={picked.includes(g.id)} onChange={() => toggle(g.id)} />
-              <span>{g.name}</span>
+              <span>{t(g.name)}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <label className="field">
-        <span>Alert me at</span>
+        <span>{t('Alert me at')}</span>
         <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-          {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+          {LEVELS.map((l) => <option key={l.value} value={l.value}>{t(l.label)}</option>)}
         </select>
       </label>
       <label className="field">
-        <span>Email</span>
+        <span>{t('Email')}</span>
         <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="captain@college.ac.in"
-          readOnly={!!player} title={player ? 'Your account email' : undefined} />
+          readOnly={!!player} title={player ? t('Your account email') : undefined} />
       </label>
-      <button type="submit" className="primary" disabled={busy || !picked.length}>{busy ? 'Signing up…' : 'Sign up for alerts'}</button>
+      <button type="submit" className="primary" disabled={busy || !picked.length}>{busy ? t('Signing up…') : t('Sign up for alerts')}</button>
       {status && <p className={`notice notice-${status.kind}`} role="status">{status.text}</p>}
-      {!player && <p className="alerts-account">Signed in, you can see, change and turn off your alerts from any device. <button type="button" className="text-btn" onClick={() => window.dispatchEvent(new CustomEvent('cav-open-signin', { detail: 'Sign in to manage your alert emails from any device.' }))}>Sign in</button></p>}
+      {!player && <p className="alerts-account">{t('Signed in, you can see, change and turn off your alerts from any device.')} <button type="button" className="text-btn" onClick={() => window.dispatchEvent(new CustomEvent('cav-open-signin', { detail: t('Sign in to manage your alert emails from any device.') }))}>{t('Sign in')}</button></p>}
     </form>
     </>
   );

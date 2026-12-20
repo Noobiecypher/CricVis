@@ -17,6 +17,8 @@ import { fieldOf } from './metro';
 import { Scorecard } from './components/Scorecard';
 import { StationList } from './components/StationList';
 import { ago, dayIST, fmt, hourIST, timeIST } from './format';
+import { t } from './i18n';
+import { windowText } from './wording';
 import { SiteFooter } from './site/SiteFooter';
 import { SiteNav } from './site/SiteNav';
 import { useCountUp } from './site/useCountUp';
@@ -71,7 +73,7 @@ export default function App() {
   const cityCounts = useMemo(() => CITIES.map((c) => ({ c, n: allRanked.filter((g) => cityOf(g.id) === c).length })).filter((x) => x.n), [allRanked]);
   const cityChoice: CityChoice = useMemo(() => ({ city, counts: cityCounts, total: allRanked.length, onCity: setCity }), [city, cityCounts, allRanked.length]);
   const visible = useMemo(() => ranked.filter((g) => {
-    if (query && !`${g.name} ${g.campus}`.toLowerCase().includes(query.trim().toLowerCase())) return false;
+    if (query && !`${g.name} ${g.campus} ${t(g.name)} ${t(g.campus)}`.toLowerCase().includes(query.trim().toLowerCase())) return false;
     if (bandFilter && bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).category !== bandFilter) return false;
     if (solidOnly && g.estimate.confidenceLabel !== 'high') return false;
     return true;
@@ -108,9 +110,10 @@ export default function App() {
   }, [city]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error && !state) return <Shell><p className="notice notice-error">{error}</p></Shell>;
-  if (!state || !data) return <Shell><p className="loading">Reading the stations…</p></Shell>;
+  if (!state || !data) return <Shell><p className="loading">{t('Reading the stations…')}</p></Shell>;
 
   const { demo } = state;
+  const showing = visible.length === ranked.length ? t('Showing all {n} grounds', { n: ranked.length }) : t('Showing {n} of {total} grounds', { n: visible.length, total: ranked.length });
   // Across the NCR the service's own pick; within a city, the same rule applied to that city's grounds.
   // Near me: the same rule, among grounds within 10 km (or the 3 nearest, if fewer are that close).
   const nearPool = distances ? (() => {
@@ -126,94 +129,98 @@ export default function App() {
     ...b, count: ranked.filter((g) => bandFor(g.estimate.pm25 == null ? null : Math.round(g.estimate.pm25)).category === b.category).length,
   })).filter((b) => b.count);
 
+  const lead = !nearPool ? t('Best bet for practice') : nearAll ? t('Best bet for practice within {km} km of you', { km: NEAR_KM }) : t('Best bet for practice near you');
+  const nowVars = { pm: Math.round(recGround?.estimate.pm25 ?? 0), band: t(recGround?.category ?? '').toLowerCase() };
   const recNotes = recGround && rec.window ? blockNotes(recGround.forecast.filter((p) => p.time >= rec.window!.start && p.time < rec.window!.end)) : null;
 
   return (
     <Shell>
       <p className="planner-status">
         <span className="live-dot" aria-hidden="true" />
-        {demo ? `Sample data from ${timeIST(data.generatedAt)}` : `Updated ${data.lastRunAt ? ago(data.lastRunAt) : 'never'}`}{' '}
-        from {data.stations.length} stations across Delhi NCR
+        {demo ? t('Sample data from {time} from {n} stations across Delhi NCR', { time: timeIST(data.generatedAt), n: data.stations.length })
+          : data.lastRunAt ? t('Updated {ago} from {n} stations across Delhi NCR', { ago: ago(data.lastRunAt), n: data.stations.length })
+          : t('Not updated yet')}
       </p>
 
       <section className="board" id="pick" aria-live="polite" aria-labelledby="board-title">
         <div className="board-main">
           <p className="board-lead">
-            Best bet for practice{nearPool ? (nearAll ? ` within ${NEAR_KM} km of you` : ' near you') : ''}{city ? ` in ${city}` : ''}
+            {city ? t('{lead} in {city}', { lead, city: t(city) }) : lead}
           </p>
-          <h1 className="board-ground" id="board-title">{recGround ? recGround.name : 'No clear pick yet'}</h1>
-          {rec.window && <p className="board-when">{rec.headline.split(', ')[1]?.split(' (')[0]}</p>}
-          {distances && recGround && <p className="board-dist">📍 {kmText(distances.get(recGround.id)!)} from you, in a straight line</p>}
+          <h1 className="board-ground" id="board-title">{recGround ? t(recGround.name) : t('No clear pick yet')}</h1>
+          {rec.window && <p className="board-when">{windowText(rec.window)}</p>}
+          {distances && recGround && <p className="board-dist">📍 {t('{km} from you, in a straight line', { km: kmText(distances.get(recGround.id)!) })}</p>}
         </div>
         {recGround && (
           <div className="board-plates">
-            <Plate label="PM2.5 now" value={recGround.estimate.pm25} />
-            {rec.window && <Plate label="In the window" value={rec.window.avgPm25} />}
+            <Plate label={t('PM2.5 now')} value={recGround.estimate.pm25} />
+            {rec.window && <Plate label={t('In the window')} value={rec.window.avgPm25} />}
           </div>
         )}
         {recGround && (
           <p className="board-why">
             {rec.window
-              ? `The forecast, corrected against live readings, expects PM2.5 around ${Math.round(rec.window.avgPm25)} µg/m³ then (${rec.window.category.toLowerCase()}). `
+              ? `${t('The forecast, corrected against live readings, expects PM2.5 around {pm} µg/m³ then ({band}).', { pm: Math.round(rec.window.avgPm25), band: t(rec.window.category).toLowerCase() })} `
               : ''}
-            Right now it reads {Math.round(recGround.estimate.pm25 ?? 0)} µg/m³ ({recGround.category.toLowerCase()}), and we trust that reading{' '}
-            {recGround.estimate.confidenceLabel === 'high' ? 'well' : recGround.estimate.confidenceLabel === 'medium' ? 'moderately' : 'only a little'}.{' '}
-            {recGround.advice}
-            {recNotes?.weather && <span className="board-wx"> Weather then: {recNotes.weather}.</span>}
-            {rec.window?.weatherIgnored && <span className="board-wx"> Every cleaner slot has fog, rain or strong gusts forecast, so this one is picked on air alone{recNotes?.flags.length ? ` (${recNotes.flags.join(', ').toLowerCase()})` : ''}.</span>}
+            {(recGround.estimate.confidenceLabel === 'high' ? t('Right now it reads {pm} µg/m³ ({band}), and we trust that reading well.', nowVars)
+              : recGround.estimate.confidenceLabel === 'medium' ? t('Right now it reads {pm} µg/m³ ({band}), and we trust that reading moderately.', nowVars)
+              : t('Right now it reads {pm} µg/m³ ({band}), and we trust that reading only a little.', nowVars))}{' '}
+            {t(recGround.advice)}
+            {recNotes?.weather && <span className="board-wx"> {t('Weather then: {weather}.', { weather: recNotes.weather })}</span>}
+            {rec.window?.weatherIgnored && <span className="board-wx"> {t('Every cleaner slot has fog, rain or strong gusts forecast, so this one is picked on air alone{flags}.', { flags: recNotes?.flags.length ? ` (${recNotes.flags.join(', ').toLowerCase()})` : '' })}</span>}
             {recNotes?.festival && <span className="board-wx"> 🎆 {recNotes.festival}</span>}
           </p>
         )}
         {recGround && (
           <div className="board-actions">
-            <button type="button" className="pill pill-light" onClick={() => setSelected(recGround.id)}>Show this ground</button>
+            <button type="button" className="pill pill-light" onClick={() => setSelected(recGround.id)}>{t('Show this ground')}</button>
             {rec.window && <WhatsAppButton href={whatsappLink(recGround, rec.window.start, rec.window.end, rec.window.avgPm25)} />}
           </div>
         )}
-        {error && <p className="notice notice-error">Couldn't refresh: {error}</p>}
+        {error && <p className="notice notice-error">{t("Couldn't refresh: {error}", { error })}</p>}
       </section>
 
-      <div className="filters" role="search" aria-label="Filter grounds">
+      <div className="filters" role="search" aria-label={t('Filter grounds')}>
         <div className="near-row">
           {near.status === 'on' ? (
             <button type="button" className="chip-btn near-btn" aria-pressed="true" onClick={near.off}>
-              <span aria-hidden="true">📍</span> Nearest first <span className="near-off">Turn off</span>
+              <span aria-hidden="true">📍</span> {t('Nearest first')} <span className="near-off">{t('Turn off')}</span>
             </button>
           ) : (
             <button type="button" className="chip-btn near-btn" aria-pressed="false" onClick={near.ask} disabled={near.status === 'asking'}>
-              <span aria-hidden="true">📍</span> {near.status === 'asking' ? 'Finding you…' : 'Near me'}
+              <span aria-hidden="true">📍</span> {near.status === 'asking' ? t('Finding you…') : t('Near me')}
             </button>
           )}
-          {near.status === 'denied' && <span className="near-note">Location is blocked for this site. Allow it in your browser's site settings to sort by distance.</span>}
-          {near.status === 'unavailable' && <span className="near-note">Couldn't get your location. Try again in a moment.</span>}
-          {near.status === 'on' && nearest != null && nearest > 60 && <span className="near-note">You seem to be outside Delhi NCR; distances are from where you are.</span>}
-          {near.status === 'on' && <span className="near-note near-private">Your location stays on this device.</span>}
+          {near.status === 'denied' && <span className="near-note">{t("Location is blocked for this site. Allow it in your browser's site settings to sort by distance.")}</span>}
+          {near.status === 'unavailable' && <span className="near-note">{t("Couldn't get your location. Try again in a moment.")}</span>}
+          {near.status === 'on' && nearest != null && nearest > 60 && <span className="near-note">{t('You seem to be outside Delhi NCR; distances are from where you are.')}</span>}
+          {near.status === 'on' && <span className="near-note near-private">{t('Your location stays on this device.')}</span>}
         </div>
         <label className="search">
-          <span className="sr-only">Find a ground</span>
+          <span className="sr-only">{t('Find a ground')}</span>
           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M13 13l4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a ground or campus" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Find a ground or campus')} />
         </label>
-        <div className="chip-row" role="group" aria-label="Air quality now">
-          <button type="button" className="chip-btn" aria-pressed={!bandFilter} onClick={() => setBandFilter(null)}>All {ranked.length}</button>
+        <div className="chip-row" role="group" aria-label={t('Air quality now')}>
+          <button type="button" className="chip-btn" aria-pressed={!bandFilter} onClick={() => setBandFilter(null)}>{t('All {n}', { n: ranked.length })}</button>
           {bandsNow.map((b) => (
             <button key={b.category} type="button" className="chip-btn" aria-pressed={bandFilter === b.category}
               onClick={() => setBandFilter(bandFilter === b.category ? null : b.category)}>
-              <span className="dot" style={{ background: b.color }} aria-hidden="true" />{b.category} {b.count}
+              <span className="dot" style={{ background: b.color }} aria-hidden="true" />{t(b.category)} {b.count}
             </button>
           ))}
-          <button type="button" className="chip-btn" aria-pressed={solidOnly} onClick={() => setSolidOnly(!solidOnly)}>Solid data only</button>
+          <button type="button" className="chip-btn" aria-pressed={solidOnly} onClick={() => setSolidOnly(!solidOnly)}>{t('Solid data only')}</button>
         </div>
         <p className="filters-count" aria-live="polite">
-          {visible.length === ranked.length ? `Showing all ${ranked.length} grounds` : `Showing ${visible.length} of ${ranked.length} grounds`}{city ? ` in ${city}` : ''}
+          {city ? t('{lead} in {city}', { lead: showing, city: t(city) }) : showing}
           {visible.length !== ranked.length && (
-            <button type="button" className="text-btn" onClick={() => { setQuery(''); setBandFilter(null); setSolidOnly(false); }}>Show all</button>
+            <button type="button" className="text-btn" onClick={() => { setQuery(''); setBandFilter(null); setSolidOnly(false); }}>{t('Show all')}</button>
           )}
         </p>
       </div>
 
       {visible.length === 0 ? (
-        <p className="empty">No ground matches. Clear the search or pick another band to see grounds again.</p>
+        <p className="empty">{t('No ground matches. Clear the search or pick another band to see grounds again.')}</p>
       ) : (
         <>
           <HazeTimeline cityChoice={cityChoice} grounds={shown} groundId={rec.groundId} selected={selected} onSelect={setSelected}
@@ -236,18 +243,19 @@ export default function App() {
       </section>
 
       {sel && (
-        <aside className="selbar" aria-label="Selected ground">
+        <aside className="selbar" aria-label={t('Selected ground')}>
           <span className="dot" style={{ background: bandFor(sel.estimate.pm25 == null ? null : Math.round(sel.estimate.pm25)).color }} aria-hidden="true" />
           <span className="selbar-text">
-            <strong>{sel.name}</strong>
+            <strong>{t(sel.name)}</strong>
             <span>
-              {fmt(sel.estimate.pm25)} µg/m³ now
-              {sel.bestWindow ? `, best ${dayIST(sel.bestWindow.start)} ${hourIST(sel.bestWindow.start)}–${hourIST(sel.bestWindow.end)}` : ''}
+              {sel.bestWindow
+                ? t('{pm} µg/m³ now, best {when}', { pm: fmt(sel.estimate.pm25), when: `${dayIST(sel.bestWindow.start)} ${hourIST(sel.bestWindow.start)}–${hourIST(sel.bestWindow.end)}` })
+                : t('{pm} µg/m³ now', { pm: fmt(sel.estimate.pm25) })}
             </span>
           </span>
-          <a className="pill pill-light selbar-btn" href={`#score-${sel.id}`}>Details</a>
-          <a className="pill pill-light selbar-btn" href="#map">Map</a>
-          <button type="button" className="selbar-close" onClick={() => setSelected(null)} aria-label="Clear selection">×</button>
+          <a className="pill pill-light selbar-btn" href={`#score-${sel.id}`}>{t('Details')}</a>
+          <a className="pill pill-light selbar-btn" href="#map">{t('Map')}</a>
+          <button type="button" className="selbar-close" onClick={() => setSelected(null)} aria-label={t('Clear selection')}>×</button>
         </aside>
       )}
     </Shell>
@@ -271,7 +279,7 @@ function Plate({ label, value }: { label: string; value: number | null | undefin
   return (
     <div className="plate" style={{ ['--band' as string]: band.color }}>
       <span className="plate-value">{shown == null ? '–' : Math.round(shown)}</span>
-      <span className="plate-label">{label}<br />{band.category.toLowerCase()}{value != null && <span className="plate-aqi">AQI {aqiFromPm25(value)}</span>}</span>
+      <span className="plate-label">{label}<br />{t(band.category).toLowerCase()}{value != null && <span className="plate-aqi">AQI {aqiFromPm25(value)}</span>}</span>
     </div>
   );
 }

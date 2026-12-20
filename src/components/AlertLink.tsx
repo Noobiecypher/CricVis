@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { alertLink } from '../api';
+import { t } from '../i18n';
 import '../site/auth.css';
 
 /** Opened from a link in an alert email. It waits for a tap, so a mail scanner opening the link changes nothing. */
@@ -37,12 +38,12 @@ export function AlertLink() {
         try { setDone(await alertLink(link.action, link.token)); window.dispatchEvent(new Event('cav-alerts-changed')); }
         catch (err) { setError((err as Error).message); } finally { setBusy(false); }
       }}>
-        <button type="button" className="auth-x" onClick={close} aria-label="Close">×</button>
-        <h2 id="alert-link-title">{stop ? 'Stop these alert emails?' : 'Turn on your alerts'}</h2>
-        {!done && <p className="auth-lead">{stop ? "You won't get any more emails from this sign-up." : "We'll email you when your grounds clear, during practice hours."}</p>}
+        <button type="button" className="auth-x" onClick={close} aria-label={t('Close')}>×</button>
+        <h2 id="alert-link-title">{stop ? t('Stop these alert emails?') : t('Turn on your alerts')}</h2>
+        {!done && <p className="auth-lead">{stop ? t("You won't get any more emails from this sign-up.") : t("We'll email you when your grounds clear, during practice hours.")}</p>}
         {done && <p className="auth-note" role="status">{done}</p>}
         {error && <p className="auth-error" role="alert">{error}</p>}
-        <button type="submit" className="auth-submit" disabled={busy}>{busy ? 'One moment…' : done ? 'Done' : stop ? 'Stop emails' : 'Turn on alerts'}</button>
+        <button type="submit" className="auth-submit" disabled={busy}>{busy ? t('One moment…') : done ? t('Done') : stop ? t('Stop emails') : t('Turn on alerts')}</button>
       </form>
     </dialog>
   );

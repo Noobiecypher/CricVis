@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <script>try { if (localStorage.getItem('cav-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+    <!-- Language: ?lang=hi in the address wins, else the last choice on this device. Set before anything is drawn. -->
+    <script>
+      (function () {
+        var d = document, asked = /[?&]lang=(hi|en)\b/.exec(location.search), lang = asked && asked[1];
+        try { if (lang) localStorage.setItem('cav-lang', lang); else lang = localStorage.getItem('cav-lang'); } catch (e) {}
+        if (lang !== 'hi') return;
+        d.documentElement.lang = 'hi';
+        var l = d.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'https://fonts.googleapis.com/css2?family=Khand:wght@600;700&family=Mukta:wght@400;500;600;700&display=swap';
+        d.head.appendChild(l);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="What Clear Air Window keeps about you, and how to have it removed." />
     <title>Privacy · Clear Air Window</title>
@@ -20,14 +33,17 @@
       .legal h2 { font: 800 1.6rem/1.1 'Big Shoulders Display', 'Arial Narrow', sans-serif; margin: 2rem 0 0.4rem; }
       .legal a { color: var(--link); }
       .legal li { margin: 0.35rem 0; }
+      html:not([lang='hi']) .legal-hi, html[lang='hi'] .legal-en { display: none; }
+      html[lang='hi'] body { font-family: 'Onest', 'Mukta', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif; }
+      .legal-hi h1, .legal-hi h2 { font-family: 'Big Shoulders Display', 'Khand', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', sans-serif; line-height: 1.2; }
       .legal .when { color: var(--muted); margin: 0; }
     </style>
   </head>
   <body>
-    <main class="legal">
+    <main class="legal legal-en" lang="en">
       <a href="../">Back to Clear Air Window</a>
       <h1>Privacy</h1>
-      <p class="when">Last updated 19 December 2026</p>
+      <p class="when">Last updated 20 December 2026</p>
       <p>Clear Air Window shows air quality at cricket grounds in Delhi NCR. You can use it without an account. This page says what we keep if you sign in or ask for alerts.</p>
 
       <h2>What we keep</h2>
@@ -45,7 +61,7 @@
       <p>If you allow it, your browser uses your location to list the nearest grounds first. It stays in your browser and is never sent to us.</p>
 
       <h2>On your device</h2>
-      <p>Your browser stores your sign-in, your light or dark choice, whether "Near me" is on, and a copy of the latest readings.</p>
+      <p>Your browser stores your sign-in, your light or dark choice, your language, whether "Near me" is on, and a copy of the latest readings.</p>
 
       <h2>Services we rely on</h2>
       <p>Supabase stores accounts and alerts, GitHub Pages hosts the site, and Gmail sends the emails. Google provides sign-in and fonts, and OpenStreetMap provides the map. Like any website, these services see your IP address when your browser contacts them.</p>
@@ -54,6 +70,39 @@
       <ul>
         <li>To stop alerts, use the link in any alert email, or "Turn off" under "Your alert emails" when signed in. That deletes the sign-up.</li>
         <li>To delete your account and everything with it, or to ask a question, write to <a href="mailto:newbienow123@gmail.com">newbienow123@gmail.com</a> from the address you signed up with.</li>
+      </ul>
+    </main>
+    <!-- The same page in Hindi. Keep the two in step. -->
+    <main class="legal legal-hi" lang="hi">
+      <a href="../">Clear Air Window पर वापस जाएँ</a>
+      <h1>निजता</h1>
+      <p class="when">आखिरी बार 20 दिसंबर 2026 को बदला गया</p>
+      <p>Clear Air Window दिल्ली NCR के क्रिकेट मैदानों पर हवा की गुणवत्ता दिखाता है। इसे बिना खाते के भी इस्तेमाल किया जा सकता है। यह पेज बताता है कि साइन इन करने या अलर्ट माँगने पर हम क्या रखते हैं। हिंदी और अंग्रेज़ी में फ़र्क हो तो अंग्रेज़ी वाला पेज मान्य है।</p>
+
+      <h2>हम क्या रखते हैं</h2>
+      <ul>
+        <li><b>Google से साइन इन करने पर:</b> आपका नाम, ईमेल पता, Google खाते की ID और प्रोफ़ाइल फ़ोटो का लिंक, जैसा Google भेजता है। हम आपका Gmail, संपर्क या Google खाते की कोई और चीज़ नहीं देख सकते।</li>
+        <li><b>ईमेल से साइन अप करने पर:</b> आपका ईमेल पता, आपका नाम (अगर आप दें), और आपका पासवर्ड बदले हुए, न पढ़े जा सकने वाले (hashed) रूप में।</li>
+        <li><b>स्टार किए मैदान,</b> ताकि वे आपके दूसरे डिवाइसों पर भी दिखें।</li>
+        <li><b>अलर्ट के साइन-अप:</b> ईमेल पता, मैदान और हवा का वह स्तर जो आपने चुना।</li>
+      </ul>
+
+      <h2>हम इसका क्या करते हैं</h2>
+      <p>सिर्फ़ आपको साइन इन कराने, आपके स्टार किए मैदान दिखाने और आपके माँगे हुए ईमेल भेजने के लिए। हम इसे बेचते नहीं, विज्ञापन नहीं दिखाते और ट्रैकिंग के लिए इस्तेमाल नहीं करते।</p>
+
+      <h2>आपकी लोकेशन</h2>
+      <p>अगर आप अनुमति दें, तो आपका ब्राउज़र सबसे पास के मैदान पहले दिखाने के लिए आपकी लोकेशन इस्तेमाल करता है। यह आपके ब्राउज़र में ही रहती है और हमें कभी नहीं भेजी जाती।</p>
+
+      <h2>आपके डिवाइस पर</h2>
+      <p>आपका ब्राउज़र आपका साइन इन, लाइट या डार्क मोड, चुनी हुई भाषा, "मेरे पास" चालू है या नहीं, और सबसे नई रीडिंग की एक कॉपी रखता है।</p>
+
+      <h2>हम किन सेवाओं का इस्तेमाल करते हैं</h2>
+      <p>खाते और अलर्ट Supabase में रहते हैं, साइट GitHub Pages पर चलती है, और ईमेल Gmail से जाते हैं। साइन इन और फ़ॉन्ट Google से, और नक्शा OpenStreetMap से आता है। किसी भी वेबसाइट की तरह, जब आपका ब्राउज़र इन सेवाओं से जुड़ता है, तो उन्हें आपका IP पता दिखता है।</p>
+
+      <h2>अपना डेटा हटवाना</h2>
+      <ul>
+        <li>अलर्ट बंद करने के लिए किसी भी अलर्ट ईमेल में दिया लिंक इस्तेमाल करें, या साइन इन करके "आपके अलर्ट ईमेल" में "बंद करें" दबाएँ। इससे वह साइन-अप हट जाता है।</li>
+        <li>अपना खाता और उससे जुड़ा सब कुछ हटवाने के लिए, या कोई सवाल पूछने के लिए, उसी पते से <a href="mailto:newbienow123@gmail.com">newbienow123@gmail.com</a> पर लिखें जिससे आपने साइन अप किया था।</li>
       </ul>
     </main>
   </body>

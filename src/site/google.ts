@@ -2,6 +2,8 @@
  * Google's own sign-in button. Google hands the page a signed token directly, so its window names this site
  * rather than the address of our sign-in service.
  */
+import { lang } from '../i18n';
+
 interface GoogleId {
   initialize(o: { client_id: string; nonce: string; callback: (r: { credential: string }) => void }): void;
   renderButton(el: HTMLElement, o: Record<string, string | number>): void;
@@ -12,7 +14,7 @@ let script: Promise<GoogleId> | null = null;
 function load(): Promise<GoogleId> {
   script ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
+    s.src = `https://accounts.google.com/gsi/client${lang === 'en' ? '' : `?hl=${lang}`}`;
     s.async = true;
     s.onload = () => { const id = googleId(); if (id) resolve(id); else reject(new Error('Google sign-in did not load')); };
     s.onerror = () => reject(new Error('Google sign-in did not load'));

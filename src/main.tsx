@@ -6,7 +6,8 @@ import './styles.css';
 import App from './App';
 import { startSmoothScroll } from './site/smoothScroll';
 import { prefetchStatus } from './api';
+import { withLanguage } from './i18n';
 
 prefetchStatus();
 startSmoothScroll();
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+withLanguage(() => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>));

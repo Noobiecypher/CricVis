@@ -1,4 +1,5 @@
 import { PM25_BANDS } from '../../shared/aqi';
+import { t } from '../i18n';
 
 const SCALE_MAX = 300;
 const pct = (v: number) => `${Math.min(100, (Math.max(0, v) / SCALE_MAX) * 100)}%`;
@@ -7,7 +8,7 @@ const pct = (v: number) => `${Math.min(100, (Math.max(0, v) / SCALE_MAX) * 100)}
 export function RangeBar({ value, low, high }: { value: number | null; low: number | null; high: number | null }) {
   let prev = 0;
   return (
-    <div className="rangebar" role="img" aria-label={value == null ? 'No estimate' : `Estimate ${Math.round(value)}, likely between ${Math.round(low!)} and ${Math.round(high!)} micrograms per cubic metre`}>
+    <div className="rangebar" role="img" aria-label={value == null ? t('No estimate') : t('Estimate {n}, likely between {low} and {high} micrograms per cubic metre', { n: Math.round(value), low: Math.round(low!), high: Math.round(high!) })}>
       <div className="rangebar-track">
         {PM25_BANDS.map((b) => {
           const from = prev;

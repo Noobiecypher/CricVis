@@ -1,5 +1,6 @@
 import type { StatusResponse } from '../shared/types';
 import { HOME } from './paths';
+import { fromServer, t } from './i18n';
 
 export interface LoadedStatus {
   data: StatusResponse;
@@ -52,35 +53,35 @@ async function fetchStatus(): Promise<LoadedStatus> {
   const base = await apiUrl();
   if (base) {
     const res = await fetch(`${base}/status`);
-    if (!res.ok) throw new Error(`The air-quality service answered ${res.status}. Try again in a minute.`);
+    if (!res.ok) throw new Error(t('The air-quality service answered {code}. Try again in a minute.', { code: res.status }));
     const text = await res.text();
     try { localStorage.setItem(CACHE_KEY, text); } catch { /* storage full or blocked: fine */ }
     return { data: JSON.parse(text), demo: false };
   }
   const res = await fetch(`${HOME}sample-status.json`);
-  if (!res.ok) throw new Error('No live service is configured and no sample data was found.');
+  if (!res.ok) throw new Error(t('No live service is configured and no sample data was found.'));
   return { data: await res.json(), demo: true };
 }
 
 export async function subscribe(email: string, groundIds: string[], maxPm25: number, token: string | null): Promise<string> {
   const base = await apiUrl();
-  if (!base) throw new Error('Alerts work once the app is deployed. This is demo data.');
+  if (!base) throw new Error(t('Alerts work once the app is deployed. This is demo data.'));
   const res = await fetch(`${base}/subscribe`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify({ email, groundIds, maxPm25 }),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `Sign-up failed (${res.status}).`);
-  return body.message ?? 'Check your inbox for a confirmation link.';
+  if (!res.ok) throw new Error(body.error ? fromServer(body.error) : t('Sign-up failed ({code}).', { code: res.status }));
+  return body.message ? fromServer(body.message) : t('Check your inbox for a confirmation link.');
 }
 
 /** Finish what a link in one of our emails started: turn the alerts on, or stop them. */
 export async function alertLink(action: 'confirm' | 'stop', token: string): Promise<string> {
   const base = await apiUrl();
-  if (!base) throw new Error('The alert service is not connected.');
+  if (!base) throw new Error(t('The alert service is not connected.'));
   const res = await fetch(`${base}/alerts/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `That didn't work (${res.status}). Try again.`);
-  return body.message;
+  if (!res.ok) throw new Error(body.error ? fromServer(body.error) : t("That didn't work ({code}). Try again.", { code: res.status }));
+  return fromServer(body.message);
 }

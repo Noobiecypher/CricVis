@@ -6,7 +6,8 @@ import './landing.css';
 import { Landing } from './Landing';
 import { startSmoothScroll } from '../site/smoothScroll';
 import { prefetchStatus } from '../api';
+import { withLanguage } from '../i18n';
 
 prefetchStatus();
 startSmoothScroll();
-createRoot(document.getElementById('root')!).render(<StrictMode><Landing /></StrictMode>);
+withLanguage(() => createRoot(document.getElementById('root')!).render(<StrictMode><Landing /></StrictMode>));

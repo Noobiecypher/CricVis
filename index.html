@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <!-- Dark mode: apply the saved choice before the page paints, so it never flashes light first. -->
     <script>try { if (localStorage.getItem('cav-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+    <!-- Language: ?lang=hi in the address wins, else the last choice on this device. Set before anything is drawn. -->
+    <script>
+      (function () {
+        var d = document, asked = /[?&]lang=(hi|en)\b/.exec(location.search), lang = asked && asked[1];
+        try { if (lang) localStorage.setItem('cav-lang', lang); else lang = localStorage.getItem('cav-lang'); } catch (e) {}
+        if (lang !== 'hi') return;
+        d.documentElement.lang = 'hi';
+        var l = d.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'https://fonts.googleapis.com/css2?family=Khand:wght@600;700&family=Mukta:wght@400;500;600;700&display=swap';
+        d.head.appendChild(l);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Live air quality at cricket grounds across Delhi NCR, and the cleanest hours to practise in winter smog." />
     <title>Clear Air Window</title>

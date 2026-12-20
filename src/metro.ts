@@ -3,6 +3,8 @@
 // Rapid Metro Gurugram stations). Distances are in a straight line from the ground.
 // To refresh: query railway=station + station=subway in the Delhi NCR box and rerun the nearest-two step.
 
+import { t } from './i18n';
+
 export type MetroLine = 'Blue' | 'Yellow' | 'Red' | 'Green' | 'Violet' | 'Airport Express' | 'Grey' | 'Rapid Metro' | 'Pink' | 'Magenta' | 'Aqua';
 export interface MetroStop { name: string; lines: MetroLine[]; km: number; lat: number; lon: number }
 
@@ -79,15 +81,22 @@ export const NEAREST_METRO: Record<string, MetroStop[]> = {
   'chhotu-ram': [{ name: "Samaypur Badli", lines: ['Yellow'], km: 18.17, lat: 28.74464, lon: 77.13827 }, { name: "Rohini Sector 18, 19", lines: ['Yellow'], km: 18.88, lat: 28.73838, lon: 77.13985 }],
 };
 
+/** The same in a few words, for the home page's cards. */
+export function shortLeg(km: number): string {
+  const full = lastLeg(km);
+  if (full === t('too far to walk: take an auto, cab or bus from there')) return t('then an auto or cab');
+  return full.replace(/, (or|या) .*$/, '');
+}
+
 /** Roughly how to get from the metro to the ground: streets add about 30% to the straight line, walking is ~4.5 km/h. */
 export function lastLeg(km: number): string {
   const walkMin = Math.max(5, Math.round((km * 1.3 * 60) / 4.5 / 5) * 5);
-  if (km <= 2) return `about ${walkMin} min walk`;
-  if (km <= 5) return `about ${walkMin} min walk, or a short auto ride`;
-  return 'too far to walk: take an auto, cab or bus from there';
+  if (km <= 2) return t('about {n} min walk', { n: walkMin });
+  if (km <= 5) return t('about {n} min walk, or a short auto ride', { n: walkMin });
+  return t('too far to walk: take an auto, cab or bus from there');
 }
 
-export const lineLabel = (s: MetroStop) => s.lines.join('/');
+export const lineLabel = (s: MetroStop) => s.lines.map((l) => t(l)).join('/');
 
 /** Google Maps links: no key needed, they open in Maps. */
 export const mapsLinks = (name: string, campus: string, lat: number, lon: number) => ({

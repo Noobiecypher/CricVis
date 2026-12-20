@@ -1,0 +1,49 @@
+/* The English / Hindi switch, and type for Hindi. Both fonts for Hindi are fallbacks: Latin letters and numbers keep the
+   site's own fonts, so "AQI 168" looks the same in either language. They are downloaded only for Hindi. */
+.lang-toggle {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: inline-grid; place-items: center;
+  height: 1.9rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 999px;
+  font: 600 0.9rem/1 'Onest', 'Mukta', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif; color: var(--ink);
+  transition: background 150ms;
+}
+.lang-toggle:hover { background: #e7ede8; }
+:root[data-theme='dark'] .lang-toggle:hover { background: #1b2a25; }
+.lang-toggle:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.lang-short { display: none; }
+
+:root[lang='hi'] {
+  --display: 'Big Shoulders Display', 'Khand', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', sans-serif;
+  --body: 'Onest', 'Mukta', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+}
+/* Devanagari hangs from a top line with signs above and below it: it needs taller lines, and letter-spacing breaks words apart. */
+:root[lang='hi'] :is(h1, h2, h3) { line-height: 1.15; letter-spacing: 0; }
+:root[lang='hi'] :is(.hero-copy h1, .board-ground) { line-height: 1.08; }
+:root[lang='hi'] :is(.board-when, .haze-card-title, .mp-title, .showcase-watermark) { line-height: 1.2; }
+:root[lang='hi'] :is(.travel h4, .acc-label, .mp-kicker, .haze-city-head, .score-aqi, .showcase-watermark) { letter-spacing: 0; }
+:root[lang='hi'] :is(.pill, .tag, .haze-hour) { line-height: 1.25; }
+
+@media (max-width: 1010px) {
+  .site-nav .lang-toggle { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  .lang-long { display: none; }
+  .lang-short { display: inline; }
+  .lang-toggle { width: 1.9rem; padding: 0; font-size: 0.82rem; }
+}
+/* Narrow phones: keep the logo, language, theme, account and main button on one line. */
+@media (max-width: 420px) {
+  .site-nav.site-nav { gap: 0.35rem; padding-left: 0.75rem; }
+  .site-nav .site-logo { font-size: 1.05rem; }
+  .site-nav .pill.pill { padding: 0.45rem 0.7rem; font-size: 0.85rem; }
+}
+@media (max-width: 365px) {
+  .site-nav .site-logo { font-size: 0.9rem; }
+  .site-nav .theme-toggle.theme-toggle { width: 2.5rem; }
+  .theme-toggle[aria-checked='true'] .theme-toggle-knob.theme-toggle-knob { transform: translateX(0.8rem); }
+}
+@media (max-width: 345px) {
+  .site-nav.site-nav { gap: 0.25rem; }
+  .site-nav .site-logo { font-size: 0.8rem; }
+  .site-nav .site-logo::before { display: none; }
+  .site-nav .pill.pill { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+}

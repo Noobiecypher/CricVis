@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { bandFor, PM25_BANDS } from '../shared/aqi';
 import { formatWindowIST, recommend } from '../shared/pipeline';
 import { CITIES, cityOf, type City } from './cities';
@@ -49,7 +49,10 @@ function MapSlot(props: ComponentProps<typeof GroundMap>) {
   );
 }
 
-const initialGround = () => new URLSearchParams(location.search).get('ground');
+/** A reload starts fresh: at the top of the page, with no ground selected. Links with ?ground=… still open that ground. */
+const isReload = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
+history.scrollRestoration = isReload ? 'manual' : 'auto';
+const initialGround = () => (isReload ? null : new URLSearchParams(location.search).get('ground'));
 const initialCity = (): City | null => { const c = new URLSearchParams(location.search).get('city'); return (CITIES as readonly string[]).includes(c ?? '') ? (c as City) : null; };
 
 /** "Near me" looks for the best bet among grounds this close (straight line). */
@@ -90,10 +93,13 @@ export default function App() {
   const shown = useMemo(() => pinFavourites(distances ? [...visible].sort((a, b) => distances.get(a.id)! - distances.get(b.id)!) : visible, favs), [visible, distances, favs]);
   const nearest = distances ? Math.min(...distances.values()) : null;
 
-  // Arriving from the landing page with ?ground=…: bring that ground's row into view once.
+  // Arriving with ?ground=… (from the landing page or a shared link): bring that ground's row into view once, not
+  // again each time fresh readings land.
+  const arriving = useRef(initialGround());
   useEffect(() => {
-    const id = initialGround();
+    const id = arriving.current;
     if (!id || !data) return;
+    arriving.current = null;
     requestAnimationFrame(() => document.getElementById(`score-${id}`)?.scrollIntoView({ block: 'center' }));
   }, [data]);
 

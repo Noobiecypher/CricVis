@@ -181,5 +181,5 @@ coordinates. Coordinates there are approximate ground centres.
 ## Writeup, credits and licence
 
 - Hackathon writeup (problem, approach, build): [`docs/WRITEUP.md`](docs/WRITEUP.md)
-- Data sources, libraries and AI tools used: [`docs/CREDITS.md`](docs/CREDITS.md)
+- Data sources and libraries used: [`docs/CREDITS.md`](docs/CREDITS.md)
 - Licence: [MIT](LICENSE)

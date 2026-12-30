@@ -65,11 +65,6 @@ EventBridge Scheduler starts `ingest`; locally, a loop in the start script does 
 During the event that AWS account was closed pending review, so the AWS backend now runs locally. The public site runs on
 GitHub Pages and Supabase with the same scoring code. Sign-in and alert emails work only there, not in the local AWS version.
 
-## AI tools used
-
-- **Claude Code** (Anthropic): helped write, test and review the code, translate the site into Hindi, and draft the
-  documentation, including this writeup.
-
 ## Credits and licence
 
 Our code is under the [MIT licence](../LICENSE). Data, maps, fonts and libraries are credited in [`CREDITS.md`](CREDITS.md).

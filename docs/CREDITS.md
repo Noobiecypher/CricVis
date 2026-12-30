@@ -22,9 +22,3 @@
 - AWS: AWS SAM CLI, AWS SDK for JavaScript, AWS CDK, Amplify Gen 2, `constructs` and `aws-jwt-verify` (Apache 2.0), and
   Amazon DynamoDB Local.
 - Build and tests: Vite, Vitest, esbuild and tsx (MIT), TypeScript (Apache 2.0).
-
-## AI tools
-
-- **Claude Code** (Anthropic) was the AI coding assistant used throughout the build: it helped write and refactor
-  the TypeScript in `shared/`, `src/`, `supabase/` and `amplify/`, write the unit tests in `tests/`, fix
-  browser-specific layout issues, set up the local AWS version, translate the site into Hindi, and draft documentation.
